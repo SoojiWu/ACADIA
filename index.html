@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acadia — Student Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#25284A" />
+  <title>Acadia — All-In-One Student Platform</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="css/base/tokens.css" />
   <link rel="stylesheet" href="css/base/reset.css" />
@@ -13,115 +14,80 @@
   <link rel="stylesheet" href="css/pages/auth.css" />
 </head>
 <body>
-  <div id="student-auth-shell" class="student-auth-shell">
+  <div id="student-auth-shell" class="student-auth-shell" data-auth-mode="login">
     <!-- Dedicated GPU-Composited Curtain & Lightweight Warp Tunnel (0 reflow) -->
     <div id="warp-curtain-bg" class="warp-curtain-bg" aria-hidden="true"></div>
     <div id="warp-tunnel-layer" class="warp-tunnel-layer" aria-hidden="true">
       <svg class="warp-rays-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g stroke-linecap="round">
-          <line x1="400" y1="220" x2="400" y2="30" stroke="#E6C068" stroke-width="2.2" opacity="0.7"/>
-          <line x1="400" y1="580" x2="400" y2="770" stroke="#E6C068" stroke-width="2.2" opacity="0.7"/>
-          <line x1="220" y1="400" x2="30" y2="400" stroke="#E6C068" stroke-width="2.2" opacity="0.7"/>
-          <line x1="580" y1="400" x2="770" y2="400" stroke="#E6C068" stroke-width="2.2" opacity="0.7"/>
-          <line x1="273" y1="273" x2="128" y2="128" stroke="#E6C068" stroke-width="2" opacity="0.62"/>
-          <line x1="527" y1="273" x2="672" y2="128" stroke="#E6C068" stroke-width="2" opacity="0.62"/>
-          <line x1="273" y1="527" x2="128" y2="672" stroke="#E6C068" stroke-width="2" opacity="0.62"/>
-          <line x1="527" y1="527" x2="672" y2="672" stroke="#E6C068" stroke-width="2" opacity="0.62"/>
-          <line x1="331" y1="234" x2="255" y2="52" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="469" y1="234" x2="545" y2="52" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="331" y1="566" x2="255" y2="748" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="469" y1="566" x2="545" y2="748" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="234" y1="331" x2="52" y2="255" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="566" y1="331" x2="748" y2="255" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="234" y1="469" x2="52" y2="545" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
-          <line x1="566" y1="469" x2="748" y2="545" stroke="#C4B5FD" stroke-width="1.6" opacity="0.55"/>
+          <line x1="400" y1="220" x2="400" y2="30" stroke="#CFCDEF" stroke-width="2.2" opacity="0.72"/>
+          <line x1="400" y1="580" x2="400" y2="770" stroke="#CFCDEF" stroke-width="2.2" opacity="0.72"/>
+          <line x1="220" y1="400" x2="30" y2="400" stroke="#CFCDEF" stroke-width="2.2" opacity="0.72"/>
+          <line x1="580" y1="400" x2="770" y2="400" stroke="#CFCDEF" stroke-width="2.2" opacity="0.72"/>
+          <line x1="273" y1="273" x2="128" y2="128" stroke="#CFCDEF" stroke-width="2" opacity="0.62"/>
+          <line x1="527" y1="273" x2="672" y2="128" stroke="#CFCDEF" stroke-width="2" opacity="0.62"/>
+          <line x1="273" y1="527" x2="128" y2="672" stroke="#CFCDEF" stroke-width="2" opacity="0.62"/>
+          <line x1="527" y1="527" x2="672" y2="672" stroke="#CFCDEF" stroke-width="2" opacity="0.62"/>
+          <line x1="331" y1="234" x2="255" y2="52" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="469" y1="234" x2="545" y2="52" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="331" y1="566" x2="255" y2="748" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="469" y1="566" x2="545" y2="748" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="234" y1="331" x2="52" y2="255" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="566" y1="331" x2="748" y2="255" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="234" y1="469" x2="52" y2="545" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
+          <line x1="566" y1="469" x2="748" y2="545" stroke="#9F8FEF" stroke-width="1.6" opacity="0.58"/>
         </g>
       </svg>
       <div class="warp-ring r1"></div>
       <div class="warp-ring r2"></div>
     </div>
 
-    <!-- Left Royal Plum Stage: Live Interactive Acadia Crest + Proximity-Reactive Bunny -->
-    <aside id="auth-editorial-rail" class="auth-editorial-rail" aria-label="Acadia Crest Showcase">
-      <div class="auth-rail-top">
-        <a href="index.html" class="public-brand">
-          <span class="public-logo-mark" data-icon="sparkLogo"></span>
-          <span class="public-brand-name">Acadia</span>
-        </a>
-      </div>
+    <!-- Reference-Inspired Ambient Layered Corner Waves on Light Canvas -->
+    <svg class="canvas-corner-wave wave-top-accent" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L640,0 L640,34 C535,108 425,144 310,114 C195,84 105,148 0,192 Z" fill="#EAE8FA" opacity="0.72"/>
+      <path d="M0,0 L560,0 C475,78 370,116 260,88 C165,64 82,118 0,152 Z" fill="#CFCDEF" opacity="0.48"/>
+    </svg>
+    <svg class="canvas-corner-wave wave-bottom-accent" viewBox="0 0 420 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M420,260 L420,18 C365,68 340,128 272,152 C205,176 155,156 96,204 C60,232 32,250 0,260 Z" fill="#CFCDEF" opacity="0.55"/>
+      <path d="M420,260 L420,58 C374,98 352,150 294,174 C236,198 188,184 134,226 C104,248 76,256 48,260 Z" fill="#6B45B0" opacity="0.82"/>
+      <path d="M420,260 L420,104 C382,142 362,182 310,204 C258,226 218,224 176,260 Z" fill="#2B2F5B"/>
+    </svg>
 
-      <div id="live-emblem-center" class="live-emblem-center">
-        <div id="live-emblem-stage" class="live-emblem-stage" data-proximity="far" role="button" tabindex="0" aria-label="Interactive Acadia Crest and Bunny Mascot">
-          <div class="crest-halo-ring" aria-hidden="true"></div>
-          <div id="live-crest-slot" class="live-crest-wrap"></div>
-          <div id="live-bunny-slot" class="live-bunny-wrap"></div>
-        </div>
-
-        <div class="emblem-caption-block">
-          <h1 class="emblem-wordmark-title">ACADIA</h1>
-          <p class="emblem-tagline">Student Academic Portal</p>
-        </div>
-
-        <div class="warp-loader-wrap" aria-live="polite">
-          <div class="warp-progress-track">
-            <div class="warp-progress-fill"></div>
-          </div>
-          <span id="warp-status-text" class="warp-status-text">Entering workspace…</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Right Fixed-Size Student Account Card -->
-    <main class="auth-workspace-side">
+    <!-- Floating Top Brand & Theme Switcher Bar -->
+    <header class="auth-floating-topbar">
+      <a href="index.html" class="public-brand" id="auth-brand-link">
+        <span class="public-logo-mark" data-icon="sparkLogo"></span>
+        <span class="public-brand-name">ACADIA</span>
+      </a>
       <div id="auth-theme-bar" class="auth-theme-bar" aria-label="Color themes"></div>
-      <section class="auth-card" aria-labelledby="auth-heading">
-        <div class="auth-segmented" role="tablist" aria-label="Student account mode">
-          <button type="button" id="tab-login-btn" class="auth-seg-tab active" role="tab" aria-selected="true" aria-controls="login-form">Sign In</button>
-          <button type="button" id="tab-signup-btn" class="auth-seg-tab" role="tab" aria-selected="false" aria-controls="signup-form">Register</button>
-        </div>
+    </header>
 
-        <div class="auth-card-head">
-          <h2 id="auth-heading" class="auth-title">Welcome back</h2>
-          <p id="auth-subheading" class="auth-subtitle">Sign in with your student email or ID.</p>
-        </div>
+    <!-- ====================================================================
+         DUAL-CONTAINER STAGE:
+         LEFT HALF  = Register Container (revealed when Wave slides RIGHT)
+         RIGHT HALF = Sign In Container  (visible when Wave rests on LEFT)
+         ==================================================================== -->
+    <main class="auth-dual-stage">
 
-        <div id="auth-alert-box" class="auth-alert hidden" role="alert" aria-live="polite"></div>
+      <!-- Mobile-Only Sliding Mode Switcher (Sign In / Create Account) -->
+      <div class="mobile-auth-switcher" role="tablist" aria-label="Authentication mode">
+        <span class="mobile-auth-thumb" aria-hidden="true"></span>
+        <button type="button" class="mobile-auth-tab active" data-switch-mode="login" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="mobile-auth-tab" data-switch-mode="register" role="tab" aria-selected="false">Create Account</button>
+      </div>
 
-        <div class="auth-form-stage">
-          <!-- SIGN IN FORM -->
-          <form id="login-form" class="auth-form" novalidate>
-            <div class="form-group">
-              <label class="form-label" for="li-identifier">Student Email or ID</label>
-              <input id="li-identifier" type="text" class="form-input" placeholder="name@university.edu or Student ID" autocomplete="username" required />
-              <span id="err-li-identifier" class="field-error hidden"></span>
-            </div>
+      <!-- LEFT CONTAINER: CREATE ACCOUNT / REGISTER -->
+      <section id="register-panel" class="auth-pane auth-pane-register" aria-labelledby="register-heading">
+        <div class="auth-card auth-card-clean">
+          <div class="auth-card-head">
+            <span class="auth-eyebrow-pill">Student Onboarding</span>
+            <h2 id="register-heading" class="auth-title">Create your account</h2>
+            <p class="auth-subtitle">Join Acadia’s all-in-one academic, AI, and financial workspace.</p>
+          </div>
 
-            <div class="form-group">
-              <div class="auth-row-between">
-                <label class="form-label" for="li-password">Password</label>
-                <button type="button" id="forgot-pw-trigger" class="link-btn">Forgot password?</button>
-              </div>
-              <div class="input-wrap">
-                <input id="li-password" type="password" class="form-input has-pw-toggle" placeholder="Enter your password" autocomplete="current-password" required />
-                <button type="button" class="input-icon-btn pw-toggle-btn" data-target="li-password" aria-label="Show or hide password"></button>
-              </div>
-              <span id="caps-lock-warning" class="caps-lock-pill hidden">Caps Lock is on</span>
-              <span id="err-li-password" class="field-error hidden"></span>
-            </div>
+          <div id="register-alert-box" class="auth-alert hidden" role="alert" aria-live="polite"></div>
 
-            <label class="checkbox-label">
-              <input id="li-remember" type="checkbox" checked />
-              <span>Keep me signed in</span>
-            </label>
-
-            <button type="submit" class="btn btn-cta-gradient auth-submit-btn">
-              <span>Sign In</span>
-              <span data-icon="arrowRight"></span>
-            </button>
-          </form>
-
-          <!-- 2-STEP STUDENT REGISTRATION FORM -->
-          <form id="signup-form" class="auth-form hidden" novalidate>
+          <form id="signup-form" class="auth-form" data-mobile-step="1" novalidate>
             <div class="reg-stepper" aria-label="Registration steps">
               <div id="stepper-1" class="reg-step-pill active">
                 <span class="reg-step-num">1</span>
@@ -134,147 +100,407 @@
               </div>
             </div>
 
-            <!-- Step 1 -->
+            <!-- Mobile-Only Continuous 4-Page Progress Bar -->
+            <div class="mobile-reg-progress" aria-label="Registration progress">
+              <div class="mobile-reg-progress-meta">
+                <span id="mobile-reg-step-label">Your Name &amp; Email</span>
+                <span id="mobile-reg-step-count">1 / 4</span>
+              </div>
+              <div class="mobile-reg-segments">
+                <span class="mobile-reg-seg active" data-reg-seg="1"></span>
+                <span class="mobile-reg-seg" data-reg-seg="2"></span>
+                <span class="mobile-reg-seg" data-reg-seg="3"></span>
+                <span class="mobile-reg-seg" data-reg-seg="4"></span>
+              </div>
+            </div>
+
+            <!-- Step 1 (Desktop: Pages 1+2 | Mobile: Continuous Page 1 -> Page 2) -->
             <div id="reg-step-1" class="reg-step-pane">
-              <div class="auth-grid-2">
-                <div class="form-group">
-                  <label class="form-label" for="su-first">First Name</label>
-                  <input id="su-first" type="text" class="form-input" placeholder="Claire" autocomplete="given-name" required />
-                  <span id="err-su-first" class="field-error hidden"></span>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="su-last">Last Name</label>
-                  <input id="su-last" type="text" class="form-input" placeholder="Santos" autocomplete="family-name" required />
-                  <span id="err-su-last" class="field-error hidden"></span>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="su-email">University Email</label>
-                <input id="su-email" type="email" class="form-input" placeholder="name@university.edu" autocomplete="email" required />
-                <span id="err-su-email" class="field-error hidden"></span>
-              </div>
-
-              <div class="auth-grid-2">
-                <div class="form-group">
-                  <label class="form-label" for="su-password">Password</label>
-                  <div class="input-wrap">
-                    <input id="su-password" type="password" class="form-input has-pw-toggle" placeholder="Min. 6 chars" autocomplete="new-password" required />
-                    <button type="button" class="input-icon-btn pw-toggle-btn" data-target="su-password" aria-label="Show or hide password"></button>
+              <div class="reg-subpage is-active-page" data-mobile-page="1">
+                <div class="auth-grid-2 auth-grid-2-keep">
+                  <div class="form-group">
+                    <label class="form-label" for="su-first">First Name</label>
+                    <input id="su-first" type="text" class="form-input auth-line-input" placeholder="Claire" autocomplete="given-name" required />
+                    <span id="err-su-first" class="field-error hidden"></span>
                   </div>
-                  <span id="err-su-password" class="field-error hidden"></span>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="su-confirm">Confirm</label>
-                  <div class="input-wrap">
-                    <input id="su-confirm" type="password" class="form-input has-pw-toggle" placeholder="Re-enter" autocomplete="new-password" required />
-                    <button type="button" class="input-icon-btn pw-toggle-btn" data-target="su-confirm" aria-label="Show or hide password"></button>
+                  <div class="form-group">
+                    <label class="form-label" for="su-last">Last Name</label>
+                    <input id="su-last" type="text" class="form-input auth-line-input" placeholder="Santos" autocomplete="family-name" required />
+                    <span id="err-su-last" class="field-error hidden"></span>
                   </div>
-                  <span id="err-su-confirm" class="field-error hidden"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="su-email">University Email</label>
+                  <input id="su-email" type="email" class="form-input auth-line-input" placeholder="name@university.edu" autocomplete="email" required />
+                  <span id="err-su-email" class="field-error hidden"></span>
                 </div>
               </div>
 
-              <div class="pw-strength-row">
-                <div id="pw-strength-bars" class="pw-strength-bars">
-                  <span class="pw-bar"></span>
-                  <span class="pw-bar"></span>
-                  <span class="pw-bar"></span>
-                  <span class="pw-bar"></span>
+              <div class="reg-subpage" data-mobile-page="2">
+                <div class="auth-grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="su-password">Password</label>
+                    <div class="input-wrap">
+                      <input id="su-password" type="password" class="form-input auth-line-input has-pw-toggle" placeholder="Min. 6 chars" autocomplete="new-password" required />
+                      <button type="button" class="input-icon-btn pw-toggle-btn" data-target="su-password" aria-label="Show or hide password"></button>
+                    </div>
+                    <span id="err-su-password" class="field-error hidden"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="su-confirm">Confirm Password</label>
+                    <div class="input-wrap">
+                      <input id="su-confirm" type="password" class="form-input auth-line-input has-pw-toggle" placeholder="Re-enter" autocomplete="new-password" required />
+                      <button type="button" class="input-icon-btn pw-toggle-btn" data-target="su-confirm" aria-label="Show or hide password"></button>
+                    </div>
+                    <span id="err-su-confirm" class="field-error hidden"></span>
+                  </div>
                 </div>
-                <span id="pw-strength-label" class="pw-strength-label"></span>
+
+                <div class="pw-strength-row">
+                  <div id="pw-strength-bars" class="pw-strength-bars">
+                    <span class="pw-bar"></span>
+                    <span class="pw-bar"></span>
+                    <span class="pw-bar"></span>
+                    <span class="pw-bar"></span>
+                  </div>
+                  <span id="pw-strength-label" class="pw-strength-label"></span>
+                </div>
               </div>
 
-              <button type="button" id="reg-next-btn" class="btn btn-primary auth-submit-btn">
-                <span>Continue</span>
+              <button type="button" id="reg-next-btn" class="btn btn-cta-gradient auth-pill-submit desktop-reg-nav">
+                <span>Continue to Profile</span>
                 <span data-icon="arrowRight"></span>
               </button>
             </div>
 
-            <!-- Step 2 -->
+            <!-- Step 2 (Desktop: Pages 3+4 | Mobile: Continuous Page 3 -> Page 4) -->
             <div id="reg-step-2" class="reg-step-pane hidden">
-              <div class="form-group">
-                <label class="form-label" for="su-school">University / School</label>
-                <input id="su-school" type="text" class="form-input" list="school-suggestions" placeholder="Acadia State University" required />
-                <datalist id="school-suggestions">
-                  <option value="Acadia State University"></option>
-                  <option value="University of the Philippines"></option>
-                  <option value="Ateneo de Manila University"></option>
-                  <option value="De La Salle University"></option>
-                  <option value="University of Santo Tomas"></option>
-                </datalist>
-                <span id="err-su-school" class="field-error hidden"></span>
-              </div>
-
-              <div class="auth-grid-2">
+              <div class="reg-subpage" data-mobile-page="3">
                 <div class="form-group">
-                  <label class="form-label" for="su-student-id">Student ID</label>
-                  <input id="su-student-id" type="text" class="form-input" placeholder="2026-04182" required />
-                  <span id="err-su-student-id" class="field-error hidden"></span>
+                  <label class="form-label" for="su-school">University / School</label>
+                  <input id="su-school" type="text" class="form-input auth-line-input" list="school-suggestions" placeholder="Acadia State University" required />
+                  <datalist id="school-suggestions">
+                    <option value="University of San Carlos (USC)"></option>
+                    <option value="University of San Jose-Recoletos (USJ-R)"></option>
+                    <option value="University of the Philippines Cebu"></option>
+                    <option value="Cebu Institute of Technology – University (CIT-U)"></option>
+                    <option value="University of Cebu (UC)"></option>
+                    <option value="University of the Philippines"></option>
+                    <option value="Ateneo de Manila University"></option>
+                    <option value="De La Salle University"></option>
+                    <option value="University of Santo Tomas"></option>
+                  </datalist>
+                  <span id="err-su-school" class="field-error hidden"></span>
                 </div>
+
+                <div class="auth-grid-2 auth-grid-2-keep">
+                  <div class="form-group">
+                    <label class="form-label" for="su-student-id">Student ID</label>
+                    <input id="su-student-id" type="text" class="form-input auth-line-input" placeholder="2026-04182" required />
+                    <span id="err-su-student-id" class="field-error hidden"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="su-year">Year Level</label>
+                    <select id="su-year" class="form-select auth-line-input" required>
+                      <option value="1st Year">1st Year</option>
+                      <option value="2nd Year">2nd Year</option>
+                      <option value="3rd Year" selected>3rd Year</option>
+                      <option value="4th Year">4th Year</option>
+                      <option value="Graduate">Graduate</option>
+                      <option value="Senior High">Senior High</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reg-subpage" data-mobile-page="4">
                 <div class="form-group">
-                  <label class="form-label" for="su-year">Year Level</label>
-                  <select id="su-year" class="form-select" required>
-                    <option value="1st Year">1st Year</option>
-                    <option value="2nd Year">2nd Year</option>
-                    <option value="3rd Year" selected>3rd Year</option>
-                    <option value="4th Year">4th Year</option>
-                    <option value="Graduate">Graduate</option>
-                    <option value="Senior High">Senior High</option>
-                  </select>
+                  <label class="form-label" for="su-program">Degree Program</label>
+                  <input id="su-program" type="text" class="form-input auth-line-input" placeholder="BS Computer Science" required />
+                  <span id="err-su-program" class="field-error hidden"></span>
                 </div>
+
+                <label class="checkbox-label">
+                  <input id="su-terms" type="checkbox" checked />
+                  <span>I agree to the Student Terms &amp; Privacy Policy</span>
+                </label>
               </div>
 
-              <div class="form-group">
-                <label class="form-label" for="su-program">Degree Program</label>
-                <input id="su-program" type="text" class="form-input" placeholder="BS Computer Science" required />
-                <span id="err-su-program" class="field-error hidden"></span>
-              </div>
-
-              <label class="checkbox-label">
-                <input id="su-terms" type="checkbox" checked />
-                <span>I agree to the Student Terms &amp; Privacy Policy</span>
-              </label>
-
-              <div class="reg-step-actions">
-                <button type="button" id="reg-back-btn" class="btn btn-secondary">
+              <div class="reg-step-actions desktop-reg-nav">
+                <button type="button" id="reg-back-btn" class="btn btn-secondary auth-pill-back">
                   <span data-icon="arrowLeft"></span>
                   <span>Back</span>
                 </button>
-                <button type="submit" class="btn btn-cta-gradient auth-submit-btn">
+                <button type="submit" class="btn btn-cta-gradient auth-pill-submit">
                   <span>Create Account</span>
                   <span data-icon="arrowRight"></span>
                 </button>
               </div>
             </div>
+
+            <!-- Mobile-Only Continuous Page Footer Actions -->
+            <div id="mobile-reg-nav" class="mobile-reg-nav">
+              <button type="button" id="mobile-reg-back-btn" class="btn btn-secondary auth-pill-back hidden">
+                <span data-icon="arrowLeft"></span>
+                <span>Back</span>
+              </button>
+              <button type="button" id="mobile-reg-next-btn" class="btn btn-cta-gradient auth-pill-submit">
+                <span id="mobile-reg-next-label">Continue</span>
+                <span data-icon="arrowRight"></span>
+              </button>
+            </div>
           </form>
-        </div>
 
-        <div class="auth-card-bottom">
-          <div class="auth-divider">or continue with</div>
+          <div class="auth-card-bottom">
+            <div class="auth-divider">or sign up with</div>
+            <div class="sso-grid">
+              <button type="button" class="sso-btn" data-social="Google">
+                <span data-icon="google"></span>
+                <span>Google</span>
+              </button>
+              <button type="button" class="sso-btn" data-social="Microsoft">
+                <span data-icon="microsoft"></span>
+                <span>Microsoft</span>
+              </button>
+              <button type="button" class="sso-btn" data-social="Apple">
+                <span data-icon="apple"></span>
+                <span>Apple</span>
+              </button>
+            </div>
 
-          <div class="sso-grid">
-            <button type="button" class="sso-btn" data-social="Google">
-              <span data-icon="google"></span>
-              <span>Google</span>
-            </button>
-            <button type="button" class="sso-btn" data-social="Microsoft">
-              <span data-icon="microsoft"></span>
-              <span>Microsoft</span>
-            </button>
-            <button type="button" class="sso-btn" data-social="Apple">
-              <span data-icon="apple"></span>
-              <span>Apple</span>
-            </button>
-          </div>
-
-          <div class="auth-card-footer">
-            <span id="auth-footer-switch">
-              New to Acadia? <button type="button" id="auth-bottom-toggle" class="link-btn">Register</button>
-            </span>
-            <button type="button" id="auth-demo-btn" class="auth-demo-link">Demo Student →</button>
+            <div class="auth-card-footer" style="justify-content:center;">
+              <span>Already have an account? <button type="button" class="link-btn" data-switch-mode="login">Sign In →</button></span>
+            </div>
           </div>
         </div>
       </section>
+
+      <!-- RIGHT CONTAINER: SIGN IN / LOGIN -->
+      <section id="login-panel" class="auth-pane auth-pane-login" aria-labelledby="login-heading">
+        <div class="auth-card auth-card-clean">
+          <div class="auth-card-head">
+            <span class="auth-eyebrow-pill">Welcome Back</span>
+            <h2 id="login-heading" class="auth-title">Sign in to Acadia</h2>
+            <p class="auth-subtitle">Enter your student email or ID to continue learning.</p>
+          </div>
+
+          <div id="auth-alert-box" class="auth-alert hidden" role="alert" aria-live="polite"></div>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="li-identifier">Student Email or ID</label>
+              <input id="li-identifier" type="text" class="form-input auth-line-input" placeholder="name@university.edu or Student ID" autocomplete="username" required />
+              <span id="err-li-identifier" class="field-error hidden"></span>
+            </div>
+
+            <div class="form-group">
+              <div class="auth-row-between">
+                <label class="form-label" for="li-password">Password</label>
+                <button type="button" id="forgot-pw-trigger" class="link-btn">Forgot password?</button>
+              </div>
+              <div class="input-wrap">
+                <input id="li-password" type="password" class="form-input auth-line-input has-pw-toggle" placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="input-icon-btn pw-toggle-btn" data-target="li-password" aria-label="Show or hide password"></button>
+              </div>
+              <span id="caps-lock-warning" class="caps-lock-pill hidden">Caps Lock is on</span>
+              <span id="err-li-password" class="field-error hidden"></span>
+            </div>
+
+            <label class="checkbox-label">
+              <input id="li-remember" type="checkbox" checked />
+              <span>Keep me signed in</span>
+            </label>
+
+            <button type="submit" class="btn btn-cta-gradient auth-pill-submit">
+              <span>Sign In</span>
+              <span data-icon="arrowRight"></span>
+            </button>
+          </form>
+
+          <div class="auth-card-bottom">
+            <div class="auth-divider">or continue with</div>
+            <div class="sso-grid">
+              <button type="button" class="sso-btn" data-social="Google">
+                <span data-icon="google"></span>
+                <span>Google</span>
+              </button>
+              <button type="button" class="sso-btn" data-social="Microsoft">
+                <span data-icon="microsoft"></span>
+                <span>Microsoft</span>
+              </button>
+              <button type="button" class="sso-btn" data-social="Apple">
+                <span data-icon="apple"></span>
+                <span>Apple</span>
+              </button>
+            </div>
+
+            <div class="auth-card-footer" style="justify-content:center;">
+              <span>New to Acadia? <button type="button" class="link-btn" data-switch-mode="register">Create Account →</button></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDING LIQUID WAVE OVERLAY PANEL
+           Rests on LEFT (covering Register) -> Slow Slug-Wave glides RIGHT (covering Login)
+           ==================================================================== -->
+      <aside id="auth-editorial-rail" class="wave-overlay-panel" aria-label="Acadia Crest Showcase and Mode Switcher">
+        <!-- Layered Flowing Organic Wave Edges (Continuous gradient match — zero seam!) -->
+        <svg class="wave-edge wave-edge-right" viewBox="0 0 140 900" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="waveBodyGradRight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style="stop-color:var(--wave-top, #262A52)"/>
+              <stop offset="52%" style="stop-color:var(--wave-mid, #3B3D78)"/>
+              <stop offset="100%" style="stop-color:var(--wave-bot, #523B93)"/>
+            </linearGradient>
+          </defs>
+          <!-- Trailing soft lavender lag wave -->
+          <path class="wave-layer-lag" d="M6,0 L56,0 C124,135 136,285 78,450 C26,600 130,745 68,900 L6,900 Z" fill="#CFCDEF" opacity="0.52"/>
+          <!-- Middle royal violet wave crest -->
+          <path class="wave-layer-mid" d="M6,0 L42,0 C106,142 116,292 62,450 C14,598 112,750 52,900 L6,900 Z" fill="#6E48B6" opacity="0.74"/>
+          <!-- Primary continuous wave body (extends cleanly into panel with zero seam) -->
+          <path class="wave-layer-body" d="M-8,0 L26,0 C88,152 96,300 46,450 C16,590 92,755 34,900 L-8,900 Z" fill="url(#waveBodyGradRight)"/>
+        </svg>
+
+        <svg class="wave-edge wave-edge-left" viewBox="0 0 140 900" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="waveBodyGradLeft" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style="stop-color:var(--wave-top, #262A52)"/>
+              <stop offset="52%" style="stop-color:var(--wave-mid, #3B3D78)"/>
+              <stop offset="100%" style="stop-color:var(--wave-bot, #523B93)"/>
+            </linearGradient>
+          </defs>
+          <path class="wave-layer-lag" d="M134,0 L84,0 C16,135 4,285 62,450 C114,600 10,745 72,900 L134,900 Z" fill="#CFCDEF" opacity="0.52"/>
+          <path class="wave-layer-mid" d="M134,0 L98,0 C34,142 24,292 78,450 C126,598 28,750 88,900 L134,900 Z" fill="#6E48B6" opacity="0.74"/>
+          <path class="wave-layer-body" d="M148,0 L114,0 C52,152 44,300 94,450 C124,590 48,755 106,900 L148,900 Z" fill="url(#waveBodyGradLeft)"/>
+        </svg>
+
+        <!-- Mobile-Only Organic Bottom Liquid Wave Edge -->
+        <svg class="wave-edge-bottom" viewBox="0 0 430 48" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 L430,0 L430,18 C345,46 250,6 155,34 C82,54 32,26 0,34 Z" fill="#CFCDEF" opacity="0.58"/>
+          <path d="M0,0 L430,0 L430,12 C348,38 256,4 158,28 C84,46 34,20 0,28 Z" fill="#6E48B6" opacity="0.72"/>
+          <path d="M0,-2 L430,-2 L430,8 C352,32 258,2 162,22 C88,38 36,14 0,22 Z" fill="#523B93"/>
+        </svg>
+
+        <!-- Interior Layered Purple Wave Ribbons (Reference Image 1 Inspired) -->
+        <svg class="wave-interior-ribbon" viewBox="0 0 600 820" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="innerRibbonGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:var(--wave-accent-mid, #7B52C7)" stop-opacity="0.42"/>
+              <stop offset="100%" style="stop-color:var(--wave-mid, #3E437A)" stop-opacity="0.06"/>
+            </linearGradient>
+            <linearGradient id="innerRibbonGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:var(--wave-accent-lag, #CFCDEF)" stop-opacity="0.24"/>
+              <stop offset="100%" style="stop-color:var(--wave-bot, #5B3A9E)" stop-opacity="0.05"/>
+            </linearGradient>
+          </defs>
+          <path d="M-20,-20 L620,-20 L620,165 C480,255 340,120 190,195 C85,248 25,215 -20,250 Z" fill="url(#innerRibbonGrad1)"/>
+          <path d="M-20,840 L620,840 L620,645 C470,585 335,710 185,650 C75,606 15,665 -20,635 Z" fill="url(#innerRibbonGrad2)"/>
+        </svg>
+
+        <!-- Dreamy Starry Organic Blob Stage + Circular Acadia Emblem + Cute Bunny -->
+        <div class="wave-panel-inner">
+          <div id="live-emblem-center" class="live-emblem-center">
+            <!-- Organic Starry Night Blob Backdrop (Reference Image 1 Cuteness + Acadia Palette) -->
+            <div class="starry-blob-scene" aria-hidden="true">
+              <svg class="starry-blob-svg" viewBox="0 0 420 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="acadiaBlobSky" x1="40" y1="24" x2="365" y2="316" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" style="stop-color:var(--blob-sky-1, #1E2145)"/>
+                    <stop offset="52%" style="stop-color:var(--blob-sky-2, #353A75)"/>
+                    <stop offset="100%" style="stop-color:var(--blob-sky-3, #5A3E9E)"/>
+                  </linearGradient>
+                  <linearGradient id="acadiaBlobHill1" x1="180" y1="220" x2="350" y2="320" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" style="stop-color:var(--blob-hill-1, #7D6BC9)" stop-opacity="0.62"/>
+                    <stop offset="100%" style="stop-color:var(--blob-sky-1, #2D3162)" stop-opacity="0.9"/>
+                  </linearGradient>
+                  <linearGradient id="acadiaBlobHill2" x1="70" y1="245" x2="250" y2="315" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" style="stop-color:var(--blob-hill-2, #9A8CE0)" stop-opacity="0.4"/>
+                    <stop offset="100%" style="stop-color:var(--blob-sky-1, #25284A)" stop-opacity="0.88"/>
+                  </linearGradient>
+                  <clipPath id="acadiaBlobClip">
+                    <path d="M98,42 C152,18 228,48 286,40 C350,31 398,74 394,144 C390,214 358,284 294,306 C230,328 196,266 136,268 C74,270 22,232 24,162 C26,98 46,65 98,42 Z"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Floating Organic Droplets around the Blob -->
+                <ellipse cx="268" cy="24" rx="22" ry="7" transform="rotate(8 268 24)" fill="#7C5CD6" opacity="0.58"/>
+                <ellipse cx="386" cy="54" rx="8" ry="15" transform="rotate(-34 386 54)" fill="#CFCDEF" opacity="0.46"/>
+                <circle cx="34" cy="248" r="6" fill="#A99CF0" opacity="0.52"/>
+
+                <!-- Main Starry Night Organic Blob -->
+                <g clip-path="url(#acadiaBlobClip)">
+                  <rect width="420" height="340" fill="url(#acadiaBlobSky)"/>
+                  <!-- Soft Moon & Shooting Stars -->
+                  <circle cx="294" cy="96" r="22" fill="#FDE68A" opacity="0.9"/>
+                  <circle cx="294" cy="96" r="36" fill="#FDE68A" opacity="0.16"/>
+                  <!-- Twinkling Stars & Shooting Trails -->
+                  <g stroke="#EAE9FC" stroke-linecap="round" opacity="0.72">
+                    <line x1="108" y1="78" x2="86" y2="100" stroke-width="1.8"/>
+                    <line x1="336" y1="68" x2="318" y2="86" stroke-width="1.5"/>
+                    <line x1="256" y1="62" x2="240" y2="78" stroke-width="1.3"/>
+                  </g>
+                  <g fill="#FFFFFF" opacity="0.82">
+                    <circle cx="72" cy="94" r="1.7"/>
+                    <circle cx="144" cy="64" r="1.4"/>
+                    <circle cx="204" cy="54" r="1.8"/>
+                    <circle cx="342" cy="112" r="1.5"/>
+                    <circle cx="62" cy="146" r="1.2"/>
+                    <circle cx="364" cy="158" r="1.6"/>
+                    <circle cx="122" cy="118" r="1.2"/>
+                  </g>
+                  <!-- Soft Dreamy Clouds -->
+                  <path d="M56,142 Q76,120 98,136 Q114,126 128,142 Z" fill="#6353A6" opacity="0.44"/>
+                  <path d="M252,126 Q272,102 298,120 Q318,110 334,128 Z" fill="#464A88" opacity="0.62"/>
+                  <!-- Rolling Lavender Hills -->
+                  <path d="M12,265 Q102,216 196,258 Q265,286 320,335 L12,335 Z" fill="url(#acadiaBlobHill2)"/>
+                  <path d="M168,318 Q266,204 378,224 L415,340 L168,340 Z" fill="url(#acadiaBlobHill1)"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Interactive Official Circular Acadia Emblem + Proximity-Reactive Bunny -->
+            <div id="live-emblem-stage" class="live-emblem-stage" data-proximity="far" role="button" tabindex="0" aria-label="Interactive Acadia Emblem and Bunny Mascot">
+              <div class="crest-halo-ring" aria-hidden="true"></div>
+              <div id="live-crest-slot" class="live-crest-wrap"></div>
+              <div id="live-bunny-slot" class="live-bunny-wrap"></div>
+            </div>
+            <h1 class="sr-only">Acadia</h1>
+
+            <!-- Warp Loading Bar (Only element shown with Logo + ACADIA during warp launch) -->
+            <div class="warp-loader-wrap" aria-live="polite">
+              <div class="warp-progress-track">
+                <div class="warp-progress-fill"></div>
+              </div>
+              <span id="warp-status-text" class="sr-only">Entering workspace…</span>
+            </div>
+          </div>
+
+          <!-- Liquid Wave Mode Switcher CTA (Fades out during warp launch) -->
+          <div class="wave-cta-stack">
+            <div class="wave-cta-copy wave-cta-for-login">
+              <h2 class="wave-cta-title">New to Acadia?</h2>
+              <p class="wave-cta-desc">Create your student account and bring your classes, AI study kits, research, and budget into one place.</p>
+              <button type="button" id="wave-to-register-btn" class="wave-cta-btn" data-switch-mode="register">
+                <span>Register Now</span>
+                <span class="wave-cta-arrow" data-icon="arrowRight"></span>
+              </button>
+            </div>
+
+            <div class="wave-cta-copy wave-cta-for-register">
+              <h2 class="wave-cta-title">Already a Scholar?</h2>
+              <p class="wave-cta-desc">Welcome back! Sign in to jump right back into your courses, notes, and daily study goals.</p>
+              <button type="button" id="wave-to-login-btn" class="wave-cta-btn" data-switch-mode="login">
+                <span class="wave-cta-arrow" data-icon="arrowLeft"></span>
+                <span>Sign In</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
     </main>
   </div>
 

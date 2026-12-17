@@ -12,6 +12,8 @@
 
 html {
   font-size: 15px;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
@@ -22,9 +24,13 @@ body {
   font-weight: 400;
   color: var(--text-primary);
   background-color: var(--bg-canvas);
+  background-image: var(--bg-canvas-glow);
+  background-size: var(--bg-canvas-size, 22px 22px, 100% 100%, 100% 100%, 100% 100%);
+  max-width: 100%;
   min-height: 100vh;
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
+  transition: background-color var(--transition-smooth), color var(--transition-smooth);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -47,11 +53,14 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 a {
   color: var(--accent-brand-text);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 ul, ol {
@@ -62,14 +71,89 @@ code, pre {
   font-family: var(--font-mono);
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--accent-brand);
-  outline-offset: 2px;
+@media (hover: hover) and (pointer: fine) {
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Remove Tap Highlight, Selection Flash & Sticky Hover/Focus Rings on Mobile/Touch */
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  button,
+  a,
+  label,
+  [role="button"],
+  [role="tab"] {
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:focus,
+  button:focus-visible,
+  a:focus,
+  a:focus-visible,
+  [role="button"]:focus,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus,
+  [role="tab"]:focus-visible {
+    outline: none !important;
+  }
+
+  /* Prevent sticky touch hover highlight flashes on mobile controls */
+  .topbar-icon-btn:hover,
+  .user-pill-btn:hover,
+  .mobile-dock-item:hover,
+  .btn-secondary:hover,
+  .btn-ghost:hover,
+  .tool-chip-btn:hover,
+  .menu-action-item:hover,
+  .ws-launch-tile:hover,
+  .surface-card-interactive:hover,
+  .studio-tool-btn:hover,
+  .ws-tab-btn:hover,
+  .filter-pill:hover,
+  .sso-btn:hover,
+  .mobile-nav-sublink:hover {
+    transform: none;
+    filter: none;
+    box-shadow: none;
+  }
+
+  .topbar-icon-btn:hover,
+  .user-pill-btn:hover,
+  .btn-ghost:hover,
+  .menu-action-item:hover {
+    background: var(--bg-recessed);
+    color: inherit;
+    border-color: var(--border-default);
+  }
+
+  .btn-ghost:hover,
+  .menu-action-item:hover {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .btn-primary:hover,
+  .btn-cta-gradient:hover {
+    filter: none;
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -80,11 +164,11 @@ textarea:focus-visible,
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D4CEE8;
+  background: var(--scrollbar-thumb);
   border-radius: var(--radius-pill);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B5A9DA;
+  background: var(--scrollbar-thumb-hover);
 }
 
 .hidden {

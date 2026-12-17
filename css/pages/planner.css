@@ -5,9 +5,9 @@
 /* Calendar Tab */
 .planner-cal-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .full-cal-grid {
@@ -76,9 +76,10 @@
 }
 
 .agenda-stack {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -98,17 +99,17 @@
 
 /* Kanban Board Tab */
 .kanban-add-form {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-gap);
   display: grid;
   grid-template-columns: 1.6fr 1fr 0.7fr 0.8fr auto;
-  gap: 8px;
+  gap: 10px;
   align-items: end;
 }
 
 .kanban-board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-gap);
   align-items: stretch;
 }
 
@@ -116,10 +117,10 @@
   background: var(--bg-recessed);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 12px;
+  padding: var(--space-card-pad-sm);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
   min-height: 360px;
 }
 
@@ -155,8 +156,8 @@
 /* Focus Timer Cockpit Tab */
 .pomo-cockpit-grid {
   display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
   align-items: stretch;
 }
 
@@ -221,7 +222,12 @@
 .pomo-side-col {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-gap);
+  height: 100%;
+}
+
+.pomo-side-col > :last-child {
+  flex: 1;
 }
 
 .pomo-history-item {
@@ -243,5 +249,86 @@
   }
   .kanban-board {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Dedicated Phone Productivity UX (360–428px, 667–926px) */
+@media (max-width: 640px) {
+  /* Compact 7-Column Touch Calendar (Zero Overflow at 360px) */
+  .full-cal-grid {
+    gap: 3px;
+  }
+  .full-cal-head {
+    font-size: 0.66rem;
+    padding: 5px 0;
+  }
+  .full-cal-cell {
+    min-height: 48px;
+    padding: 4px;
+    border-radius: 6px;
+  }
+  .cal-day-num {
+    font-size: 0.71rem;
+  }
+  .cal-chip {
+    font-size: 0.58rem;
+    padding: 1px 3px;
+  }
+
+  /* Touch-Friendly Kanban Add Form + Horizontal Swipeable Kanban Lanes */
+  .kanban-add-form {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kanban-add-form > :first-child,
+  .kanban-add-form > button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+  .kanban-board {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px;
+    padding-bottom: 6px;
+  }
+  .kanban-col {
+    flex: 0 0 84vw;
+    max-width: 330px;
+    min-height: 280px;
+    scroll-snap-align: start;
+  }
+
+  /* Compact Pomodoro Ring & Controls */
+  .pomo-ring-box {
+    width: 184px;
+    height: 184px;
+  }
+  .pomo-ring-box svg {
+    width: 184px;
+    height: 184px;
+  }
+  .pomo-clock-digits {
+    font-size: 2.2rem;
+  }
+  .pomo-settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .agenda-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 700px) {
+  .pomo-ring-box,
+  .pomo-ring-box svg {
+    width: 162px;
+    height: 162px;
+  }
+  .pomo-clock-digits {
+    font-size: 1.95rem;
   }
 }

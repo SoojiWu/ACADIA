@@ -4,31 +4,36 @@
 
 .dashboard-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 316px;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .dashboard-main-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-gap);
   min-width: 0;
 }
 
 .dashboard-side-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-gap);
+}
+
+.dashboard-main-col > :last-child,
+.dashboard-side-col > :last-child {
+  flex: 1;
 }
 
 /* Clean Welcome Hero Card */
 .welcome-banner {
   border-radius: var(--radius-lg);
-  padding: 20px 24px;
+  padding: var(--space-card-pad);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 172px;
-  gap: 18px;
+  gap: var(--space-gap);
   align-items: center;
 }
 
@@ -132,18 +137,10 @@
 }
 
 .priority-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.priority-empty {
-  text-align: center;
-  padding: 24px 12px;
-  color: var(--text-muted);
-  font-size: 0.84rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-recessed);
 }
 
 @media (max-width: 1120px) {
@@ -163,5 +160,152 @@
   }
   .welcome-illustration {
     display: none;
+  }
+}
+
+/* 6-Module PPT Blueprint Workspaces Launcher */
+.workspaces-launcher-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-launcher-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.workspaces-6-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ws-launch-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ws-launch-tile:hover {
+  transform: translateY(-2px);
+  background: var(--bg-surface);
+  border-color: var(--accent-brand);
+  box-shadow: var(--shadow-card);
+}
+
+.ws-launch-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--gradient-primary-cta);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-card);
+}
+
+.ws-launch-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ws-launch-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ws-launch-copy strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--text-primary);
+}
+
+.ws-launch-copy span {
+  font-size: 0.69rem;
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .workspaces-6-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Dedicated Phone Dashboard Layout (360x800 – 428x926) */
+@media (max-width: 640px) {
+  .welcome-banner {
+    padding: 16px;
+    gap: 12px;
+  }
+  .welcome-heading {
+    font-size: 1.24rem;
+  }
+  .welcome-sub {
+    font-size: 0.81rem;
+  }
+  .continue-learning-bar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .continue-learning-bar .btn {
+    width: 100%;
+  }
+
+  /* Symmetrical 2x3 Workspace Grid on All Phone Widths (360px–428px) */
+  .workspaces-6-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .ws-launch-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 11px;
+    gap: 7px;
+  }
+  .ws-launch-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .ws-launch-copy strong {
+    font-size: 0.76rem;
+  }
+  .ws-launch-copy span {
+    font-size: 0.67rem;
+  }
+
+  /* Clean 2-Row Mobile Priority Entry Bar */
+  .priority-add-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .priority-add-form input {
+    grid-column: 1 / -1;
+  }
+  .priority-add-form select {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .ws-launch-tile {
+    padding: 10px 9px;
+  }
+  .ws-launch-copy strong {
+    font-size: 0.72rem;
   }
 }

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none" role="img" aria-label="Acadia Official Brand Emblem">
+  <defs>
+    <radialGradient id="logoFieldGrad" cx="42%" cy="34%" r="66%">
+      <stop offset="0%" stop-color="#5B619D"/>
+      <stop offset="58%" stop-color="#484E85"/>
+      <stop offset="100%" stop-color="#393E6E"/>
+    </radialGradient>
+    <linearGradient id="logoOuterRim" x1="36" y1="24" x2="324" y2="336" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6E6FA"/>
+      <stop offset="48%" stop-color="#CFCFEB"/>
+      <stop offset="100%" stop-color="#B8B8DE"/>
+    </linearGradient>
+    <linearGradient id="logoSilverLight" x1="120" y1="60" x2="240" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#F0F1FB"/>
+      <stop offset="100%" stop-color="#CACCEB"/>
+    </linearGradient>
+    <linearGradient id="logoSilverShade" x1="180" y1="90" x2="180" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#D6D8F3"/>
+      <stop offset="100%" stop-color="#B4B7DF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="180" cy="180" r="172" fill="url(#logoOuterRim)"/>
+  <circle cx="180" cy="180" r="154" fill="#25284A"/>
+  <circle cx="180" cy="180" r="139" fill="url(#logoFieldGrad)"/>
+  <circle cx="180" cy="180" r="138" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+
+  <!-- Left Laurel Branch -->
+  <g fill="url(#logoSilverLight)">
+    <path d="M98 228 C74 198 71 152 96 114" fill="none" stroke="#E4E5F8" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="97" cy="119" rx="11.5" ry="4.2" transform="rotate(-46 97 119)"/>
+    <ellipse cx="85" cy="135" rx="11.5" ry="4.2" transform="rotate(-32 85 135)"/>
+    <ellipse cx="97" cy="142" rx="10" ry="3.8" transform="rotate(-68 97 142)"/>
+    <ellipse cx="77" cy="154" rx="12" ry="4.3" transform="rotate(-16 77 154)"/>
+    <ellipse cx="91" cy="162" rx="10.5" ry="3.9" transform="rotate(-54 91 162)"/>
+    <ellipse cx="74" cy="175" rx="12" ry="4.3" transform="rotate(-2 74 175)"/>
+    <ellipse cx="89" cy="182" rx="10.5" ry="3.9" transform="rotate(-38 89 182)"/>
+    <ellipse cx="77" cy="197" rx="11.5" ry="4.2" transform="rotate(14 77 197)"/>
+    <ellipse cx="92" cy="202" rx="10" ry="3.8" transform="rotate(-20 92 202)"/>
+    <ellipse cx="86" cy="216" rx="10.5" ry="4" transform="rotate(30 86 216)"/>
+  </g>
+
+  <!-- Right Laurel Branch -->
+  <g fill="url(#logoSilverLight)">
+    <path d="M262 228 C286 198 289 152 264 114" fill="none" stroke="#E4E5F8" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="263" cy="119" rx="11.5" ry="4.2" transform="rotate(46 263 119)"/>
+    <ellipse cx="275" cy="135" rx="11.5" ry="4.2" transform="rotate(32 275 135)"/>
+    <ellipse cx="263" cy="142" rx="10" ry="3.8" transform="rotate(68 263 142)"/>
+    <ellipse cx="283" cy="154" rx="12" ry="4.3" transform="rotate(16 283 154)"/>
+    <ellipse cx="269" cy="162" rx="10.5" ry="3.9" transform="rotate(54 269 162)"/>
+    <ellipse cx="286" cy="175" rx="12" ry="4.3" transform="rotate(2 286 175)"/>
+    <ellipse cx="271" cy="182" rx="10.5" ry="3.9" transform="rotate(38 271 182)"/>
+    <ellipse cx="283" cy="197" rx="11.5" ry="4.2" transform="rotate(-14 283 197)"/>
+    <ellipse cx="268" cy="202" rx="10" ry="3.8" transform="rotate(20 268 202)"/>
+    <ellipse cx="274" cy="216" rx="10.5" ry="4" transform="rotate(-30 274 216)"/>
+  </g>
+
+  <!-- Sculpted 'A' Summit Peak & Flowing Inner Ribbons -->
+  <path d="M180 56 C158 112 132 162 94 202 C125 196 150 166 180 100 C210 166 235 196 266 202 C228 162 202 112 180 56 Z" fill="url(#logoSilverLight)"/>
+  <path d="M180 98 C164 138 148 168 122 192 C144 185 162 158 178 116 Z" fill="url(#logoSilverShade)"/>
+  <path d="M180 98 C196 138 212 168 238 192 C216 185 198 158 182 116 Z" fill="url(#logoSilverShade)"/>
+  <path d="M178 122 C169 148 162 168 150 183 C164 176 172 158 179 132 Z" fill="#D5D7F4"/>
+  <path d="M182 122 C191 148 198 168 210 183 C196 176 188 158 181 132 Z" fill="#D5D7F4"/>
+
+  <!-- 4-Point Guiding Star inside 'A' Arch -->
+  <path d="M180 158 L184.2 171.8 L198 176 L184.2 180.2 L180 194 L175.8 180.2 L162 176 L175.8 171.8 Z" fill="#FFFFFF"/>
+
+  <!-- Sculpted Open Book -->
+  <path d="M117 224 C138 202 162 202 178 219 L178 231 C160 218 136 218 111 229 Z" fill="url(#logoSilverLight)"/>
+  <path d="M243 224 C222 202 198 202 182 219 L182 231 C200 218 224 218 249 229 Z" fill="url(#logoSilverLight)"/>
+  <path d="M122 215 C140 202 161 202 177 215" stroke="#454B80" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M238 215 C220 202 199 202 183 215" stroke="#454B80" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Twin Bars + Bold Italic Serif ACADIA Wordmark -->
+  <rect x="98" y="236" width="164" height="4.2" rx="2.1" fill="#FFFFFF"/>
+  <rect x="94" y="243" width="172" height="2.2" rx="1.1" fill="#E0E1F8"/>
+  <text x="180" y="276" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="35" font-weight="700" font-style="italic" letter-spacing="3.2">ACADIA</text>
+  <rect x="97" y="284" width="166" height="4.2" rx="2.1" fill="#FFFFFF"/>
+  <rect x="93" y="291" width="174" height="2.2" rx="1.1" fill="#E0E1F8"/>
+</svg>

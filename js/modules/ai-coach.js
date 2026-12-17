@@ -1,5 +1,7 @@
 /* ==========================================================================
-   AI ACADEMIC WORKSPACE MODULE — Doc Q&A, Study Kits & Speaking Coach
+   AI ACADEMIC WORKSPACE MODULE — Strictly Aligned to Spec B.3
+   AI Learning Assistant, Doc Q&A, Summary/Flashcard/Quiz/Reviewer Generators,
+   AI Speech Coach (Reporting & Impromptu) & AI Reading Coach
    ========================================================================== */
 
 (function () {
@@ -10,56 +12,162 @@
   Shell.init({
     basePath: '..',
     activePage: 'ai-coach',
-    breadcrumb: 'AI Academic Workspace',
-    pageTitle: 'AI Coach & Study Kits'
+    breadcrumb: 'Workspaces',
+    pageTitle: 'AI Academic Workspace'
   });
 
   const root = document.getElementById('ai-coach-root');
   if (!root) return;
 
-  const THESIS_STATUSES = ['Not Started', 'Drafting', 'For Adviser Review', 'Revision Needed', 'Approved'];
-  const SPEAKING_PROMPTS = {
-    'Thesis Defense': [
-      'Defend why your proposed methodology outperforms baseline approaches in under 90 seconds.',
-      'Explain your evaluation sample size, metrics, and primary limitation clearly to panelists.',
-      'Summarize the real-world academic impact of your capstone system without jargon.'
-    ],
-    'Impromptu Prompt': [
-      'Should universities adopt open-book AI-assisted exams for software engineering courses?',
-      'What study habit made the biggest measurable impact on your semester GPA?',
-      'Explain the difference between parallelism and concurrency to a first-year student.'
-    ],
-    'Oral Reading': [
-      'Transformers replace recurrent layers entirely with multi-head self-attention mechanisms, enabling parallel processing across sequence tokens while preserving global contextual relationships.',
-      'Banker’s Algorithm evaluates resource allocation requests in advance, granting requests only when a safe execution sequence exists for all active processes.'
-    ]
-  };
+  const REPORTING_PROMPTS = [
+    'Present your group’s project architecture and justify why your design choices solve the core problem in under 2 minutes.',
+    'Report the key findings of your latest lab or case study clearly to classmates without reading word-for-word from slides.',
+    'Defend your evaluation methodology, sample size, and main limitation concisely during classroom Q&A.'
+  ];
+
+  const IMPROMPTU_PROMPTS = [
+    'Should universities allow open-book AI-assisted exams for problem-solving courses?',
+    'What single study system made the biggest measurable impact on your academic productivity?',
+    'Explain the difference between correlation and causation using an everyday student example.',
+    'Is asynchronous online collaboration more effective than in-person group study sessions?',
+    'How should students balance academic specialization with cross-disciplinary creative skills?',
+    'Why is structured note-taking more effective than passive rereading before finals?'
+  ];
+
+  const READING_PASSAGES = [
+    {
+      id: 'rd-1',
+      title: 'Attention Mechanisms in Modern Neural Architectures',
+      subject: 'Computer Science',
+      text: 'Transformer models process entire sequences simultaneously by computing scaled dot-product attention across every token pair. Unlike recurrent architectures that compress historical context sequentially, multi-head self-attention preserves long-range dependencies while accelerating parallel training across specialized hardware accelerators.',
+      vocab: [
+        { word: 'simultaneously', guide: 'sy-mul-TAY-nee-us-lee' },
+        { word: 'architectures', guide: 'AR-ki-tek-cherz' },
+        { word: 'sequentially', guide: 'si-KWEN-shul-ee' },
+        { word: 'dependencies', guide: 'di-PEN-den-seez' }
+      ],
+      questions: [
+        {
+          q: 'How do Transformer models differ from recurrent architectures when handling sequence context?',
+          options: ['They process tokens simultaneously using self-attention instead of sequentially', 'They eliminate token embeddings completely', 'They only work on single-sentence inputs'],
+          correct: 0
+        },
+        {
+          q: 'What key training advantage does multi-head self-attention provide?',
+          options: ['Manual feature labeling', 'Accelerated parallel training while preserving long-range dependencies', 'Zero memory requirements'],
+          correct: 1
+        }
+      ]
+    },
+    {
+      id: 'rd-2',
+      title: 'Deadlock Prevention & Safe Execution States',
+      subject: 'Operating Systems',
+      text: 'In multiprogramming environments, deadlock arises when competing processes hold exclusive resources while waiting indefinitely for allocations held by peers. Avoidance algorithms such as Banker’s Algorithm simulate each resource request before approval, verifying that a safe execution sequence still exists for every active process.',
+      vocab: [
+        { word: 'multiprogramming', guide: 'mul-tee-PROH-gram-ing' },
+        { word: 'indefinitely', guide: 'in-DEF-uh-nit-lee' },
+        { word: 'allocations', guide: 'al-uh-KAY-shunz' },
+        { word: 'algorithms', guide: 'AL-guh-rith-umz' }
+      ],
+      questions: [
+        {
+          q: 'When does a deadlock occur according to the passage?',
+          options: ['When CPU utilization reaches 50%', 'When processes hold exclusive resources while waiting indefinitely for peers', 'When a process terminates normally'],
+          correct: 1
+        },
+        {
+          q: 'What does Banker’s Algorithm verify prior to approving a resource request?',
+          options: ['That a safe execution sequence still exists for all active processes', 'That no files are open on disk', 'That only one user is logged in'],
+          correct: 0
+        }
+      ]
+    },
+    {
+      id: 'rd-3',
+      title: 'Cognitive Load & Active Recall Retention',
+      subject: 'Educational Psychology',
+      text: 'Empirical studies demonstrate that spaced retrieval practice strengthens neural consolidation significantly more than massed rereading. When learners actively reconstruct explanations from memory, metacognitive calibration improves, allowing students to identify conceptual gaps well before summative examinations.',
+      vocab: [
+        { word: 'empirical', guide: 'em-PEER-i-kul' },
+        { word: 'consolidation', guide: 'kun-sol-i-DAY-shun' },
+        { word: 'metacognitive', guide: 'met-uh-KOG-ni-tiv' },
+        { word: 'summative', guide: 'SUM-uh-tiv' }
+      ],
+      questions: [
+        {
+          q: 'Which technique strengthens neural consolidation more effectively than massed rereading?',
+          options: ['Spaced retrieval practice', 'Highlighting every sentence', 'Cramming the night before'],
+          correct: 0
+        },
+        {
+          q: 'What benefit comes from improved metacognitive calibration?',
+          options: ['Faster handwriting speed', 'Identifying conceptual gaps well before summative examinations', 'Eliminating the need for notes'],
+          correct: 1
+        }
+      ]
+    }
+  ];
+
   const FILLER_REGEX = /\b(um|uh|like|basically|actually|literally|you know|sort of|kind of)\b/gi;
+  const PRONOUNCE_DICTIONARY = [
+    { word: 'methodology', guide: 'meth-uh-DOL-uh-jee' },
+    { word: 'architecture', guide: 'AR-ki-tek-cher' },
+    { word: 'algorithm', guide: 'AL-guh-rith-um' },
+    { word: 'optimization', guide: 'op-tuh-mi-ZAY-shun' },
+    { word: 'synchronization', guide: 'sing-kruh-ni-ZAY-shun' },
+    { word: 'evaluation', guide: 'i-val-yoo-AY-shun' },
+    { word: 'simultaneously', guide: 'sy-mul-TAY-nee-us-lee' },
+    { word: 'hypothesis', guide: 'hy-POTH-uh-sis' },
+    { word: 'implementation', guide: 'im-pluh-men-TAY-shun' },
+    { word: 'productivity', guide: 'proh-duk-TIV-i-tee' }
+  ];
 
   let activeTab = resolveTabFromHash();
+  let activeGenTab = window.location.hash === '#flashcards' ? 'flashcards' : 'summary';
+
+  /* Flashcard local UI state */
+  let fcIndex = 0;
+  let fcFlipped = false;
+
+  /* Quiz state */
   let quizSelections = {};
   let quizGraded = false;
 
-  /* Speaking Coach local state */
-  let speakMode = 'Thesis Defense';
-  let speakPromptIdx = 0;
-  let speakTranscript = 'Good afternoon panelists. Our system basically streamlines student note-taking, flashcards, and academic scheduling into one workspace. Um, during our pilot cohort, students reduced context switching and, like, improved weekly recall scores by 18 percent.';
+  /* Speech & Reading Coach local state */
+  let coachMode = 'reporting'; // reporting | impromptu | reading
+  let reportPromptIdx = 0;
+  let impromptuPromptIdx = 0;
+  let prepDurationSec = 30;
+  let responseDurationSec = 90;
+  let coachPhase = 'idle'; // idle | prep | speak | done
+  let phaseRemainingSec = 0;
   let speakElapsedSec = 42;
-  let speakRunning = false;
-  let speakInterval = null;
+  let speakTranscript = 'Good afternoon everyone. Today I am reporting our core methodology and architecture findings. Um, during our evaluation, students reduced context switching and, like, improved weekly recall scores by 18 percent.';
+  let coachTimerId = null;
   let recognition = null;
+
+  /* Reading Coach state */
+  let activePassageIdx = 0;
+  let readingRunning = false;
+  let readingElapsedSec = 0;
+  let readingTimerId = null;
+  let readingDone = false;
+  let readingAnswers = {};
+  let readingGraded = false;
 
   function resolveTabFromHash() {
     const h = window.location.hash;
-    if (h === '#study-kit') return 'study-kit';
-    if (h === '#speaking') return 'speaking';
+    if (h === '#study-kit' || h === '#flashcards' || h === '#quiz' || h === '#reviewer') return 'study-kit';
+    if (h === '#speaking' || h === '#reading') return 'speaking';
     return 'qa';
   }
 
-  function setTab(tab) {
-    if (speakRunning) stopRehearsal();
+  function setTab(tab, subGen) {
+    stopAllTimers();
     activeTab = tab;
-    const targetHash = tab === 'qa' ? '' : `#${tab}`;
+    if (subGen) activeGenTab = subGen;
+    const targetHash = tab === 'qa' ? '' : (tab === 'study-kit' ? (subGen === 'flashcards' ? '#flashcards' : '#study-kit') : '#speaking');
     if (window.location.hash !== targetHash) {
       history.replaceState(null, '', targetHash || window.location.pathname);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -69,29 +177,54 @@
 
   window.addEventListener('hashchange', () => {
     const next = resolveTabFromHash();
+    if (window.location.hash === '#flashcards') activeGenTab = 'flashcards';
+    else if (window.location.hash === '#quiz') activeGenTab = 'quiz';
+    else if (window.location.hash === '#reviewer') activeGenTab = 'reviewer';
+    if (window.location.hash === '#reading') coachMode = 'reading';
     if (next !== activeTab) {
-      if (speakRunning) stopRehearsal();
+      stopAllTimers();
       activeTab = next;
       render();
     }
   });
 
+  function stopAllTimers() {
+    if (coachTimerId) {
+      clearInterval(coachTimerId);
+      coachTimerId = null;
+    }
+    if (readingTimerId) {
+      clearInterval(readingTimerId);
+      readingTimerId = null;
+    }
+    readingRunning = false;
+    if (coachPhase === 'prep' || coachPhase === 'speak') coachPhase = 'idle';
+    if (recognition) {
+      try { recognition.stop(); } catch (err) { /* noop */ }
+      recognition = null;
+    }
+  }
+
   function render() {
+    const quota = Store.getAiQuota();
+    const curPlan = Store.getCurrentPlan();
+    const quotaLabel = quota.unlimited ? '∞ Unlimited Pro AI' : `${quota.remaining} / ${quota.limit} AI Credits Left`;
+
     root.innerHTML = `
       <div class="ws-command-bar">
         <div class="ws-title-block">
           <div class="ws-title-meta">
-            <span class="badge badge-brand">AI Academic Workspace</span>
-            <span class="badge badge-milestones">Synced to Mastery Chart</span>
+            <span class="badge ${quota.exhausted ? 'badge-expense' : 'badge-academics'}">${quotaLabel}</span>
+            <span class="badge badge-neutral">${Utils.esc(curPlan.name)}</span>
           </div>
-          <h2>AI Tutor, Study Kits &amp; Defense Coach</h2>
-          <p>Ground Q&amp;A in your own lecture notes, score interactive study kits, track thesis milestones, and rehearse oral presentations.</p>
+          <h2>Guided Learning, Study Kits &amp; Fluency Practice</h2>
+          <p>Ask questions on uploaded lessons, generate structured review materials, or rehearse presentations and reading with live feedback.</p>
         </div>
 
-        <div class="ws-tabs-bar" role="tablist" aria-label="AI Coach sections">
-          <button type="button" class="ws-tab-btn ${activeTab === 'qa' ? 'active' : ''}" data-ai-tab="qa" role="tab" aria-selected="${activeTab === 'qa'}">AI Assistant &amp; Q&amp;A</button>
-          <button type="button" class="ws-tab-btn ${activeTab === 'study-kit' ? 'active' : ''}" data-ai-tab="study-kit" role="tab" aria-selected="${activeTab === 'study-kit'}">Study Kits &amp; Quiz</button>
-          <button type="button" class="ws-tab-btn ${activeTab === 'speaking' ? 'active' : ''}" data-ai-tab="speaking" role="tab" aria-selected="${activeTab === 'speaking'}">Speaking Coach</button>
+        <div class="ws-tabs-bar" role="tablist" aria-label="AI Academic Workspace sections">
+          <button type="button" class="ws-tab-btn ${activeTab === 'qa' ? 'active' : ''}" data-ai-tab="qa" role="tab" aria-selected="${activeTab === 'qa'}">AI Assistant &amp; Doc Q&amp;A</button>
+          <button type="button" class="ws-tab-btn ${activeTab === 'study-kit' ? 'active' : ''}" data-ai-tab="study-kit" role="tab" aria-selected="${activeTab === 'study-kit'}">Summary, Cards, Quiz &amp; Reviewer</button>
+          <button type="button" class="ws-tab-btn ${activeTab === 'speaking' ? 'active' : ''}" data-ai-tab="speaking" role="tab" aria-selected="${activeTab === 'speaking'}">Speech &amp; Reading Coach ${!Store.hasAccess('ai_speech_reading') ? '<span class="tab-lock-pill">🔒 Pro</span>' : ''}</button>
         </div>
       </div>
 
@@ -104,12 +237,12 @@
 
     const body = document.getElementById('ai-tab-body');
     if (activeTab === 'qa') renderQaTab(body);
-    else if (activeTab === 'study-kit') renderStudyKitTab(body);
-    else renderSpeakingTab(body);
+    else if (activeTab === 'study-kit') renderGeneratorsTab(body);
+    else renderSpeechReadingTab(body);
   }
 
   /* ========================================================================
-     TAB 1: DOCUMENT-GROUNDED AI Q&A + THESIS MILESTONES
+     TAB 1: AI LEARNING ASSISTANT & DOCUMENT-BASED Q&A
      ======================================================================== */
   function buildGroundedReply(prompt, docTitle, docText, style) {
     const clean = (docText || '').replace(/\s+/g, ' ').trim();
@@ -123,33 +256,33 @@
       return { sent, score };
     }).sort((a, b) => b.score - a.score);
 
-    const best = scored.length > 0 ? scored[0].sent : 'Add or sync lecture text on the left to ground answers in your course material.';
+    const best = scored.length > 0 ? scored[0].sent : 'Upload a file, sync a Personal Note, or paste study text on the left to ground Q&A in your exact material.';
     const second = scored.length > 1 ? scored[1].sent : '';
 
     if (style === 'Concise') {
       return `
-        <strong>Concise Answer (${Utils.esc(docTitle)}):</strong><br/>
+        <strong>Concise Explanation (${Utils.esc(docTitle)}):</strong><br/>
         ${Utils.esc(best)}
-        <div class="chat-cite-box"><strong>Source Excerpt:</strong> "${Utils.esc(best)}"</div>
+        <div class="chat-cite-box"><strong>Document Excerpt:</strong> "${Utils.esc(best)}"</div>
       `;
     }
 
     if (style === 'Socratic') {
       return `
-        <strong>Socratic Checkpoint:</strong> Before memorizing the rule, trace <em>why</em> the source states:<br/>
+        <strong>Guided Socratic Check:</strong> Look closely at this statement from <em>${Utils.esc(docTitle)}</em>:<br/>
         "${Utils.esc(best)}"<br/><br/>
-        <strong>Reflect:</strong> What would break or degrade if this mechanism were removed? Reply with your intuition and I’ll verify it.
+        <strong>Try This First:</strong> In your own words, what problem would occur if this principle were removed? Share your guess and I will guide you step by step.
       `;
     }
 
     return `
-      <strong>Step-by-Step Breakdown (${Utils.esc(docTitle)}):</strong>
+      <strong>Guided Problem-Solving Breakdown (${Utils.esc(docTitle)}):</strong>
       <ol style="margin:6px 0 6px 18px;display:flex;flex-direction:column;gap:4px;">
-        <li><strong>Core Mechanism:</strong> ${Utils.esc(best)}</li>
-        ${second ? `<li><strong>Supporting Detail:</strong> ${Utils.esc(second)}</li>` : ''}
-        <li><strong>Exam Application:</strong> Practice explaining this step aloud or convert this source into a Practice Quiz in the <em>Study Kits</em> tab.</li>
+        <li><strong>Identify Core Concept:</strong> ${Utils.esc(best)}</li>
+        ${second ? `<li><strong>Connect Supporting Rule:</strong> ${Utils.esc(second)}</li>` : ''}
+        <li><strong>Apply &amp; Verify:</strong> Test yourself by turning this material into Flashcards, a Practice Quiz, or a full Exam Reviewer in the Generators tab.</li>
       </ol>
-      <div class="chat-cite-box"><strong>Grounded in:</strong> ${Utils.esc(docTitle)}</div>
+      <div class="chat-cite-box"><strong>Grounded Source:</strong> ${Utils.esc(docTitle)}</div>
     `;
   }
 
@@ -157,8 +290,6 @@
     const state = Store.getState();
     const ai = state.wsAiDoc;
     const subjects = state.wsSubjects || [];
-    const chapters = (state.wsThesis && state.wsThesis.chapters) || [];
-    const metrics = Store.getComputedMetrics();
 
     const noteOptions = [];
     subjects.forEach((sub) => {
@@ -169,26 +300,28 @@
 
     container.innerHTML = `
       <div class="ai-qa-grid">
-        <!-- Left: Document Source + Thesis Milestone Sync -->
+        <!-- Left: Uploaded / Synced Material + Guided Problem-Solving Workflows -->
         <div class="ai-left-stack">
           <section class="surface-card widget-card">
             <div class="section-header-row">
-              <h3 class="section-title">Active Source Material</h3>
+              <h3 class="section-title">Uploaded Learning Material</h3>
               <label class="btn btn-secondary btn-xs" style="cursor:pointer;">
-                Upload .txt/.md
-                <input id="doc-upload-input" type="file" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
+                ${Utils.icon('upload', 14)} Upload .txt / .md
+                <input id="doc-upload-input" type="file" accept=".txt,.md,.csv,text/plain,text/markdown" class="hidden" />
               </label>
             </div>
 
             <div class="doc-sync-row">
-              <select id="sync-note-select" class="form-select" aria-label="Choose a saved lecture note">
-                ${noteOptions.map((o) => `<option value="${Utils.esc(o.id)}">${Utils.esc(o.label)}</option>`).join('')}
+              <select id="sync-note-select" class="form-select" aria-label="Sync from Personal Notes">
+                ${noteOptions.length > 0
+                  ? noteOptions.map((o) => `<option value="${Utils.esc(o.id)}">${Utils.esc(o.label)}</option>`).join('')
+                  : '<option value="">No Personal Notes yet</option>'}
               </select>
-              <button type="button" id="sync-note-btn" class="btn btn-secondary btn-sm">Sync Note</button>
+              <button type="button" id="sync-note-btn" class="btn btn-secondary btn-sm">Sync Personal Note</button>
             </div>
 
             <div class="doc-preset-strip">
-              <span class="optional-tag">Presets:</span>
+              <span class="optional-tag">Sample Materials:</span>
               <button type="button" class="tool-chip-btn" data-sample-doc="transformers">Transformers &amp; Attention</button>
               <button type="button" class="tool-chip-btn" data-sample-doc="deadlocks">OS Deadlocks</button>
             </div>
@@ -199,49 +332,60 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="ai-doc-text">Grounded Context Text</label>
+              <label class="form-label" for="ai-doc-text">Document Content (for Q&amp;A &amp; Generators)</label>
               <textarea id="ai-doc-text" class="form-textarea doc-textarea">${Utils.esc(ai.docText)}</textarea>
             </div>
 
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
-              <button type="button" id="send-to-kit-btn" class="btn btn-primary btn-sm">Build Study Kit from Source →</button>
+            <div class="ai-quick-gen-grid">
+              <button type="button" class="btn btn-secondary btn-sm" data-launch-gen="summary">Generate Summary →</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-launch-gen="flashcards">Generate Flashcards →</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-launch-gen="quiz">Generate Practice Quiz →</button>
+              <button type="button" class="btn btn-primary btn-sm" data-launch-gen="reviewer">Generate Full Reviewer →</button>
             </div>
           </section>
 
           <section class="surface-card widget-card">
             <div class="section-header-row">
-              <h3 class="section-title">Thesis Chapter Milestones</h3>
-              <span class="badge badge-milestones">${metrics.thesisPct}% Complete</span>
+              <h3 class="section-title">Guided Problem-Solving Modes</h3>
+              <span class="badge badge-academics">Personalized Tutor</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill milestones" style="width:${metrics.thesisPct}%;"></div>
-            </div>
-            <div class="thesis-list">
-              ${chapters.map((ch) => `
-                <div class="thesis-row">
-                  <div class="thesis-row-info">
-                    <div class="thesis-row-name">${Utils.esc(ch.name)}</div>
-                    <div class="thesis-row-meta">${Utils.esc(ch.due)} • ${Utils.esc(ch.notes)}</div>
-                  </div>
-                  <select class="form-select thesis-status-select" data-chapter-id="${ch.id}" aria-label="Status for ${Utils.esc(ch.name)}">
-                    ${THESIS_STATUSES.map((st) => `<option value="${st}" ${ch.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                  </select>
+            <p class="optional-tag">Pick a guided academic workflow to work through difficult lessons step by step.</p>
+            <div class="ai-guided-list">
+              <button type="button" class="ai-guided-btn" data-guided-prompt="Break down the most complex concept in this material into simple steps with an analogy.">
+                <div>
+                  <strong>Guided Concept Explainer</strong>
+                  <span>Simplify dense definitions using intuitive analogies</span>
                 </div>
-              `).join('')}
+                <span class="badge badge-brand">Ask</span>
+              </button>
+              <button type="button" class="ai-guided-btn" data-guided-prompt="Walk me through a step-by-step practice problem based on this document without giving away the final answer immediately.">
+                <div>
+                  <strong>Step-by-Step Problem Solver</strong>
+                  <span>Work through derivations &amp; logic one hint at a time</span>
+                </div>
+                <span class="badge badge-brand">Solve</span>
+              </button>
+              <button type="button" class="ai-guided-btn" data-guided-prompt="List the top 3 exam traps and misconceptions students make on this topic.">
+                <div>
+                  <strong>Exam Misconception Check</strong>
+                  <span>Catch common grading mistakes before quizzes</span>
+                </div>
+                <span class="badge badge-brand">Check</span>
+              </button>
             </div>
           </section>
         </div>
 
-        <!-- Right: Grounded AI Chat -->
+        <!-- Right: AI Learning Assistant & Document-Based Q&A Chat -->
         <section class="surface-card widget-card ai-chat-card">
           <div class="section-header-row">
             <div>
-              <h3 class="section-title">Acadia AI Study Coach</h3>
+              <h3 class="section-title">AI Learning Assistant &amp; Document Q&amp;A</h3>
               <span class="optional-tag">Grounded in "${Utils.esc(ai.docTitle)}"</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div class="filter-pills" aria-label="Coaching response style">
-                ${['Concise', 'Step-by-Step', 'Socratic'].map((st) => `
+              <div class="filter-pills" aria-label="Explanation style">
+                ${['Step-by-Step', 'Concise', 'Socratic'].map((st) => `
                   <button type="button" class="filter-pill ${ai.coachStyle === st ? 'active' : ''}" data-coach-style="${st}">${st}</button>
                 `).join('')}
               </div>
@@ -250,10 +394,10 @@
           </div>
 
           <div class="ai-prompt-chips">
-            <button type="button" class="tool-chip-btn" data-quick-ask="Summarize the core concepts from this material">Summarize Core Concepts</button>
-            <button type="button" class="tool-chip-btn" data-quick-ask="Explain the key mechanism or formula step by step">Explain Key Mechanism</button>
-            <button type="button" class="tool-chip-btn" data-quick-ask="What common exam pitfalls should I watch out for?">Exam Pitfalls</button>
-            <button type="button" class="tool-chip-btn" data-quick-ask="Give me a quick conceptual check question">Quick Concept Check</button>
+            <button type="button" class="tool-chip-btn" data-quick-ask="Explain the main idea of this uploaded material clearly">Explain Main Idea</button>
+            <button type="button" class="tool-chip-btn" data-quick-ask="How do the key mechanisms in this document connect together?">Connect Concepts</button>
+            <button type="button" class="tool-chip-btn" data-quick-ask="Give me a guided check question from this lesson">Concept Check</button>
+            <button type="button" class="tool-chip-btn" data-quick-ask="What formulas or core rules must I memorize from this document?">Key Rules</button>
           </div>
 
           <div id="ai-chat-feed" class="ai-chat-feed">
@@ -263,8 +407,8 @@
           </div>
 
           <form id="ai-chat-form" class="ai-chat-form">
-            <input id="ai-chat-input" type="text" class="form-input" placeholder="Ask a question grounded in your active lecture material..." required />
-            <button type="submit" class="btn btn-primary">Ask Coach</button>
+            <input id="ai-chat-input" type="text" class="form-input" placeholder="Ask a question about your uploaded document or paste a problem to solve..." required />
+            <button type="submit" class="btn btn-primary">Ask AI</button>
           </form>
         </section>
       </div>
@@ -273,7 +417,17 @@
     const feed = document.getElementById('ai-chat-feed');
     if (feed) feed.scrollTop = feed.scrollHeight;
 
-    /* Sync note from Notes workspace */
+    const docTitleEl = document.getElementById('ai-doc-title');
+    const docTextEl = document.getElementById('ai-doc-text');
+    const saveDocContext = () => {
+      Store.update((s) => {
+        s.wsAiDoc.docTitle = (docTitleEl ? docTitleEl.value.trim() : '') || 'Untitled Material';
+        s.wsAiDoc.docText = docTextEl ? docTextEl.value.trim() : '';
+      });
+    };
+    if (docTitleEl) docTitleEl.addEventListener('change', saveDocContext);
+    if (docTextEl) docTextEl.addEventListener('change', saveDocContext);
+
     const syncBtn = document.getElementById('sync-note-btn');
     if (syncBtn) {
       syncBtn.addEventListener('click', () => {
@@ -288,15 +442,14 @@
           s.wsAiDoc.docText = plain || found.title;
           s.wsAiDoc.chat.push({
             role: 'assistant',
-            html: `<strong>Synced Lecture Note:</strong> Loaded <em>"${Utils.esc(found.title)}"</em>. Ask me anything about it!`
+            html: `<strong>Synced Personal Note:</strong> Loaded <em>"${Utils.esc(found.title)}"</em>. Ready for Document-Based Q&amp;A and Study Generators.`
           });
         });
-        Utils.showToast(`Synced "${found.title}" to AI Coach`);
+        Utils.showToast(`Synced "${found.title}"`);
         renderQaTab(container);
       });
     }
 
-    /* Upload .txt / .md */
     const uploadEl = document.getElementById('doc-upload-input');
     if (uploadEl) {
       uploadEl.addEventListener('change', (e) => {
@@ -307,74 +460,51 @@
           const text = String(reader.result || '').trim();
           if (!text) return;
           Store.update((s) => {
-            s.wsAiDoc.docTitle = file.name.replace(/\.(txt|md)$/i, '');
+            s.wsAiDoc.docTitle = file.name.replace(/\.(txt|md|csv)$/i, '');
             s.wsAiDoc.docText = text;
+            s.wsAiDoc.chat.push({
+              role: 'assistant',
+              html: `<strong>Uploaded Material:</strong> Loaded <em>"${Utils.esc(file.name)}"</em> (${text.split(/\s+/).length} words). Ask anything about it!`
+            });
           });
-          Utils.showToast(`Loaded "${file.name}"`);
+          Utils.showToast(`Uploaded "${file.name}"`);
           renderQaTab(container);
         };
         reader.readAsText(file);
       });
     }
 
-    /* Presets */
     container.querySelectorAll('[data-sample-doc]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-sample-doc');
-        const sample = Store.SAMPLE_DOCS[key];
+        const sample = Store.SAMPLE_DOCS[btn.getAttribute('data-sample-doc')];
         if (!sample) return;
         Store.update((s) => {
           s.wsAiDoc.docTitle = sample.title;
           s.wsAiDoc.docText = sample.body;
         });
-        Utils.showToast(`Loaded preset "${sample.title}"`);
+        Utils.showToast(`Loaded "${sample.title}"`);
         renderQaTab(container);
       });
     });
 
-    /* Persist edits to doc title/text */
-    const docTitleEl = document.getElementById('ai-doc-title');
-    const docTextEl = document.getElementById('ai-doc-text');
-    const saveDocContext = () => {
-      Store.update((s) => {
-        s.wsAiDoc.docTitle = docTitleEl.value.trim() || 'Untitled Source';
-        s.wsAiDoc.docText = docTextEl.value.trim();
-      });
-    };
-    if (docTitleEl) docTitleEl.addEventListener('change', saveDocContext);
-    if (docTextEl) docTextEl.addEventListener('change', saveDocContext);
-
-    /* Send to Study Kit */
-    const toKitBtn = document.getElementById('send-to-kit-btn');
-    if (toKitBtn) {
-      toKitBtn.addEventListener('click', () => {
+    container.querySelectorAll('[data-launch-gen]').forEach((btn) => {
+      btn.addEventListener('click', () => {
         saveDocContext();
+        const targetGen = btn.getAttribute('data-launch-gen');
         const cur = Store.getState().wsAiDoc;
         Store.update((s) => {
           s.wsStudyKit = Store.buildStudyKitFromText(cur.docTitle, cur.docText, s.wsStudyKit.difficulty || 'Standard');
           s.continueLearning.subject = cur.docTitle;
         });
+        fcIndex = 0;
+        fcFlipped = false;
         quizSelections = {};
         quizGraded = false;
-        Utils.showToast('Generated fresh Study Kit & Flashcards!');
-        setTab('study-kit');
-      });
-    }
-
-    /* Thesis milestones update */
-    container.querySelectorAll('[data-chapter-id]').forEach((sel) => {
-      sel.addEventListener('change', () => {
-        const cid = sel.getAttribute('data-chapter-id');
-        Store.update((s) => {
-          const ch = s.wsThesis.chapters.find((c) => c.id === cid);
-          if (ch) ch.status = sel.value;
-        });
-        Utils.showToast('Thesis milestone updated — synced to Mastery Chart');
-        renderQaTab(container);
+        Utils.showToast(`Generated fresh ${targetGen} from "${cur.docTitle}"`);
+        setTab('study-kit', targetGen);
       });
     });
 
-    /* Coach style switch */
     container.querySelectorAll('[data-coach-style]').forEach((btn) => {
       btn.addEventListener('click', () => {
         Store.update((s) => { s.wsAiDoc.coachStyle = btn.getAttribute('data-coach-style'); });
@@ -386,24 +516,34 @@
       const q = (qText || '').trim();
       if (!q) return;
       saveDocContext();
+      const creditRes = Store.consumeAiCredit();
+      if (!creditRes.ok) {
+        Utils.showToast('0 Free AI credits left this month — upgrade to Acadia Plus or Pro!');
+        Shell.openUpgradeModal('plus');
+        return;
+      }
       Store.update((s) => {
         s.wsAiDoc.chat.push({ role: 'user', html: Utils.esc(q) });
-        const reply = buildGroundedReply(q, s.wsAiDoc.docTitle, s.wsAiDoc.docText, s.wsAiDoc.coachStyle);
+        const reply = buildGroundedReply(q, s.wsAiDoc.docTitle || 'Study Material', s.wsAiDoc.docText, s.wsAiDoc.coachStyle);
         s.wsAiDoc.chat.push({ role: 'assistant', html: reply });
       });
-      renderQaTab(container);
+      window.dispatchEvent(new CustomEvent('acadia:statechange'));
+      render();
     };
 
     container.querySelectorAll('[data-quick-ask]').forEach((btn) => {
       btn.addEventListener('click', () => askQuestion(btn.getAttribute('data-quick-ask')));
     });
 
+    container.querySelectorAll('[data-guided-prompt]').forEach((btn) => {
+      btn.addEventListener('click', () => askQuestion(btn.getAttribute('data-guided-prompt')));
+    });
+
     const chatForm = document.getElementById('ai-chat-form');
     if (chatForm) {
       chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const inp = document.getElementById('ai-chat-input');
-        askQuestion(inp.value);
+        askQuestion(document.getElementById('ai-chat-input').value);
       });
     }
 
@@ -413,7 +553,7 @@
         Store.update((s) => {
           s.wsAiDoc.chat = [{
             role: 'assistant',
-            html: `<strong>Chat cleared.</strong> Ready to answer questions grounded in <em>"${Utils.esc(s.wsAiDoc.docTitle)}"</em>.`
+            html: `<strong>Session Cleared.</strong> Ask any question grounded in <em>"${Utils.esc(s.wsAiDoc.docTitle)}"</em>.`
           }];
         });
         renderQaTab(container);
@@ -422,125 +562,122 @@
   }
 
   /* ========================================================================
-     TAB 2: AI STUDY KITS, SUMMARY REVIEWER & SCORED PRACTICE QUIZ
+     TAB 2: AI SUMMARY, FLASHCARD, QUIZ & REVIEWER GENERATORS
      ======================================================================== */
-  function renderStudyKitTab(container) {
+  function buildStructuredReviewer(kit) {
+    const bullets = kit.summaryBullets || [];
+    const cards = kit.flashcards || [];
+    const quiz = kit.quiz || [];
+    const words = (kit.sourceText || '').replace(/[^a-zA-Z0-9\s-]/g, ' ').split(/\s+/).filter((w) => w.length >= 6);
+    const uniqueTerms = Array.from(new Set(words.map((w) => w.toLowerCase()))).slice(0, 6);
+
+    return {
+      overview: `Structured exam reviewer compiled from "${kit.title}" (${kit.difficulty || 'Standard'} rigor). Covers ${bullets.length} primary takeaways, ${cards.length} recall prompts, and ${quiz.length} practice checks.`,
+      takeaways: bullets,
+      concepts: cards.map((c, idx) => ({
+        term: uniqueTerms[idx] ? uniqueTerms[idx].replace(/^\w/, (ch) => ch.toUpperCase()) : `Core Concept ${idx + 1}`,
+        question: c.front,
+        explanation: c.back
+      })),
+      likelyQuestions: [
+        `Compare and contrast the central mechanism in "${kit.title}" with an alternative approach.`,
+        `Explain step by step how "${bullets[0] || kit.title}" impacts real-world performance or outcomes.`,
+        `Identify one limitation or edge case mentioned in your study material and propose how to mitigate it.`
+      ]
+    };
+  }
+
+  function renderGeneratorsTab(container) {
     const kit = Store.getState().wsStudyKit;
     const cards = kit.flashcards || [];
     const mastered = cards.filter((c) => c.mastered).length;
     const quiz = kit.quiz || [];
-    const optLetters = ['A', 'B', 'C', 'D'];
-
-    let correctCount = 0;
-    if (quizGraded) {
-      quiz.forEach((q, idx) => {
-        if (quizSelections[idx] === q.correctIndex) correctCount += 1;
-      });
-    }
 
     container.innerHTML = `
-      <!-- Top Kit Generator Card -->
+      <!-- Source Input & Difficulty Bar -->
       <section class="surface-card widget-card kit-gen-card">
         <div class="section-header-row">
-          <h3 class="section-title">Generate or Refresh Study Kit</h3>
-          <span class="badge badge-brand">Last Quiz Score: ${kit.lastQuizPct || 0}%</span>
+          <h3 class="section-title">Academic Material Source</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-secondary btn-xs" style="cursor:pointer;">
+              ${Utils.icon('upload', 13)} Upload Material
+              <input id="kit-file-upload" type="file" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
+            </label>
+            <span class="badge badge-brand">Last Quiz: ${kit.lastQuizPct || 0}%</span>
+            <span class="badge badge-academics">${mastered}/${cards.length} Cards Mastered</span>
+          </div>
         </div>
 
         <form id="kit-gen-form">
           <div class="kit-gen-grid">
             <div class="form-group">
-              <label class="form-label" for="kit-title-inp">Study Kit Topic</label>
+              <label class="form-label" for="kit-title-inp">Topic / Lesson Title</label>
               <input id="kit-title-inp" type="text" class="form-input" value="${Utils.esc(kit.title)}" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="kit-diff-sel">Quiz Rigor</label>
+              <label class="form-label" for="kit-diff-sel">Quiz Difficulty Level</label>
               <select id="kit-diff-sel" class="form-select">
-                ${['Foundational', 'Standard', 'Exam Rigor'].map((d) => `
-                  <option value="${d}" ${kit.difficulty === d ? 'selected' : ''}>${d}</option>
+                ${['Easy', 'Standard', 'Challenging'].map((d) => `
+                  <option value="${d}" ${(kit.difficulty === d || (d === 'Easy' && kit.difficulty === 'Foundational') || (d === 'Challenging' && kit.difficulty === 'Exam Rigor')) ? 'selected' : ''}>${d}</option>
                 `).join('')}
               </select>
             </div>
-            <button type="submit" class="btn btn-cta-gradient">Regenerate Study Kit</button>
+            <button type="submit" class="btn btn-cta-gradient">Generate All Study Tools</button>
           </div>
           <div class="form-group">
-            <label class="form-label" for="kit-source-inp">Source Lecture Notes</label>
-            <textarea id="kit-source-inp" class="form-textarea" rows="3" placeholder="Paste lecture notes or syllabus paragraphs to build flashcards, summaries, and a practice quiz...">${Utils.esc(kit.sourceText)}</textarea>
+            <label class="form-label" for="kit-source-inp">Uploaded / Pasted Academic Content</label>
+            <textarea id="kit-source-inp" class="form-textarea" rows="3" placeholder="Paste lecture notes, chapters, or uploaded study text...">${Utils.esc(kit.sourceText)}</textarea>
           </div>
         </form>
       </section>
 
-      <div class="kit-workspace-grid">
-        <!-- Left: Executive Summary & Flashcard Deck Link -->
-        <section class="surface-card widget-card">
-          <div class="section-header-row">
-            <h3 class="section-title">Executive Summary</h3>
-            <span class="badge badge-academics">${(kit.summaryBullets || []).length} Key Takeaways</span>
-          </div>
-
-          <div class="kit-bullets-list">
-            ${(kit.summaryBullets || []).map((b, i) => `
-              <div class="kit-bullet-item"><strong>${i + 1}.</strong> ${Utils.esc(b)}</div>
-            `).join('')}
-          </div>
-
-          <div class="kit-actions-row">
-            <button type="button" id="copy-summary-btn" class="btn btn-secondary btn-sm">Copy Summary</button>
-            <button type="button" id="download-reviewer-btn" class="btn btn-primary btn-sm">Download .md Reviewer</button>
-          </div>
-
-          <div class="kit-deck-banner">
-            <div>
-              <strong style="font-size:0.88rem;color:var(--accent-brand-text);">Active 3D Flashcard Deck</strong>
-              <div class="optional-tag" style="margin-top:2px;">${mastered} of ${cards.length} cards mastered • synced across Notes &amp; Dashboard</div>
-            </div>
-            <a href="notes.html#flashcards" class="btn btn-primary btn-sm">Practice 3D Deck →</a>
-          </div>
-        </section>
-
-        <!-- Right: Scored Practice Quiz -->
-        <section class="surface-card widget-card">
-          <div class="section-header-row">
-            <div>
-              <h3 class="section-title">Scored Practice Quiz</h3>
-              <span class="optional-tag">${quizGraded ? `Scored ${correctCount} / ${quiz.length} (${Math.round((correctCount / Math.max(1, quiz.length)) * 100)}%)` : 'Select an answer for each question, then grade'}</span>
-            </div>
-            <div style="display:flex;gap:7px;">
-              ${quizGraded ? '<button type="button" id="reset-quiz-btn" class="btn btn-secondary btn-xs">Retake</button>' : ''}
-              <button type="button" id="grade-quiz-btn" class="btn btn-primary btn-sm">Grade Quiz</button>
-            </div>
-          </div>
-
-          <div class="quiz-stack">
-            ${quiz.map((q, qIdx) => `
-              <div class="quiz-item-card">
-                <div class="quiz-q-title">${qIdx + 1}. ${Utils.esc(q.question)}</div>
-                <div class="quiz-options-grid">
-                  ${(q.options || []).map((opt, oIdx) => {
-                    const isPicked = quizSelections[qIdx] === oIdx;
-                    let cls = '';
-                    if (quizGraded) {
-                      if (oIdx === q.correctIndex) cls = 'correct';
-                      else if (isPicked && oIdx !== q.correctIndex) cls = 'wrong';
-                    } else if (isPicked) {
-                      cls = 'selected';
-                    }
-                    return `
-                      <button type="button" class="quiz-opt-btn ${cls}" data-quiz-q="${qIdx}" data-quiz-o="${oIdx}">
-                        <span class="quiz-opt-key">${optLetters[oIdx] || oIdx + 1}</span>
-                        <span>${Utils.esc(opt)}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-                ${quizGraded ? `<div class="quiz-explain">${Utils.esc(q.explanation)}</div>` : ''}
-              </div>
-            `).join('')}
-          </div>
-        </section>
+      <!-- 4 Dedicated Generator Sub-Tabs -->
+      <div class="gen-subtabs-bar" role="tablist" aria-label="AI Study Generators">
+        <button type="button" class="gen-subtab-btn ${activeGenTab === 'summary' ? 'active' : ''}" data-gen-tab="summary">
+          ${Utils.icon('document', 15)} AI Summary Generator
+        </button>
+        <button type="button" class="gen-subtab-btn ${activeGenTab === 'flashcards' ? 'active' : ''}" data-gen-tab="flashcards">
+          ${Utils.icon('flashcard', 15)} AI Flashcard Generator (${cards.length}) ${!Store.hasAccess('ai_flashcards') ? '<span class="tab-lock-pill">🔒 Plus</span>' : ''}
+        </button>
+        <button type="button" class="gen-subtab-btn ${activeGenTab === 'quiz' ? 'active' : ''}" data-gen-tab="quiz">
+          ${Utils.icon('checkCircle', 15)} AI Quiz Generator (${quiz.length}) ${!Store.hasAccess('ai_quiz') ? '<span class="tab-lock-pill">🔒 Plus</span>' : ''}
+        </button>
+        <button type="button" class="gen-subtab-btn ${activeGenTab === 'reviewer' ? 'active' : ''}" data-gen-tab="reviewer">
+          ${Utils.icon('bookOpen', 15)} AI Reviewer Generator ${!Store.hasAccess('ai_reviewer') ? '<span class="tab-lock-pill">🔒 Plus</span>' : ''}
+        </button>
       </div>
+
+      <div id="gen-subtab-body"></div>
     `;
 
-    /* Regenerate Kit */
+    /* Bind source file upload */
+    const fileInp = document.getElementById('kit-file-upload');
+    if (fileInp) {
+      fileInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const txt = String(reader.result || '').trim();
+          if (!txt) return;
+          const cleanTitle = file.name.replace(/\.(txt|md)$/i, '');
+          Store.update((s) => {
+            s.wsStudyKit = Store.buildStudyKitFromText(cleanTitle, txt, s.wsStudyKit.difficulty || 'Standard');
+            s.wsAiDoc.docTitle = cleanTitle;
+            s.wsAiDoc.docText = txt;
+          });
+          fcIndex = 0;
+          fcFlipped = false;
+          quizSelections = {};
+          quizGraded = false;
+          Utils.showToast(`Generated Study Kits from "${file.name}"`);
+          renderGeneratorsTab(container);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    /* Bind Regenerate All */
     const genForm = document.getElementById('kit-gen-form');
     if (genForm) {
       genForm.addEventListener('submit', (e) => {
@@ -548,85 +685,430 @@
         const title = document.getElementById('kit-title-inp').value.trim();
         const diff = document.getElementById('kit-diff-sel').value;
         const src = document.getElementById('kit-source-inp').value.trim();
+        if (!src) { Utils.showToast('Paste or upload study notes first!'); return; }
+        const creditRes = Store.consumeAiCredit();
+        if (!creditRes.ok) {
+          Utils.showToast('0 AI credits left — upgrade to Acadia Plus or Pro!');
+          Shell.openUpgradeModal('plus');
+          return;
+        }
         Store.update((s) => {
           s.wsStudyKit = Store.buildStudyKitFromText(title, src, diff);
+          s.wsAiDoc.docTitle = title;
+          s.wsAiDoc.docText = src;
           s.continueLearning.subject = title || s.continueLearning.subject;
+          s.continueLearning.progress = Math.max(s.continueLearning.progress || 0, 15);
         });
+        fcIndex = 0;
+        fcFlipped = false;
         quizSelections = {};
         quizGraded = false;
-        Utils.showToast(`Built new ${diff} Study Kit for "${title}"`);
-        renderStudyKitTab(container);
+        Utils.showToast(`Generated study tools for "${title}"!`);
+        window.dispatchEvent(new CustomEvent('acadia:statechange'));
+        render();
       });
     }
 
-    /* Copy & Download Reviewer */
-    const copyBtn = document.getElementById('copy-summary-btn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', () => {
-        const txt = (kit.summaryBullets || []).map((b, i) => `${i + 1}. ${b}`).join('\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).catch(() => {});
-        }
-        Utils.showToast('Copied executive summary to clipboard');
-      });
-    }
-
-    const dlBtn = document.getElementById('download-reviewer-btn');
-    if (dlBtn) {
-      dlBtn.addEventListener('click', () => {
-        const md = [
-          `# ${kit.title} — Acadia Study Reviewer`,
-          `\n## Key Takeaways`,
-          ...(kit.summaryBullets || []).map((b) => `- ${b}`),
-          `\n## Active Recall Flashcards`,
-          ...cards.map((c, i) => `### Card ${i + 1}\n**Q:** ${c.front}\n**A:** ${c.back}\n`)
-        ].join('\n');
-        Utils.downloadFile(`${(kit.title || 'study-kit').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`, md, 'text/markdown;charset=utf-8');
-        Utils.showToast('Downloaded Markdown study reviewer');
-      });
-    }
-
-    /* Quiz selection & grading */
-    container.querySelectorAll('[data-quiz-q]').forEach((btn) => {
+    /* Bind Sub-tabs */
+    container.querySelectorAll('[data-gen-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (quizGraded) return;
-        const qIdx = Number(btn.getAttribute('data-quiz-q'));
-        const oIdx = Number(btn.getAttribute('data-quiz-o'));
-        quizSelections[qIdx] = oIdx;
-        renderStudyKitTab(container);
+        activeGenTab = btn.getAttribute('data-gen-tab');
+        renderGeneratorsTab(container);
       });
     });
 
-    const gradeBtn = document.getElementById('grade-quiz-btn');
-    if (gradeBtn) {
-      gradeBtn.addEventListener('click', () => {
-        if (quiz.length === 0) return;
-        quizGraded = true;
-        let right = 0;
-        quiz.forEach((q, idx) => {
-          if (quizSelections[idx] === q.correctIndex) right += 1;
+    const subBody = document.getElementById('gen-subtab-body');
+    if (activeGenTab === 'summary') {
+      renderSummaryPanel(subBody, kit);
+    } else if (activeGenTab === 'flashcards') {
+      if (!Store.hasAccess('ai_flashcards')) {
+        subBody.innerHTML = Shell.renderLockGate({
+          featureKey: 'ai_flashcards',
+          title: 'AI 3D Flashcard Generator',
+          description: 'Auto-generate interactive 3D recall flashcards from uploaded notes and sync mastery directly to your Dashboard.'
         });
-        const pct = Math.round((right / quiz.length) * 100);
-        Store.update((s) => {
-          s.wsStudyKit.lastQuizPct = pct;
+        Shell.bindLockGateActions(subBody);
+      } else {
+        renderFlashcardsPanel(subBody, kit);
+      }
+    } else if (activeGenTab === 'quiz') {
+      if (!Store.hasAccess('ai_quiz')) {
+        subBody.innerHTML = Shell.renderLockGate({
+          featureKey: 'ai_quiz',
+          title: 'AI Practice Quiz Generator',
+          description: 'Generate graded multiple-choice practice exams with customizable Easy, Standard, and Challenging difficulty levels.'
         });
-        Utils.showToast(`Quiz graded: ${right}/${quiz.length} (${pct}%) — Mastery updated!`);
-        renderStudyKitTab(container);
+        Shell.bindLockGateActions(subBody);
+      } else {
+        renderQuizPanel(subBody, kit);
+      }
+    } else {
+      if (!Store.hasAccess('ai_reviewer')) {
+        subBody.innerHTML = Shell.renderLockGate({
+          featureKey: 'ai_reviewer',
+          title: 'AI Structured Academic Reviewer Generator',
+          description: 'Compile full structured exam study guides with executive synthesis, core concept definitions, and high-yield essay prompts.'
+        });
+        Shell.bindLockGateActions(subBody);
+      } else {
+        renderReviewerPanel(subBody, kit);
+      }
+    }
+  }
+
+  function renderSummaryPanel(el, kit) {
+    const bullets = kit.summaryBullets || [];
+    if (bullets.length === 0) {
+      el.innerHTML = `<section class="surface-card widget-card"><div class="empty-state-box"><span>No summary generated yet. Paste or upload study material above and click <strong>Generate All Study Tools</strong> (uses 1 AI credit).</span></div></section>`;
+      return;
+    }
+    el.innerHTML = `
+      <section class="surface-card widget-card">
+        <div class="section-header-row">
+          <div>
+            <h3 class="section-title">Organized Lesson Summary — ${Utils.esc(kit.title || 'Lesson')}</h3>
+            <span class="optional-tag">Distilled into ${bullets.length} scannable executive points</span>
+          </div>
+          <div class="kit-actions-row">
+            <button type="button" id="copy-summary-btn" class="btn btn-secondary btn-sm">Copy Summary</button>
+            <button type="button" id="dl-summary-btn" class="btn btn-primary btn-sm">Export Summary (.md)</button>
+          </div>
+        </div>
+
+        <div class="kit-bullets-list">
+          ${bullets.map((b, i) => `
+            <div class="kit-bullet-item"><strong>Point ${i + 1}:</strong> ${Utils.esc(b)}</div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+
+    document.getElementById('copy-summary-btn').addEventListener('click', () => {
+      const txt = bullets.map((b, i) => `${i + 1}. ${b}`).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      Utils.showToast('Summary copied to clipboard');
+    });
+
+    document.getElementById('dl-summary-btn').addEventListener('click', () => {
+      const md = `# ${kit.title} — AI Summary\n\n${bullets.map((b, i) => `${i + 1}. ${b}`).join('\n')}\n`;
+      Utils.downloadFile(`${(kit.title || 'summary').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-summary.md`, md, 'text/markdown;charset=utf-8');
+      Utils.showToast('Downloaded summary .md');
+    });
+  }
+
+  function renderFlashcardsPanel(el, kit) {
+    const cards = kit.flashcards || [];
+    if (cards.length === 0) {
+      el.innerHTML = `<section class="surface-card widget-card"><p class="optional-tag">Paste or upload material above and click Generate All Study Tools to create flashcards.</p></section>`;
+      return;
+    }
+    if (fcIndex >= cards.length) fcIndex = 0;
+    const card = cards[fcIndex];
+    const masteredCount = cards.filter((c) => c.mastered).length;
+    const pct = Math.round((masteredCount / cards.length) * 100);
+
+    el.innerHTML = `
+      <div class="ai-fc-layout">
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <div>
+              <h3 class="section-title">Interactive 3D Flashcards</h3>
+              <span class="optional-tag">Card ${fcIndex + 1} of ${cards.length} • ${pct}% Deck Mastery</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="fc-shuffle-btn" class="btn btn-secondary btn-xs">Shuffle</button>
+              <span class="badge ${card.mastered ? 'badge-savings' : 'badge-academics'}">${card.mastered ? 'Mastered' : 'Learning'}</span>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill brand" style="width:${pct}%;"></div>
+          </div>
+
+          <div class="fc-stage">
+            <div id="fc-card-3d" class="fc-card-3d ${fcFlipped ? 'is-flipped' : ''}" role="button" tabindex="0" aria-label="Flip flashcard">
+              <div class="fc-face fc-face-front">
+                <div class="fc-face-tag">Question / Prompt</div>
+                <div class="fc-face-text">${Utils.esc(card.front)}</div>
+                <div class="fc-face-hint">Click card to reveal answer</div>
+              </div>
+              <div class="fc-face fc-face-back">
+                <div class="fc-face-tag">Answer / Explanation</div>
+                <div class="fc-face-text">${Utils.esc(card.back)}</div>
+                <div class="fc-face-hint">Click card to flip back</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-controls-row">
+            <div style="display:flex;gap:7px;">
+              <button type="button" id="fc-prev-btn" class="btn btn-secondary btn-sm">← Prev</button>
+              <button type="button" id="fc-flip-btn" class="btn btn-secondary btn-sm">Flip Card</button>
+              <button type="button" id="fc-next-btn" class="btn btn-secondary btn-sm">Next →</button>
+            </div>
+            <button type="button" id="fc-master-btn" class="btn ${card.mastered ? 'btn-secondary' : 'btn-primary'} btn-sm">
+              ${card.mastered ? '✓ Mastered (Unmark)' : 'Mark Mastered'}
+            </button>
+          </div>
+        </section>
+
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <h3 class="section-title">Deck Overview &amp; Add Card</h3>
+            <span class="badge badge-brand">${cards.length} Cards</span>
+          </div>
+
+          <div class="fc-deck-list">
+            ${cards.map((c, idx) => `
+              <button type="button" class="fc-deck-item ${idx === fcIndex ? 'active' : ''}" data-fc-jump="${idx}">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${idx + 1}.</strong> ${Utils.esc(c.front)}</span>
+                <span class="badge ${c.mastered ? 'badge-savings' : 'badge-neutral'}">${c.mastered ? '✓' : 'Study'}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <form id="fc-add-form" style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+            <input id="fc-new-front" type="text" class="form-input" placeholder="New card question / term..." required />
+            <input id="fc-new-back" type="text" class="form-input" placeholder="Answer / definition..." required />
+            <button type="submit" class="btn btn-primary btn-sm">+ Add Flashcard to Deck</button>
+          </form>
+        </section>
+      </div>
+    `;
+
+    const flipCard = () => {
+      fcFlipped = !fcFlipped;
+      const elCard = document.getElementById('fc-card-3d');
+      if (elCard) elCard.classList.toggle('is-flipped', fcFlipped);
+    };
+
+    const cardEl = document.getElementById('fc-card-3d');
+    if (cardEl) {
+      cardEl.addEventListener('click', flipCard);
+      cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); }
       });
     }
+    document.getElementById('fc-flip-btn').addEventListener('click', flipCard);
+    document.getElementById('fc-prev-btn').addEventListener('click', () => {
+      fcIndex = (fcIndex - 1 + cards.length) % cards.length;
+      fcFlipped = false;
+      renderFlashcardsPanel(el, Store.getState().wsStudyKit);
+    });
+    document.getElementById('fc-next-btn').addEventListener('click', () => {
+      fcIndex = (fcIndex + 1) % cards.length;
+      fcFlipped = false;
+      renderFlashcardsPanel(el, Store.getState().wsStudyKit);
+    });
+    document.getElementById('fc-shuffle-btn').addEventListener('click', () => {
+      Store.update((s) => {
+        const arr = s.wsStudyKit.flashcards;
+        for (let i = arr.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      });
+      fcIndex = 0;
+      fcFlipped = false;
+      Utils.showToast('Flashcard deck shuffled');
+      renderFlashcardsPanel(el, Store.getState().wsStudyKit);
+    });
+    document.getElementById('fc-master-btn').addEventListener('click', () => {
+      Store.update((s) => {
+        const target = s.wsStudyKit.flashcards[fcIndex];
+        if (target) target.mastered = !target.mastered;
+      });
+      Utils.showToast('Mastery status synced to Learning Progress');
+      renderGeneratorsTab(document.getElementById('ai-tab-body'));
+    });
+
+    el.querySelectorAll('[data-fc-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fcIndex = Number(btn.getAttribute('data-fc-jump'));
+        fcFlipped = false;
+        renderFlashcardsPanel(el, Store.getState().wsStudyKit);
+      });
+    });
+
+    document.getElementById('fc-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = document.getElementById('fc-new-front').value.trim();
+      const b = document.getElementById('fc-new-back').value.trim();
+      if (!f || !b) return;
+      Store.update((s) => {
+        s.wsStudyKit.flashcards.push({ id: Utils.uid('fc'), front: f, back: b, mastered: false });
+      });
+      fcIndex = Store.getState().wsStudyKit.flashcards.length - 1;
+      fcFlipped = false;
+      Utils.showToast('Flashcard added to deck');
+      renderGeneratorsTab(document.getElementById('ai-tab-body'));
+    });
+  }
+
+  function renderQuizPanel(el, kit) {
+    const quiz = kit.quiz || [];
+    if (quiz.length === 0) {
+      el.innerHTML = `<section class="surface-card widget-card"><div class="empty-state-box"><span>No practice quiz generated yet. Paste or upload study material above and click <strong>Generate All Study Tools</strong>.</span></div></section>`;
+      return;
+    }
+    const optLetters = ['A', 'B', 'C', 'D'];
+    let correctCount = 0;
+    if (quizGraded) {
+      quiz.forEach((q, idx) => {
+        if (quizSelections[idx] === q.correctIndex) correctCount += 1;
+      });
+    }
+
+    el.innerHTML = `
+      <section class="surface-card widget-card">
+        <div class="section-header-row">
+          <div>
+            <h3 class="section-title">Practice Quiz — ${Utils.esc(kit.difficulty || 'Standard')} Difficulty</h3>
+            <span class="optional-tag">${quizGraded ? `Score: ${correctCount} / ${quiz.length} (${Math.round((correctCount / Math.max(1, quiz.length)) * 100)}%)` : 'Select one option per question, then click Grade Quiz'}</span>
+          </div>
+          <div style="display:flex;gap:7px;">
+            ${quizGraded ? '<button type="button" id="reset-quiz-btn" class="btn btn-secondary btn-sm">Retake Quiz</button>' : ''}
+            <button type="button" id="grade-quiz-btn" class="btn btn-primary btn-sm">Grade Quiz</button>
+          </div>
+        </div>
+
+        <div class="quiz-stack">
+          ${quiz.map((q, qIdx) => `
+            <div class="quiz-item-card">
+              <div class="quiz-q-title">${qIdx + 1}. ${Utils.esc(q.question)}</div>
+              <div class="quiz-options-grid">
+                ${(q.options || []).map((opt, oIdx) => {
+                  const isPicked = quizSelections[qIdx] === oIdx;
+                  let cls = '';
+                  if (quizGraded) {
+                    if (oIdx === q.correctIndex) cls = 'correct';
+                    else if (isPicked && oIdx !== q.correctIndex) cls = 'wrong';
+                  } else if (isPicked) {
+                    cls = 'selected';
+                  }
+                  return `
+                    <button type="button" class="quiz-opt-btn ${cls}" data-quiz-q="${qIdx}" data-quiz-o="${oIdx}">
+                      <span class="quiz-opt-key">${optLetters[oIdx] || oIdx + 1}</span>
+                      <span>${Utils.esc(opt)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${quizGraded ? `<div class="quiz-explain">${Utils.esc(q.explanation)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+
+    el.querySelectorAll('[data-quiz-q]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (quizGraded) return;
+        quizSelections[Number(btn.getAttribute('data-quiz-q'))] = Number(btn.getAttribute('data-quiz-o'));
+        renderQuizPanel(el, kit);
+      });
+    });
+
+    document.getElementById('grade-quiz-btn').addEventListener('click', () => {
+      if (quiz.length === 0) return;
+      quizGraded = true;
+      let right = 0;
+      quiz.forEach((q, idx) => { if (quizSelections[idx] === q.correctIndex) right += 1; });
+      const pct = Math.round((right / quiz.length) * 100);
+      Store.update((s) => { s.wsStudyKit.lastQuizPct = pct; });
+      Utils.showToast(`Quiz graded: ${right}/${quiz.length} (${pct}%) — Synced to Learning Progress`);
+      renderGeneratorsTab(document.getElementById('ai-tab-body'));
+    });
 
     const resetBtn = document.getElementById('reset-quiz-btn');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         quizSelections = {};
         quizGraded = false;
-        renderStudyKitTab(container);
+        renderQuizPanel(el, kit);
       });
     }
   }
 
+  function renderReviewerPanel(el, kit) {
+    if (!kit.sourceText && (kit.summaryBullets || []).length === 0) {
+      el.innerHTML = `<section class="surface-card widget-card"><div class="empty-state-box"><span>No academic reviewer generated yet. Paste or upload study material above and click <strong>Generate All Study Tools</strong>.</span></div></section>`;
+      return;
+    }
+    const rev = buildStructuredReviewer(kit);
+
+    el.innerHTML = `
+      <section class="surface-card widget-card">
+        <div class="section-header-row">
+          <div>
+            <h3 class="section-title">Comprehensive Academic Reviewer — ${Utils.esc(kit.title)}</h3>
+            <span class="optional-tag">Structured exam study guide with key definitions &amp; essay checkpoints</span>
+          </div>
+          <div class="kit-actions-row">
+            <button type="button" id="copy-rev-btn" class="btn btn-secondary btn-sm">Copy Reviewer</button>
+            <button type="button" id="dl-rev-btn" class="btn btn-primary btn-sm">Download .md Reviewer</button>
+            <button type="button" id="print-rev-btn" class="btn btn-secondary btn-sm">Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="reviewer-sheet">
+          <div class="reviewer-section-box">
+            <h4>I. Scope &amp; Executive Synthesis</h4>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.55;">${Utils.esc(rev.overview)}</p>
+            <ul style="margin:10px 0 0 18px;display:flex;flex-direction:column;gap:5px;font-size:0.83rem;color:var(--text-primary);">
+              ${rev.takeaways.map((t) => `<li>${Utils.esc(t)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="reviewer-section-box">
+            <h4>II. Core Concepts &amp; Definitions Matrix</h4>
+            <div class="reviewer-terms-grid">
+              ${rev.concepts.map((c) => `
+                <div class="reviewer-term-card">
+                  <strong style="color:var(--accent-brand-text);display:block;margin-bottom:3px;">${Utils.esc(c.term)}</strong>
+                  <div style="font-weight:600;color:var(--text-primary);margin-bottom:3px;">${Utils.esc(c.question)}</div>
+                  <div style="color:var(--text-secondary);">${Utils.esc(c.explanation)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="reviewer-section-box">
+            <h4>III. High-Yield Exam &amp; Essay Prompts</h4>
+            <ol style="margin:6px 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:0.83rem;color:var(--text-primary);">
+              ${rev.likelyQuestions.map((q) => `<li>${Utils.esc(q)}</li>`).join('')}
+            </ol>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const buildMarkdown = () => [
+      `# ${kit.title} — Comprehensive Academic Reviewer`,
+      `\n## I. Scope & Executive Synthesis`,
+      rev.overview,
+      ...rev.takeaways.map((t) => `- ${t}`),
+      `\n## II. Core Concepts & Definitions`,
+      ...rev.concepts.map((c) => `### ${c.term}\n- **Prompt:** ${c.question}\n- **Answer:** ${c.explanation}`),
+      `\n## III. High-Yield Exam Prompts`,
+      ...rev.likelyQuestions.map((q, i) => `${i + 1}. ${q}`)
+    ].join('\n');
+
+    document.getElementById('copy-rev-btn').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(buildMarkdown()).catch(() => {});
+      Utils.showToast('Full academic reviewer copied');
+    });
+
+    document.getElementById('dl-rev-btn').addEventListener('click', () => {
+      Utils.downloadFile(`${(kit.title || 'reviewer').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-reviewer.md`, buildMarkdown(), 'text/markdown;charset=utf-8');
+      Utils.showToast('Downloaded comprehensive reviewer (.md)');
+    });
+
+    document.getElementById('print-rev-btn').addEventListener('click', () => window.print());
+  }
+
   /* ========================================================================
-     TAB 3: SPEAKING & ORAL DEFENSE COACH
+     TAB 3: AI SPEECH COACH (REPORTING + IMPROMPTU) & AI READING COACH
      ======================================================================== */
   function analyzeTranscript(text, seconds) {
     const clean = (text || '').trim();
@@ -646,107 +1128,212 @@
     const clarity = Math.max(48, Math.min(99, Math.round(98 - fillerRatio * 240 - (wpm > 175 || wpm < 85 ? 8 : 0))));
     const highlightedHtml = Utils.esc(clean).replace(FILLER_REGEX, '<span class="filler-highlight-chip">$1</span>');
 
-    return { wordCount, fillerCount, wpm, pacingLabel, pacingClass, clarity, highlightedHtml };
+    /* Extract challenging multi-syllable academic words for pronunciation cues */
+    const low = clean.toLowerCase();
+    const matchedVocab = PRONOUNCE_DICTIONARY.filter((v) => low.includes(v.word));
+    const pronunciationScore = Math.max(76, Math.min(98, clarity + 2));
+
+    return { wordCount, fillerCount, wpm, pacingLabel, pacingClass, clarity, pronunciationScore, highlightedHtml, matchedVocab };
   }
 
-  function stopRehearsal() {
-    speakRunning = false;
-    if (speakInterval) {
-      clearInterval(speakInterval);
-      speakInterval = null;
-    }
-    if (recognition) {
-      try { recognition.stop(); } catch (err) { /* noop */ }
-      recognition = null;
+  function speakWordAloud(word) {
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+        Utils.showToast(`Pronouncing "${word}"`);
+      } catch (err) {
+        Utils.showToast(`Guide: ${word}`);
+      }
+    } else {
+      Utils.showToast(`Pronunciation guide: ${word}`);
     }
   }
 
-  function renderSpeakingTab(container) {
-    const prompts = SPEAKING_PROMPTS[speakMode] || SPEAKING_PROMPTS['Thesis Defense'];
-    const currentPrompt = prompts[speakPromptIdx % prompts.length];
+  function startSpeechCapture(onUpdate) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    try {
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.onresult = (ev) => {
+        let captured = '';
+        for (let i = 0; i < ev.results.length; i += 1) {
+          captured += `${ev.results[i][0].transcript} `;
+        }
+        if (captured.trim()) {
+          speakTranscript = captured.trim();
+          onUpdate(speakTranscript);
+        }
+      };
+      recognition.start();
+    } catch (err) {
+      /* Safe fallback if mic permission is denied or unavailable */
+    }
+  }
+
+  function renderSpeechReadingTab(container) {
+    if (!Store.hasAccess('ai_speech_reading')) {
+      container.innerHTML = Shell.renderLockGate({
+        featureKey: 'ai_speech_reading',
+        title: 'AI Speech Coach & AI Reading Coach',
+        description: 'Rehearse classroom reporting, timed Impromptu Speaking (prep & response timers), filler-word detection, pronunciation audio drills, and reading fluency/comprehension checks.'
+      });
+      Shell.bindLockGateActions(container);
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="gen-subtabs-bar" role="tablist" aria-label="Speech and Reading Coach Modes">
+        <button type="button" class="gen-subtab-btn ${coachMode === 'reporting' ? 'active' : ''}" data-coach-mode="reporting">
+          ${Utils.icon('mic', 15)} Reporting &amp; Presentation Practice
+        </button>
+        <button type="button" class="gen-subtab-btn ${coachMode === 'impromptu' ? 'active' : ''}" data-coach-mode="impromptu">
+          ${Utils.icon('sparkle', 15)} Impromptu Speaking
+        </button>
+        <button type="button" class="gen-subtab-btn ${coachMode === 'reading' ? 'active' : ''}" data-coach-mode="reading">
+          ${Utils.icon('bookOpen', 15)} AI Reading Coach
+        </button>
+      </div>
+      <div id="speech-reading-body"></div>
+    `;
+
+    container.querySelectorAll('[data-coach-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopAllTimers();
+        coachMode = btn.getAttribute('data-coach-mode');
+        renderSpeechReadingTab(container);
+      });
+    });
+
+    const body = document.getElementById('speech-reading-body');
+    if (coachMode === 'reading') renderReadingCoach(body);
+    else renderSpeechCoach(body);
+  }
+
+  function renderSpeechCoach(container) {
+    const isImpromptu = coachMode === 'impromptu';
+    const prompts = isImpromptu ? IMPROMPTU_PROMPTS : REPORTING_PROMPTS;
+    const idx = isImpromptu ? impromptuPromptIdx : reportPromptIdx;
+    const currentPrompt = prompts[idx % prompts.length];
     const stats = analyzeTranscript(speakTranscript, speakElapsedSec);
+    const activeWave = coachPhase === 'speak';
+
+    const stageLabel = isImpromptu
+      ? (coachPhase === 'prep' ? 'PREPARATION COUNTDOWN' : (coachPhase === 'speak' ? 'RESPONSE COUNTDOWN' : 'READY FOR IMPROMPTU'))
+      : (coachPhase === 'speak' ? 'REPORTING REHEARSAL LIVE' : 'REHEARSAL CLOCK');
+
+    const clockText = isImpromptu
+      ? (coachPhase === 'idle' ? `${Utils.formatMMSS(prepDurationSec)} prep / ${Utils.formatMMSS(responseDurationSec)} talk` : Utils.formatMMSS(phaseRemainingSec))
+      : Utils.formatMMSS(speakElapsedSec);
 
     container.innerHTML = `
       <div class="speak-grid">
-        <!-- Left: Rehearsal Controls & Transcript Input -->
         <section class="surface-card widget-card">
           <div class="section-header-row">
-            <h3 class="section-title">Oral Defense &amp; Delivery Studio</h3>
-            <div class="filter-pills">
-              ${Object.keys(SPEAKING_PROMPTS).map((m) => `
-                <button type="button" class="filter-pill ${speakMode === m ? 'active' : ''}" data-speak-mode="${m}">${m}</button>
-              `).join('')}
-            </div>
+            <h3 class="section-title">${isImpromptu ? 'Impromptu Speaking Studio' : 'Reporting & Presentation Practice'}</h3>
+            <span class="badge badge-brand">${isImpromptu ? 'Timed Prep + Speech' : 'Classroom Rehearsal'}</span>
           </div>
 
           <div class="speak-prompt-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-              <span class="badge badge-focus">${Utils.esc(speakMode)} Prompt</span>
-              <button type="button" id="spin-prompt-btn" class="btn btn-secondary btn-xs">Next Prompt</button>
+              <span class="badge badge-focus">${isImpromptu ? 'Random Impromptu Topic' : 'Presentation Scenario'}</span>
+              <button type="button" id="next-speak-prompt-btn" class="btn btn-secondary btn-xs">${isImpromptu ? 'Spin Random Topic' : 'Next Scenario'}</button>
             </div>
             <p style="font-size:0.86rem;color:var(--text-primary);font-weight:550;line-height:1.5;">${Utils.esc(currentPrompt)}</p>
           </div>
 
+          ${isImpromptu ? `
+            <div class="impromptu-config-row">
+              <div class="form-group">
+                <label class="form-label" for="prep-time-sel">Preparation Time</label>
+                <select id="prep-time-sel" class="form-select" ${coachPhase !== 'idle' ? 'disabled' : ''}>
+                  ${[15, 30, 45, 60].map((s) => `<option value="${s}" ${prepDurationSec === s ? 'selected' : ''}>${s} seconds</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="resp-time-sel">Response Time</label>
+                <select id="resp-time-sel" class="form-select" ${coachPhase !== 'idle' ? 'disabled' : ''}>
+                  ${[60, 90, 120, 180].map((s) => `<option value="${s}" ${responseDurationSec === s ? 'selected' : ''}>${s} seconds</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          ` : ''}
+
           <div class="speak-stage-row">
             <div>
-              <div style="font-size:0.72rem;color:var(--sidebar-text-muted);font-weight:600;">REHEARSAL CLOCK</div>
-              <div id="speak-timer-val" class="speak-timer-val">${Utils.formatMMSS(speakElapsedSec)}</div>
+              <div style="font-size:0.7rem;color:var(--sidebar-text-muted);font-weight:700;">${stageLabel}</div>
+              <div id="speak-timer-val" class="speak-timer-val" style="font-size:${isImpromptu && coachPhase === 'idle' ? '1.05rem' : '1.55rem'};">${clockText}</div>
             </div>
-            <div class="waveform-bars ${speakRunning ? 'active' : ''}" aria-hidden="true">
+            <div class="waveform-bars ${activeWave ? 'active' : ''}" aria-hidden="true">
               ${Array.from({ length: 12 }).map(() => '<span class="waveform-bar"></span>').join('')}
             </div>
             <div style="display:flex;gap:7px;">
-              <button type="button" id="toggle-rehearse-btn" class="btn ${speakRunning ? 'btn-danger' : 'btn-cta-gradient'} btn-sm">
-                ${speakRunning ? 'Stop' : 'Start Session'}
+              <button type="button" id="toggle-rehearse-btn" class="btn ${coachPhase === 'prep' || coachPhase === 'speak' ? 'btn-danger' : 'btn-cta-gradient'} btn-sm">
+                ${coachPhase === 'prep' || coachPhase === 'speak' ? 'Stop' : (isImpromptu ? 'Start Prep Timer' : 'Start Rehearsal')}
               </button>
               <button type="button" id="reset-speak-btn" class="btn btn-secondary btn-sm">Reset</button>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="speak-transcript-inp">Live / Practice Transcript (edit or paste to evaluate)</label>
-            <textarea id="speak-transcript-inp" class="form-textarea" rows="5" placeholder="Speak with microphone or type/paste your script here...">${Utils.esc(speakTranscript)}</textarea>
+            <label class="form-label" for="speak-transcript-inp">Live / Practice Speech Script (speak via mic or type/paste to analyze)</label>
+            <textarea id="speak-transcript-inp" class="form-textarea" rows="5" placeholder="Start speaking or type your presentation draft here...">${Utils.esc(speakTranscript)}</textarea>
           </div>
         </section>
 
-        <!-- Right: Rubric Metrics & Crimson Filler Highlight -->
         <section class="surface-card widget-card">
           <div class="section-header-row">
-            <h3 class="section-title">Clarity &amp; Pacing Feedback</h3>
+            <h3 class="section-title">AI Speech Feedback</h3>
             <span class="badge ${stats.pacingClass}">${stats.pacingLabel}</span>
           </div>
 
           <div class="speak-metrics-grid">
             <div class="speak-metric-box">
-              <div class="speak-metric-label">Clarity Score</div>
+              <div class="speak-metric-label">Speaking Clarity</div>
               <div id="speak-clarity-val" class="speak-metric-val" style="color:var(--accent-brand-text);">${stats.clarity}%</div>
             </div>
             <div class="speak-metric-box">
-              <div class="speak-metric-label">Speaking Pace</div>
+              <div class="speak-metric-label">Pronunciation Index</div>
+              <div id="speak-pron-val" class="speak-metric-val" style="color:var(--accent-finance-pos-text);">${stats.pronunciationScore}%</div>
+            </div>
+            <div class="speak-metric-box">
+              <div class="speak-metric-label">Pacing Speed</div>
               <div id="speak-wpm-val" class="speak-metric-val" style="color:var(--accent-academics-text);">${stats.wpm} WPM</div>
             </div>
             <div class="speak-metric-box">
               <div class="speak-metric-label">Filler Words</div>
               <div id="speak-filler-val" class="speak-metric-val" style="color:${stats.fillerCount > 0 ? 'var(--accent-finance-neg-text)' : 'var(--accent-finance-pos-text)'};">${stats.fillerCount}</div>
             </div>
-            <div class="speak-metric-box">
-              <div class="speak-metric-label">Word Count</div>
-              <div id="speak-words-val" class="speak-metric-val">${stats.wordCount} words</div>
-            </div>
           </div>
 
-          <div class="form-label" style="margin-bottom:6px;">Highlighted Filler Detection</div>
+          <div class="form-label" style="margin-bottom:6px;">Filler Word Detection</div>
           <div id="speak-preview-box" class="speak-preview-box">
-            ${stats.highlightedHtml || '<span style="color:var(--text-muted);">Start speaking or enter your script to inspect filler words.</span>'}
+            ${stats.highlightedHtml || '<span style="color:var(--text-muted);">Speak or enter text to inspect filler words.</span>'}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div class="form-label">Pronunciation Guide (click a word to hear)</div>
+            <div class="pronounce-chips">
+              ${(stats.matchedVocab.length > 0 ? stats.matchedVocab : PRONOUNCE_DICTIONARY.slice(0, 4)).map((v) => `
+                <button type="button" class="pronounce-chip" data-speak-word="${Utils.esc(v.word)}">
+                  <strong>${Utils.esc(v.word)}</strong>
+                  <small>${Utils.esc(v.guide)}</small>
+                </button>
+              `).join('')}
+            </div>
           </div>
 
           <div class="list-row-item" style="align-items:flex-start;">
             <div class="list-row-body">
-              <div class="list-row-title">Coach Takeaway</div>
+              <div class="list-row-title">Coaching Note</div>
               <div class="list-row-meta" style="margin-top:4px;font-size:0.78rem;color:var(--text-secondary);">
                 ${stats.fillerCount > 0
-                  ? `Replace the ${stats.fillerCount} highlighted filler word(s) with a clean 1-second pause to sound more authoritative during panel Q&A.`
-                  : 'Zero filler words detected! Maintain steady eye contact and pause briefly before stating your key metric.'}
+                  ? `Detected ${stats.fillerCount} filler word(s). Replace fillers with a deliberate 1-second breath pause to project executive presence.`
+                  : 'Clean delivery with zero fillers! Emphasize transitions ("First...", "As a result...") to strengthen classroom reporting.'}
               </div>
             </div>
           </div>
@@ -754,74 +1341,94 @@
       </div>
     `;
 
-    container.querySelectorAll('[data-speak-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        speakMode = btn.getAttribute('data-speak-mode');
-        speakPromptIdx = 0;
-        renderSpeakingTab(container);
+    const nextPromptBtn = document.getElementById('next-speak-prompt-btn');
+    if (nextPromptBtn) {
+      nextPromptBtn.addEventListener('click', () => {
+        if (isImpromptu) impromptuPromptIdx = (impromptuPromptIdx + 1) % IMPROMPTU_PROMPTS.length;
+        else reportPromptIdx = (reportPromptIdx + 1) % REPORTING_PROMPTS.length;
+        renderSpeechCoach(container);
       });
-    });
+    }
 
-    const spinBtn = document.getElementById('spin-prompt-btn');
-    if (spinBtn) {
-      spinBtn.addEventListener('click', () => {
-        speakPromptIdx += 1;
-        renderSpeakingTab(container);
-      });
+    if (isImpromptu) {
+      const prepSel = document.getElementById('prep-time-sel');
+      const respSel = document.getElementById('resp-time-sel');
+      if (prepSel) prepSel.addEventListener('change', () => { prepDurationSec = Number(prepSel.value); renderSpeechCoach(container); });
+      if (respSel) respSel.addEventListener('change', () => { responseDurationSec = Number(respSel.value); renderSpeechCoach(container); });
     }
 
     const toggleBtn = document.getElementById('toggle-rehearse-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
-        if (speakRunning) {
-          stopRehearsal();
-          Utils.showToast('Rehearsal stopped — feedback refreshed');
-          renderSpeakingTab(container);
+        if (coachPhase === 'prep' || coachPhase === 'speak') {
+          stopAllTimers();
+          coachPhase = 'idle';
+          Utils.showToast('Session stopped — speech feedback refreshed');
+          renderSpeechCoach(container);
+          return;
+        }
+
+        if (isImpromptu) {
+          coachPhase = 'prep';
+          phaseRemainingSec = prepDurationSec;
+          speakElapsedSec = 0;
+          Utils.showToast(`Prep phase started (${prepDurationSec}s) — outline your 3 key points!`);
+          coachTimerId = setInterval(() => {
+            phaseRemainingSec -= 1;
+            const tEl = document.getElementById('speak-timer-val');
+            if (coachPhase === 'prep') {
+              if (phaseRemainingSec <= 0) {
+                coachPhase = 'speak';
+                phaseRemainingSec = responseDurationSec;
+                Utils.showToast(`Time to speak! (${responseDurationSec}s response timer)`);
+                startSpeechCapture((txt) => {
+                  const ta = document.getElementById('speak-transcript-inp');
+                  if (ta) ta.value = txt;
+                });
+                renderSpeechCoach(container);
+                return;
+              }
+            } else if (coachPhase === 'speak') {
+              speakElapsedSec += 1;
+              if (phaseRemainingSec <= 0) {
+                stopAllTimers();
+                coachPhase = 'idle';
+                Utils.showToast('Impromptu response complete! Review your clarity & pacing.');
+                renderSpeechCoach(container);
+                return;
+              }
+            }
+            if (tEl) tEl.textContent = Utils.formatMMSS(Math.max(0, phaseRemainingSec));
+          }, 1000);
+          renderSpeechCoach(container);
         } else {
-          speakRunning = true;
+          coachPhase = 'speak';
           speakElapsedSec = Math.max(1, speakElapsedSec);
-          speakInterval = setInterval(() => {
+          coachTimerId = setInterval(() => {
             speakElapsedSec += 1;
             const tEl = document.getElementById('speak-timer-val');
             if (tEl) tEl.textContent = Utils.formatMMSS(speakElapsedSec);
           }, 1000);
-
-          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (SpeechRec) {
-            try {
-              recognition = new SpeechRec();
-              recognition.continuous = true;
-              recognition.interimResults = true;
-              recognition.onresult = (ev) => {
-                let captured = '';
-                for (let i = 0; i < ev.results.length; i += 1) {
-                  captured += `${ev.results[i][0].transcript} `;
-                }
-                if (captured.trim()) {
-                  speakTranscript = captured.trim();
-                  const ta = document.getElementById('speak-transcript-inp');
-                  if (ta) ta.value = speakTranscript;
-                }
-              };
-              recognition.start();
-            } catch (err) {
-              /* Microphone unavailable; timer + manual transcript still active */
-            }
-          }
-          renderSpeakingTab(container);
+          startSpeechCapture((txt) => {
+            const ta = document.getElementById('speak-transcript-inp');
+            if (ta) ta.value = txt;
+          });
+          renderSpeechCoach(container);
         }
       });
     }
 
-    const resetSpeakBtn = document.getElementById('reset-speak-btn');
-    if (resetSpeakBtn) {
-      resetSpeakBtn.addEventListener('click', () => {
-        stopRehearsal();
-        speakElapsedSec = 0;
-        speakTranscript = '';
-        renderSpeakingTab(container);
-      });
-    }
+    document.getElementById('reset-speak-btn').addEventListener('click', () => {
+      stopAllTimers();
+      coachPhase = 'idle';
+      speakElapsedSec = 0;
+      speakTranscript = '';
+      renderSpeechCoach(container);
+    });
+
+    container.querySelectorAll('[data-speak-word]').forEach((btn) => {
+      btn.addEventListener('click', () => speakWordAloud(btn.getAttribute('data-speak-word')));
+    });
 
     const ta = document.getElementById('speak-transcript-inp');
     if (ta) {
@@ -829,21 +1436,185 @@
         speakTranscript = ta.value;
         if (speakElapsedSec === 0 && speakTranscript.trim()) speakElapsedSec = 30;
         const live = analyzeTranscript(speakTranscript, speakElapsedSec);
-        const cEl = document.getElementById('speak-clarity-val');
-        const wEl = document.getElementById('speak-wpm-val');
-        const fEl = document.getElementById('speak-filler-val');
-        const wcEl = document.getElementById('speak-words-val');
-        const pEl = document.getElementById('speak-preview-box');
-        if (cEl) cEl.textContent = `${live.clarity}%`;
-        if (wEl) wEl.textContent = `${live.wpm} WPM`;
-        if (fEl) fEl.textContent = String(live.fillerCount);
-        if (wcEl) wcEl.textContent = `${live.wordCount} words`;
-        if (pEl) {
-          pEl.innerHTML = live.highlightedHtml || '<span style="color:var(--text-muted);">Start speaking or enter your script to inspect filler words.</span>';
-        }
+        document.getElementById('speak-clarity-val').textContent = `${live.clarity}%`;
+        document.getElementById('speak-pron-val').textContent = `${live.pronunciationScore}%`;
+        document.getElementById('speak-wpm-val').textContent = `${live.wpm} WPM`;
+        document.getElementById('speak-filler-val').textContent = String(live.fillerCount);
+        document.getElementById('speak-preview-box').innerHTML = live.highlightedHtml || '<span style="color:var(--text-muted);">Enter text to inspect.</span>';
+      });
+    }
+  }
+
+  function renderReadingCoach(container) {
+    const passage = READING_PASSAGES[activePassageIdx % READING_PASSAGES.length];
+    const wordTotal = passage.text.split(/\s+/).filter(Boolean).length;
+    const readWpm = readingElapsedSec > 0 ? Math.round(wordTotal / (readingElapsedSec / 60)) : 0;
+    const fluencyLabel = readWpm === 0 ? 'Not Timed Yet' : (readWpm >= 120 && readWpm <= 190 ? 'Fluent Pace' : (readWpm < 120 ? 'Careful / Steady' : 'Very Fast'));
+
+    let compCorrect = 0;
+    if (readingGraded) {
+      passage.questions.forEach((q, idx) => {
+        if (readingAnswers[idx] === q.correct) compCorrect += 1;
+      });
+    }
+    const compPct = readingGraded ? Math.round((compCorrect / passage.questions.length) * 100) : null;
+
+    container.innerHTML = `
+      <div class="speak-grid">
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <div>
+              <h3 class="section-title">AI Reading Coach — Fluency &amp; Pronunciation</h3>
+              <span class="optional-tag">${Utils.esc(passage.subject)} • ${wordTotal} words</span>
+            </div>
+            <select id="reading-passage-sel" class="form-select" style="width:auto;min-width:190px;" aria-label="Choose reading passage">
+              ${READING_PASSAGES.map((p, idx) => `<option value="${idx}" ${idx === activePassageIdx ? 'selected' : ''}>${Utils.esc(p.title)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="reading-passage-box">${Utils.esc(passage.text)}</div>
+
+          <div class="speak-stage-row">
+            <div>
+              <div style="font-size:0.7rem;color:var(--sidebar-text-muted);font-weight:700;">READ-ALOUD FLUENCY TIMER</div>
+              <div id="reading-timer-val" class="speak-timer-val">${Utils.formatMMSS(readingElapsedSec)}</div>
+            </div>
+            <div style="display:flex;gap:7px;">
+              <button type="button" id="toggle-reading-btn" class="btn ${readingRunning ? 'btn-danger' : 'btn-cta-gradient'} btn-sm">
+                ${readingRunning ? 'Finish Reading' : 'Start Read-Aloud'}
+              </button>
+              <button type="button" id="listen-passage-btn" class="btn btn-secondary btn-sm">Listen Model Audio</button>
+            </div>
+          </div>
+
+          <div class="form-label">Key Vocabulary Pronunciation Drills (click to listen)</div>
+          <div class="pronounce-chips">
+            ${passage.vocab.map((v) => `
+              <button type="button" class="pronounce-chip" data-read-word="${Utils.esc(v.word)}">
+                <strong>${Utils.esc(v.word)}</strong>
+                <small>${Utils.esc(v.guide)}</small>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <div>
+              <h3 class="section-title">Reading Comprehension &amp; Fluency Report</h3>
+              <span class="optional-tag">Answer questions after reading to measure comprehension</span>
+            </div>
+            <span class="badge ${readingDone ? 'badge-savings' : 'badge-academics'}">${fluencyLabel}</span>
+          </div>
+
+          <div class="speak-metrics-grid">
+            <div class="speak-metric-box">
+              <div class="speak-metric-label">Reading Fluency</div>
+              <div class="speak-metric-val" style="color:var(--accent-brand-text);">${readWpm > 0 ? `${readWpm} WPM` : '—'}</div>
+            </div>
+            <div class="speak-metric-box">
+              <div class="speak-metric-label">Comprehension Score</div>
+              <div class="speak-metric-val" style="color:var(--accent-finance-pos-text);">${compPct !== null ? `${compPct}%` : '—'}</div>
+            </div>
+          </div>
+
+          <div class="quiz-stack" style="margin-bottom:12px;">
+            ${passage.questions.map((q, qIdx) => `
+              <div class="quiz-item-card">
+                <div class="quiz-q-title">${qIdx + 1}. ${Utils.esc(q.q)}</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${q.options.map((opt, oIdx) => {
+                    const picked = readingAnswers[qIdx] === oIdx;
+                    let cls = '';
+                    if (readingGraded) {
+                      if (oIdx === q.correct) cls = 'correct';
+                      else if (picked) cls = 'wrong';
+                    } else if (picked) cls = 'selected';
+                    return `
+                      <button type="button" class="quiz-opt-btn ${cls}" data-rc-q="${qIdx}" data-rc-o="${oIdx}">
+                        <span class="quiz-opt-key">${String.fromCharCode(65 + oIdx)}</span>
+                        <span>${Utils.esc(opt)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            ${readingGraded ? '<button type="button" id="reset-rc-btn" class="btn btn-secondary btn-sm">Retry Check</button>' : ''}
+            <button type="button" id="grade-rc-btn" class="btn btn-primary btn-sm">Check Comprehension</button>
+          </div>
+        </section>
+      </div>
+    `;
+
+    document.getElementById('reading-passage-sel').addEventListener('change', (e) => {
+      stopAllTimers();
+      activePassageIdx = Number(e.target.value);
+      readingElapsedSec = 0;
+      readingDone = false;
+      readingAnswers = {};
+      readingGraded = false;
+      renderReadingCoach(container);
+    });
+
+    document.getElementById('toggle-reading-btn').addEventListener('click', () => {
+      if (readingRunning) {
+        clearInterval(readingTimerId);
+        readingTimerId = null;
+        readingRunning = false;
+        readingDone = true;
+        Utils.showToast(`Reading timed at ${Math.round(wordTotal / Math.max(0.1, readingElapsedSec / 60))} WPM`);
+        renderReadingCoach(container);
+      } else {
+        readingRunning = true;
+        readingElapsedSec = 0;
+        readingDone = false;
+        readingTimerId = setInterval(() => {
+          readingElapsedSec += 1;
+          const t = document.getElementById('reading-timer-val');
+          if (t) t.textContent = Utils.formatMMSS(readingElapsedSec);
+        }, 1000);
+        renderReadingCoach(container);
+      }
+    });
+
+    document.getElementById('listen-passage-btn').addEventListener('click', () => {
+      speakWordAloud(passage.text);
+    });
+
+    container.querySelectorAll('[data-read-word]').forEach((btn) => {
+      btn.addEventListener('click', () => speakWordAloud(btn.getAttribute('data-read-word')));
+    });
+
+    container.querySelectorAll('[data-rc-q]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (readingGraded) return;
+        readingAnswers[Number(btn.getAttribute('data-rc-q'))] = Number(btn.getAttribute('data-rc-o'));
+        renderReadingCoach(container);
+      });
+    });
+
+    document.getElementById('grade-rc-btn').addEventListener('click', () => {
+      readingGraded = true;
+      let right = 0;
+      passage.questions.forEach((q, idx) => { if (readingAnswers[idx] === q.correct) right += 1; });
+      Utils.showToast(`Reading Comprehension: ${right}/${passage.questions.length} (${Math.round((right / passage.questions.length) * 100)}%)`);
+      renderReadingCoach(container);
+    });
+
+    const resetRc = document.getElementById('reset-rc-btn');
+    if (resetRc) {
+      resetRc.addEventListener('click', () => {
+        readingAnswers = {};
+        readingGraded = false;
+        renderReadingCoach(container);
       });
     }
   }
 
   render();
+  window.addEventListener('acadia:statechange', render);
 })();

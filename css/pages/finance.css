@@ -1,19 +1,21 @@
 /* ==========================================================================
-   STUDENT LIFE & FINANCE PAGE STYLES — Budget, Tuition & Scientific Calc
+   STUDENT LIFE & FINANCIAL MANAGEMENT — Allowance, Expense & Tuition Trackers
    ========================================================================== */
 
 /* Top Summary Strip */
 .fin-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: var(--space-gap);
+  margin-bottom: var(--space-gap);
+  align-items: stretch;
 }
 
 .fin-kpi-card {
-  padding: 15px 16px;
+  padding: var(--space-card-pad-sm) 18px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 8px;
 }
 
@@ -30,6 +32,7 @@
   letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .fin-kpi-val.pos {
@@ -57,21 +60,21 @@
 }
 
 .fin-cap-inline input {
-  width: 96px;
+  width: 102px;
   padding: 4px 8px;
   font-size: 0.78rem;
   font-weight: 600;
 }
 
-/* Quick-Tap Expense Strip */
+/* Quick-Tap Strip */
 .quick-tap-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 11px 16px;
-  margin-bottom: 14px;
+  gap: 12px;
+  padding: 14px var(--space-card-pad);
+  margin-bottom: var(--space-gap);
 }
 
 .quick-tap-label {
@@ -99,24 +102,31 @@
   color: #FFFFFF;
 }
 
-/* Budget Main 2-Column Layout */
+/* Main 2-Column Layout */
 .fin-budget-grid {
   display: grid;
-  grid-template-columns: 0.94fr 1.06fr;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .fin-left-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-gap);
+  height: 100%;
+}
+
+.fin-left-stack > :last-child {
+  flex: 1;
 }
 
 .fin-entry-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
+  flex: 1;
+  align-content: start;
 }
 
 .fin-entry-form .span-2 {
@@ -149,7 +159,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Ledger Table / Stack */
+/* Ledger Stack */
 .ledger-filters {
   display: flex;
   align-items: center;
@@ -158,10 +168,11 @@
 }
 
 .ledger-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 460px;
+  max-height: 480px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -227,23 +238,36 @@
   color: var(--accent-finance-neg-text);
 }
 
-/* Tuition & Class Funds Tab */
+/* Tuition Payment Tracker */
 .tuition-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
+}
+
+.tuition-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  margin-bottom: 14px;
 }
 
 .tuition-summary-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .tuition-stat-box {
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
   background: var(--bg-recessed);
   border: 1px solid var(--border-default);
@@ -260,15 +284,15 @@
   font-weight: 750;
   margin-top: 2px;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
-.installment-list,
-.member-list,
-.group-exp-list {
+.installment-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .installment-row {
@@ -276,202 +300,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 11px 13px;
   border-radius: var(--radius-sm);
   background: var(--bg-recessed);
   border: 1px solid var(--border-default);
 }
 
 .installment-row.paid {
-  border-color: #BBE5CB;
-  background: #F4FBF7;
-}
-
-.tuition-add-form {
-  display: grid;
-  grid-template-columns: 1.3fr 0.8fr 0.8fr auto;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-default);
-  align-items: end;
-}
-
-.treasury-inline-form {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.treasury-divider {
-  border: none;
-  border-top: 1px solid var(--border-default);
-  margin: 14px 0;
-}
-
-/* Calculator Tab */
-.calc-workspace-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.calc-display-box {
-  background: var(--sidebar-gradient);
-  color: #FFFFFF;
-  border-radius: var(--radius-md);
-  padding: 16px 18px;
-  margin-bottom: 12px;
-  text-align: right;
-  min-height: 92px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.calc-expr-line {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--sidebar-text-muted);
-  min-height: 18px;
-  word-break: break-all;
-}
-
-.calc-result-line {
-  font-family: var(--font-mono);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  word-break: break-all;
-}
-
-.calc-sci-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 7px;
-  margin-bottom: 7px;
-}
-
-.calc-keys-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.calc-key {
-  padding: 12px 6px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-recessed);
-  color: var(--text-primary);
-  font-size: 0.94rem;
-  font-weight: 650;
-  font-family: var(--font-mono);
-  transition: all var(--transition-fast);
-}
-
-.calc-key:hover {
-  background: var(--bg-surface);
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
-}
-
-.calc-key.op {
-  background: var(--accent-brand-tint);
-  color: var(--accent-brand-text);
-  border-color: #DDD1FA;
-}
-
-.calc-key.sci {
-  padding: 8px 4px;
-  font-size: 0.78rem;
-  background: var(--accent-academics-tint);
-  color: var(--accent-academics-text);
-  border-color: #D2DDFB;
-}
-
-.calc-key.eq {
-  background: var(--accent-brand);
-  color: #FFFFFF;
-  border-color: var(--accent-brand);
-}
-
-.calc-key.eq:hover {
-  background: var(--accent-brand-hover);
-}
-
-.calc-key.clear {
-  background: var(--accent-finance-neg-tint);
-  color: var(--accent-finance-neg-text);
-  border-color: #F4C8C8;
-}
-
-.calc-history-box {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-default);
-}
-
-.calc-history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 140px;
-  overflow-y: auto;
-  margin-top: 8px;
-}
-
-.calc-history-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  border-radius: var(--radius-xs);
-  background: var(--bg-recessed);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  width: 100%;
-  text-align: left;
-  transition: background var(--transition-fast);
-}
-
-.calc-history-item:hover {
-  background: var(--accent-brand-tint);
-  color: var(--accent-brand-text);
-}
-
-.calc-tools-col {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.grade-row-item {
-  display: grid;
-  grid-template-columns: 1.2fr 0.7fr 0.7fr auto;
-  gap: 7px;
-  align-items: center;
-}
-
-.grade-result-banner,
-.split-result-banner {
-  margin-top: 12px;
-  padding: 11px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-recessed);
-  border: 1px solid var(--border-default);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.split-form-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  border-color: var(--accent-finance-pos);
+  background: var(--accent-finance-pos-tint);
 }
 
 @media (max-width: 1120px) {
@@ -479,20 +316,88 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .fin-budget-grid,
-  .tuition-grid,
-  .calc-workspace-grid {
+  .tuition-grid {
     grid-template-columns: 1fr;
   }
 }
 
+/* Dedicated Phone Finance UX (360x800 – 428x926) */
 @media (max-width: 640px) {
-  .fin-kpi-grid,
-  .tuition-summary-strip,
-  .split-form-grid {
+  /* Keep Symmetrical 2x2 KPI Strip on Phones */
+  .fin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .fin-kpi-card {
+    padding: 13px;
+    gap: 6px;
+  }
+  .fin-kpi-val {
+    font-size: 1.18rem;
+  }
+
+  /* 1-Tap Horizontal Swipeable Quick-Add Bar */
+  .quick-tap-bar {
+    padding: 12px 14px;
+    gap: 10px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .quick-tap-bar > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .quick-tap-chips {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .quick-tap-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .quick-tap-chips > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Compact 3-Column Tuition Summary Strip */
+  .tuition-summary-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .tuition-stat-box {
+    padding: 9px 8px;
+  }
+  .tuition-stat-label {
+    font-size: 0.65rem;
+    line-height: 1.2;
+  }
+  .tuition-stat-val {
+    font-size: 0.94rem;
+  }
+  .tuition-total-bar {
+    padding: 10px 12px;
+  }
+  .tuition-total-bar input {
+    width: 124px !important;
+  }
+
+  .fin-entry-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 374px) {
+  .fin-entry-form {
     grid-template-columns: 1fr;
   }
-  .fin-entry-form,
-  .tuition-add-form {
-    grid-template-columns: 1fr;
+  .fin-kpi-val {
+    font-size: 1.08rem;
   }
 }

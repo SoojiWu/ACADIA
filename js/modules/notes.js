@@ -1,5 +1,8 @@
 /* ==========================================================================
-   NOTES, 3D FLASHCARDS & STUDY HUB MODULE
+   STUDY HUB MODULE — Aligned Strictly to Section B.2 Specification:
+   1. Acadia Meet (Google Meet-Style Live Online Study & Group Project Rooms)
+   2. Community Library (Peer-Shared Academic Materials)
+   3. Note Publishing & Sharing (Premium-Eligible Original Resources)
    ========================================================================== */
 
 (function () {
@@ -7,22 +10,49 @@
   const Utils = window.AcadiaUtils;
   const Shell = window.AcadiaShell;
 
-  let activeTab = 'notes'; // 'notes' | 'flashcards' | 'study-hub'
-  let activeSubId = 'sub1';
-  let activeNoteId = 'nt1';
-  let noteSearch = '';
-  let autoSaveTimer = null;
+  let activeTab = 'meet'; // 'meet' | 'library' | 'publish'
+  let activeRoomId = null;
+  let meetSideTab = 'chat'; // 'chat' | 'agenda'
+  let showSideDrawer = true;
+  let micOn = true;
+  let camOn = false;
+  let screenSharing = false;
+  let handRaised = false;
+  let localStream = null;
+  let screenStream = null;
 
-  let fcIndex = 0;
-  let fcFlipped = false;
-  let showAddCard = false;
+  /* Shared Group Pomodoro inside Live Meet */
+  let groupPomoSec = 25 * 60;
+  let groupPomoRunning = false;
+  let groupPomoInterval = null;
+
+  /* Community Library filters */
+  let libSearch = '';
+  let libSubject = 'all';
+  let previewNoteId = null;
 
   function resolveTabFromHash() {
     const h = window.location.hash.replace(/^#/, '');
-    if (h === 'flashcards' || h === 'study-hub' || h === 'notes') {
-      activeTab = h;
-    } else {
-      activeTab = 'notes';
+    if (h === 'library' || h === 'study-hub') activeTab = 'library';
+    else if (h === 'publish') activeTab = 'publish';
+    else activeTab = 'meet';
+  }
+
+  function stopMediaTracks() {
+    if (localStream) {
+      localStream.getTracks().forEach((t) => t.stop());
+      localStream = null;
+    }
+    if (screenStream) {
+      screenStream.getTracks().forEach((t) => t.stop());
+      screenStream = null;
+    }
+    camOn = false;
+    screenSharing = false;
+    if (groupPomoInterval) {
+      clearInterval(groupPomoInterval);
+      groupPomoInterval = null;
+      groupPomoRunning = false;
     }
   }
 
@@ -31,586 +61,709 @@
     if (!root) return;
 
     const st = Store.getState();
-    const metrics = Store.getComputedMetrics();
+    const rooms = st.wsMeetRooms || [];
+    const notes = st.wsCommunityNotes || [];
 
     root.innerHTML = `
       <div class="view-animate">
         <div class="ws-command-bar">
           <div class="ws-title-block">
             <div class="ws-title-meta">
-              <span class="badge badge-academics">Study Hub &amp; Notes</span>
-              <span class="badge badge-neutral">Weighted GPA: ${Utils.esc(metrics.computedGpa)}</span>
+              <span class="badge badge-savings">${rooms.length} Live Meet Rooms</span>
+              <span class="badge badge-neutral">${notes.length} Community Resources</span>
             </div>
-            <h2>Subjects, 3D Flashcards &amp; Peer Study Hub</h2>
+            <h2>Collaborative Rooms &amp; Peer Resources</h2>
+            <p>Meet classmates online for study sprints or group projects, explore shared reviewers, and publish your original notes.</p>
           </div>
 
           <div class="ws-tabs-bar" role="tablist">
-            <button type="button" class="ws-tab-btn ${activeTab === 'notes' ? 'active' : ''}" data-ntab="notes">Subjects &amp; Notes</button>
-            <button type="button" class="ws-tab-btn ${activeTab === 'flashcards' ? 'active' : ''}" data-ntab="flashcards">3D Flashcards</button>
-            <button type="button" class="ws-tab-btn ${activeTab === 'study-hub' ? 'active' : ''}" data-ntab="study-hub">Study Hub &amp; Peers</button>
+            <button type="button" class="ws-tab-btn ${activeTab === 'meet' ? 'active' : ''}" data-shtab="meet">Live Study Meet ${!Store.hasAccess('live_study_meet') ? '<span class="tab-lock-pill">🔒 Pro</span>' : ''}</button>
+            <button type="button" class="ws-tab-btn ${activeTab === 'library' ? 'active' : ''}" data-shtab="library">Community Library ${!Store.hasAccess('community_library') ? '<span class="tab-lock-pill">🔒 Plus</span>' : ''}</button>
+            <button type="button" class="ws-tab-btn ${activeTab === 'publish' ? 'active' : ''}" data-shtab="publish">Publish &amp; Share ${!Store.hasAccess('note_publishing') ? '<span class="tab-lock-pill">🔒 Pro</span>' : ''}</button>
           </div>
         </div>
 
-        ${activeTab === 'notes' ? renderNotesMarkup(st, metrics) : ''}
-        ${activeTab === 'flashcards' ? renderFlashcardsMarkup(st) : ''}
-        ${activeTab === 'study-hub' ? renderStudyHubMarkup(st) : ''}
+        <div id="studyhub-tab-body"></div>
       </div>
     `;
 
-    root.querySelectorAll('[data-ntab]').forEach((btn) => {
+    root.querySelectorAll('[data-shtab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeTab = btn.getAttribute('data-ntab');
-        window.location.hash = activeTab === 'notes' ? '' : `#${activeTab}`;
-        render();
-      });
-    });
-
-    if (activeTab === 'notes') bindNotesEvents(root);
-    if (activeTab === 'flashcards') bindFlashcardsEvents(root);
-    if (activeTab === 'study-hub') bindStudyHubEvents(root);
-  }
-
-  function renderNotesMarkup(st, metrics) {
-    const subjects = st.wsSubjects || [];
-    const curSub = subjects.find((s) => s.id === activeSubId) || subjects[0];
-    if (curSub) activeSubId = curSub.id;
-
-    const visibleNotes = curSub
-      ? curSub.notes.filter((n) => !noteSearch.trim() || n.title.toLowerCase().includes(noteSearch.toLowerCase()))
-      : [];
-    const curNote = (curSub && curSub.notes.find((n) => n.id === activeNoteId)) || visibleNotes[0] || (curSub && curSub.notes[0]);
-    if (curNote) activeNoteId = curNote.id;
-
-    return `
-      <div class="notebook-3pane">
-        <!-- Pane 1: Subjects -->
-        <section class="surface-card widget-card notebook-pane">
-          <div>
-            <div class="section-header-row">
-              <div>
-                <h3 class="section-title">Courses</h3>
-                <div class="gpa-caption">Live GPA: ${Utils.esc(metrics.computedGpa)}</div>
-              </div>
-              <span class="badge badge-academics">${subjects.length}</span>
-            </div>
-
-            <div>
-              ${subjects.map((sub) => `
-                <button type="button" class="subject-folder-item ${curSub && sub.id === curSub.id ? 'active' : ''}" data-pick-sub="${sub.id}">
-                  <div style="min-width:0;">
-                    <div class="sub-meta-line">${Utils.esc(sub.code)} • ${sub.units || 3}u • ${Number(sub.grade || 3.88).toFixed(2)}</div>
-                    <div class="sub-name-line">${Utils.esc(sub.name)}</div>
-                  </div>
-                  <span class="badge badge-neutral">${sub.notes.length}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <form id="add-course-form" class="add-course-form">
-            <span class="form-label">+ Add Course</span>
-            <div class="add-course-row">
-              <input id="nc-code" type="text" class="form-input" placeholder="CS 320" required />
-              <input id="nc-grade" type="number" step="0.01" min="1" max="4" class="form-input" value="3.90" aria-label="Course grade" />
-            </div>
-            <input id="nc-name" type="text" class="form-input" placeholder="Course Title" required />
-            <button type="submit" class="btn btn-secondary btn-sm">Create Folder</button>
-          </form>
-        </section>
-
-        <!-- Pane 2: Course Grade Props + Lecture Notes -->
-        <section class="surface-card widget-card notebook-pane">
-          ${!curSub ? `<p>Add a course to begin.</p>` : `
-            <div style="display:flex;flex-direction:column;gap:10px;flex:1;">
-              <div class="section-header-row" style="margin-bottom:0;">
-                <span class="badge badge-academics">${Utils.esc(curSub.code)}</span>
-                <button type="button" id="new-note-btn" class="btn btn-primary btn-xs">+ New Note</button>
-              </div>
-
-              <div class="surface-recessed course-props-grid">
-                <div class="form-group">
-                  <label class="form-label" for="sub-units-in">Units</label>
-                  <input id="sub-units-in" type="number" min="1" max="6" class="form-input" value="${curSub.units || 3}" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="sub-grade-in">Grade (4.0)</label>
-                  <input id="sub-grade-in" type="number" step="0.01" min="1" max="4" class="form-input" value="${curSub.grade || 3.88}" />
-                </div>
-              </div>
-
-              <input id="note-search-in" type="text" class="form-input" placeholder="Search notes..." value="${Utils.esc(noteSearch)}" />
-
-              <div class="note-list-scroll">
-                ${visibleNotes.map((n) => `
-                  <button type="button" class="note-list-item ${curNote && n.id === curNote.id ? 'active' : ''}" data-pick-note="${n.id}">
-                    <strong style="font-size:0.82rem;">${Utils.esc(n.title)}</strong>
-                    <span style="font-size:0.71rem;color:var(--text-muted);">${Utils.esc(n.updated)}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          `}
-        </section>
-
-        <!-- Pane 3: Auto-Saving Rich Note Editor -->
-        <section class="surface-card widget-card">
-          ${!curSub || !curNote ? `<p>Select or create a lecture note.</p>` : `
-            <div class="section-header-row" style="flex-wrap:wrap;">
-              <span id="note-save-badge" class="badge badge-savings">✓ Auto-saved</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" id="note-to-cards-btn" class="btn btn-primary btn-sm">Generate 3D Flashcards →</button>
-                <button type="button" id="export-note-btn" class="btn btn-secondary btn-sm">Export .MD</button>
-                <button type="button" id="delete-note-btn" class="btn btn-ghost btn-sm">Delete</button>
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom:8px;">
-              <input id="note-title-in" type="text" class="form-input" value="${Utils.esc(curNote.title)}" aria-label="Note title" />
-            </div>
-
-            <div class="editor-toolbar">
-              <button type="button" class="tool-chip-btn" data-cmd="bold"><strong>B</strong></button>
-              <button type="button" class="tool-chip-btn" data-cmd="italic"><em>I</em></button>
-              <button type="button" class="tool-chip-btn" data-cmd="underline"><u>U</u></button>
-              <button type="button" class="tool-chip-btn" data-cmd="formatBlock" data-val="H3">H3</button>
-              <button type="button" class="tool-chip-btn" data-cmd="insertUnorderedList">• List</button>
-              <button type="button" class="tool-chip-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE">❝ Callout</button>
-            </div>
-
-            <div id="rich-note-editor" class="rich-note-surface" contenteditable="true">${curNote.html}</div>
-
-            <div class="note-footer-bar">
-              <span>${Utils.esc(curSub.instructor)} • Updated ${Utils.esc(curNote.updated)}</span>
-              <span id="note-wc">0 words</span>
-            </div>
-          `}
-        </section>
-      </div>
-    `;
-  }
-
-  function bindNotesEvents(root) {
-    const editor = root.querySelector('#rich-note-editor');
-    const titleIn = root.querySelector('#note-title-in');
-
-    const updateWords = () => {
-      const wc = root.querySelector('#note-wc');
-      if (editor && wc) {
-        const w = editor.innerText.trim().split(/\s+/).filter(Boolean).length;
-        wc.textContent = `${w} words`;
-      }
-    };
-    updateWords();
-
-    const saveNow = () => {
-      if (!editor || !titleIn) return;
-      Store.update((s) => {
-        const sub = s.wsSubjects.find((x) => x.id === activeSubId);
-        const nt = sub && sub.notes.find((n) => n.id === activeNoteId);
-        if (nt) {
-          nt.title = titleIn.value.trim() || 'Untitled Note';
-          nt.html = editor.innerHTML;
-          nt.updated = 'Just now';
+        const next = btn.getAttribute('data-shtab');
+        if (next !== 'meet' && activeRoomId) {
+          stopMediaTracks();
+          activeRoomId = null;
         }
-      });
-      const b = root.querySelector('#note-save-badge');
-      if (b) { b.textContent = '✓ Auto-saved'; b.className = 'badge badge-savings'; }
-    };
-
-    const scheduleSave = () => {
-      const b = root.querySelector('#note-save-badge');
-      if (b) { b.textContent = 'Saving...'; b.className = 'badge badge-focus'; }
-      if (autoSaveTimer) clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(saveNow, 360);
-    };
-
-    if (editor && titleIn) {
-      editor.addEventListener('input', () => { updateWords(); scheduleSave(); });
-      titleIn.addEventListener('input', scheduleSave);
-
-      root.querySelectorAll('[data-cmd]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          editor.focus();
-          document.execCommand(btn.getAttribute('data-cmd'), false, btn.getAttribute('data-val') || null);
-          updateWords();
-          scheduleSave();
-        });
-      });
-
-      root.querySelector('#note-to-cards-btn').addEventListener('click', () => {
-        saveNow();
-        const sub = Store.getState().wsSubjects.find((x) => x.id === activeSubId);
-        const label = `${sub ? sub.code + ': ' : ''}${titleIn.value.trim()}`;
-        Store.update((s) => {
-          s.wsStudyKit = Store.buildStudyKitFromText(label, editor.innerText.trim(), 'Standard');
-          s.continueLearning.subject = label;
-        });
-        activeTab = 'flashcards';
-        fcIndex = 0;
-        fcFlipped = false;
-        window.location.hash = '#flashcards';
-        Utils.showToast('Generated 3D Flashcards from your lecture note!');
-        render();
-      });
-
-      root.querySelector('#export-note-btn').addEventListener('click', () => {
-        saveNow();
-        const title = titleIn.value.trim() || 'Acadia_Note';
-        Utils.downloadFile(`${title.replace(/\s+/g, '_')}.md`, `# ${title}\n\n${editor.innerText}`);
-        Utils.showToast('Exported lecture note (.MD)');
-      });
-
-      root.querySelector('#delete-note-btn').addEventListener('click', () => {
-        Store.update((s) => {
-          const sub = s.wsSubjects.find((x) => x.id === activeSubId);
-          if (sub) sub.notes = sub.notes.filter((n) => n.id !== activeNoteId);
-        });
-        activeNoteId = '';
-        render();
-      });
-    }
-
-    root.querySelectorAll('[data-pick-sub]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        saveNow();
-        activeSubId = btn.getAttribute('data-pick-sub');
-        const sub = Store.getState().wsSubjects.find((x) => x.id === activeSubId);
-        activeNoteId = sub && sub.notes[0] ? sub.notes[0].id : '';
+        activeTab = next;
+        window.location.hash = next === 'meet' ? '' : `#${next}`;
         render();
       });
     });
 
-    root.querySelectorAll('[data-pick-note]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        saveNow();
-        activeNoteId = btn.getAttribute('data-pick-note');
-        render();
-      });
-    });
-
-    const nSearch = root.querySelector('#note-search-in');
-    if (nSearch) {
-      nSearch.addEventListener('input', () => {
-        saveNow();
-        noteSearch = nSearch.value;
-        render();
-        const ref = root.querySelector('#note-search-in');
-        if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
-      });
-    }
-
-    ['#sub-units-in', '#sub-grade-in'].forEach((sel) => {
-      const el = root.querySelector(sel);
-      if (el) {
-        el.addEventListener('change', () => {
-          const u = Math.max(1, Math.min(6, Number(root.querySelector('#sub-units-in').value) || 3));
-          const g = Math.max(1, Math.min(4, Number(root.querySelector('#sub-grade-in').value) || 3.88));
-          Store.update((s) => {
-            const sub = s.wsSubjects.find((x) => x.id === activeSubId);
-            if (sub) { sub.units = u; sub.grade = g; }
-          });
-          Utils.showToast(`Course grade saved — Weighted GPA is now ${Store.getComputedMetrics().computedGpa}`);
-          render();
-        });
-      }
-    });
-
-    const newNoteBtn = root.querySelector('#new-note-btn');
-    if (newNoteBtn) {
-      newNoteBtn.addEventListener('click', () => {
-        saveNow();
-        const nid = `nt_${Date.now()}`;
-        Store.update((s) => {
-          const sub = s.wsSubjects.find((x) => x.id === activeSubId);
-          if (sub) {
-            sub.notes.unshift({
-              id: nid,
-              title: `Lecture ${sub.notes.length + 1} Notes`,
-              updated: 'Just now',
-              html: '<p>Write key concepts, equations, and exam notes here...</p>'
-            });
-          }
-        });
-        activeNoteId = nid;
-        render();
-      });
-    }
-
-    root.querySelector('#add-course-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveNow();
-      const code = root.querySelector('#nc-code').value.trim();
-      const name = root.querySelector('#nc-name').value.trim();
-      const grade = Math.max(1, Math.min(4, Number(root.querySelector('#nc-grade').value) || 3.9));
-      if (!code || !name) return;
-      const sid = `sub_${Date.now()}`;
-      const nid = `nt_${Date.now()}`;
-      Store.update((s) => {
-        s.wsSubjects.push({
-          id: sid,
-          code,
-          name,
-          semester: '1st Sem 2026',
-          instructor: 'Course Instructor',
-          units: 3,
-          grade,
-          notes: [{ id: nid, title: `${name} — Lecture 1`, updated: 'Just now', html: `<p>Course overview for <strong>${Utils.esc(name)}</strong>.</p>` }]
-        });
-      });
-      activeSubId = sid;
-      activeNoteId = nid;
-      Utils.showToast(`Created ${code} (${name}) — GPA synced!`);
-      render();
-    });
+    const body = root.querySelector('#studyhub-tab-body');
+    if (activeTab === 'meet') renderMeetTab(body, st);
+    else if (activeTab === 'library') renderLibraryTab(body, st);
+    else renderPublishTab(body, st);
   }
 
-  function renderFlashcardsMarkup(st) {
-    const kit = st.wsStudyKit;
-    const cards = kit.flashcards || [];
-    if (fcIndex >= cards.length) fcIndex = 0;
-    const cur = cards[fcIndex];
-    const masteredCount = cards.filter((c) => c.mastered).length;
+  /* ========================================================================
+     TAB 1: ACADIA MEET (GOOGLE MEET-STYLE VIRTUAL STUDY & PROJECT ROOMS)
+     ======================================================================== */
+  function renderMeetTab(container, st) {
+    if (!Store.hasAccess('live_study_meet')) {
+      container.innerHTML = Shell.renderLockGate({
+        featureKey: 'live_study_meet',
+        title: 'Live Virtual Study Rooms (Acadia Meet)',
+        description: 'Host Google Meet-style study sessions and group project rooms with live video/mic, screen share, shared Pomodoro, and chat.'
+      });
+      Shell.bindLockGateActions(container);
+      return;
+    }
 
-    return `
-      <div class="flashcards-grid">
-        <section class="surface-card widget-card flashcards-stage-card">
-          <div class="section-header-row">
-            <span class="badge badge-brand">${Utils.esc(kit.title)}</span>
-            <div style="display:flex;gap:6px;">
-              <button type="button" id="fc-shuffle-btn" class="tool-chip-btn">Shuffle</button>
-              <button type="button" id="fc-toggle-add" class="tool-chip-btn">+ Add Card</button>
+    const rooms = st.wsMeetRooms || [];
+    const activeRoom = rooms.find((r) => r.id === activeRoomId);
+
+    if (activeRoom) {
+      renderActiveCallStage(container, st, activeRoom);
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="meet-lobby-grid">
+        <div style="display:flex;flex-direction:column;gap:var(--space-gap);">
+          <section class="surface-card widget-card">
+            <div class="section-header-row">
+              <h3 class="section-title">Start a Study / Project Meet</h3>
+              <span class="badge badge-brand">Acadia Meet</span>
             </div>
-          </div>
-
-          ${showAddCard ? `
-            <form id="fc-add-form" class="surface-recessed" style="padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;text-align:left;">
-              <input id="fc-in-front" type="text" class="form-input" placeholder="Prompt / question..." required />
-              <input id="fc-in-back" type="text" class="form-input" placeholder="Verified answer..." required />
-              <div style="display:flex;justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary btn-xs">Save Flashcard</button>
+            <form id="create-meet-form" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="form-group">
+                <label class="form-label" for="meet-name-inp">Room Name</label>
+                <input id="meet-name-inp" type="text" class="form-input" placeholder="e.g., Group 4 Capstone Sabot" required />
               </div>
-            </form>
-          ` : ''}
-
-          ${cur ? `
-            <div id="flashcard-3d" class="flashcard-scene ${fcFlipped ? 'flipped' : ''}" tabindex="0" role="button" aria-label="Flip flashcard">
-              <div class="flashcard-inner">
-                <div class="flashcard-face flashcard-front">
-                  <span class="badge badge-brand" style="margin-bottom:10px;">Card ${fcIndex + 1} of ${cards.length} • Click to Flip</span>
-                  <h3 style="font-size:1.12rem;max-width:480px;">${Utils.esc(cur.front)}</h3>
-                </div>
-                <div class="flashcard-face flashcard-back">
-                  <span class="badge" style="background:rgba(255,255,255,0.18);color:#FFFFFF;margin-bottom:10px;">ANSWER</span>
-                  <p style="font-size:0.95rem;line-height:1.55;max-width:490px;">${Utils.esc(cur.back)}</p>
-                </div>
+              <div class="form-group">
+                <label class="form-label" for="meet-mode-sel">Session Type</label>
+                <select id="meet-mode-sel" class="form-select">
+                  <option value="Group Project Meet">Group Project Meet (Sabot &amp; Screen Share)</option>
+                  <option value="Silent Study Sprint">Silent Study Together (Synced Pomodoro)</option>
+                  <option value="Exam Review Room">Exam Review &amp; Q&amp;A Session</option>
+                </select>
               </div>
-            </div>
-
-            <div class="flashcard-actions-row">
-              <button type="button" id="fc-prev" class="btn btn-secondary btn-sm">← Prev</button>
-              <button type="button" id="fc-flip" class="btn btn-secondary btn-sm">Flip</button>
-              <button type="button" id="fc-review" class="btn btn-ghost btn-sm">Review Again</button>
-              <button type="button" id="fc-master" class="btn btn-primary btn-sm">${cur.mastered ? '★ Mastered' : '✓ Mark Mastered'}</button>
-              <button type="button" id="fc-next" class="btn btn-secondary btn-sm">Next →</button>
-            </div>
-          ` : `<p>No flashcards yet.</p>`}
-        </section>
-
-        <aside class="surface-card widget-card">
-          <div class="section-header-row">
-            <h3 class="section-title">Deck Mastery</h3>
-            <span class="badge badge-savings">${masteredCount}/${cards.length}</span>
-          </div>
-          <div class="deck-queue-list">
-            ${cards.map((c, idx) => `
-              <button type="button" class="deck-queue-item ${idx === fcIndex ? 'active' : ''}" data-jump-fc="${idx}">
-                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${Utils.esc(c.front)}</span>
-                <span class="badge ${c.mastered ? 'badge-savings' : 'badge-neutral'}">${c.mastered ? '★' : '•'}</span>
+              <div class="form-group">
+                <label class="form-label" for="meet-topic-inp">Agenda / Topic</label>
+                <input id="meet-topic-inp" type="text" class="form-input" placeholder="Draft slides, assign parts, review notes..." />
+              </div>
+              <button type="submit" class="btn btn-cta-gradient">
+                ${Utils.getIcon('video')}
+                <span>Launch Instant Meet Room</span>
               </button>
-            `).join('')}
-          </div>
-        </aside>
-      </div>
-    `;
-  }
+            </form>
+          </section>
 
-  function bindFlashcardsEvents(root) {
-    const cards = Store.getState().wsStudyKit.flashcards || [];
-    const card3d = root.querySelector('#flashcard-3d');
-    if (card3d) {
-      const flip = () => {
-        fcFlipped = !fcFlipped;
-        card3d.classList.toggle('flipped', fcFlipped);
-      };
-      card3d.addEventListener('click', flip);
-      card3d.addEventListener('keydown', (e) => {
-        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
-      });
-      root.querySelector('#fc-flip').addEventListener('click', flip);
-      root.querySelector('#fc-prev').addEventListener('click', () => {
-        fcFlipped = false;
-        fcIndex = (fcIndex - 1 + cards.length) % cards.length;
-        render();
-      });
-      root.querySelector('#fc-next').addEventListener('click', () => {
-        fcFlipped = false;
-        fcIndex = (fcIndex + 1) % cards.length;
-        render();
-      });
-      root.querySelector('#fc-review').addEventListener('click', () => {
-        Store.update((s) => { if (s.wsStudyKit.flashcards[fcIndex]) s.wsStudyKit.flashcards[fcIndex].mastered = false; });
-        fcFlipped = false;
-        fcIndex = (fcIndex + 1) % cards.length;
-        render();
-      });
-      root.querySelector('#fc-master').addEventListener('click', () => {
-        Store.update((s) => { if (s.wsStudyKit.flashcards[fcIndex]) s.wsStudyKit.flashcards[fcIndex].mastered = true; });
-        fcFlipped = false;
-        fcIndex = (fcIndex + 1) % cards.length;
-        Utils.showToast('Marked mastered — Dashboard Mastery chart updated!');
-        render();
-      });
-    }
+          <section class="surface-card widget-card">
+            <h3 class="section-title" style="margin-bottom:8px;">Join with Room Code</h3>
+            <form id="join-code-form" style="display:flex;gap:8px;">
+              <input id="join-code-inp" type="text" class="form-input" placeholder="e.g., acd-capstone-401" required />
+              <button type="submit" class="btn btn-primary btn-sm">Join</button>
+            </form>
+          </section>
+        </div>
 
-    const shuf = root.querySelector('#fc-shuffle-btn');
-    if (shuf) {
-      shuf.addEventListener('click', () => {
-        Store.update((s) => { s.wsStudyKit.flashcards.sort(() => Math.random() - 0.5); });
-        fcIndex = 0;
-        fcFlipped = false;
-        render();
-      });
-    }
-
-    const toggleAdd = root.querySelector('#fc-toggle-add');
-    if (toggleAdd) {
-      toggleAdd.addEventListener('click', () => { showAddCard = !showAddCard; render(); });
-    }
-
-    const addForm = root.querySelector('#fc-add-form');
-    if (addForm) {
-      addForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const front = root.querySelector('#fc-in-front').value.trim();
-        const back = root.querySelector('#fc-in-back').value.trim();
-        if (!front || !back) return;
-        Store.update((s) => { s.wsStudyKit.flashcards.push({ id: `fc_${Date.now()}`, front, back, mastered: false }); });
-        showAddCard = false;
-        fcIndex = Store.getState().wsStudyKit.flashcards.length - 1;
-        render();
-      });
-    }
-
-    root.querySelectorAll('[data-jump-fc]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        fcIndex = Number(btn.getAttribute('data-jump-fc'));
-        fcFlipped = false;
-        render();
-      });
-    });
-  }
-
-  function renderStudyHubMarkup(st) {
-    const peers = st.wsStudyPeers || [];
-    const guides = st.wsCommunityNotes || [];
-
-    return `
-      <div class="study-hub-grid">
-        <!-- Active Study Peers (Moved cleanly from Dashboard right rail) -->
         <section class="surface-card widget-card">
           <div class="section-header-row">
-            <h3 class="section-title">Active Study Peers</h3>
-            <span class="badge badge-savings">${peers.length} Online</span>
+            <div>
+              <h3 class="section-title">Active Online Study &amp; Project Rooms</h3>
+              <div style="font-size:0.77rem;color:var(--text-muted);">Join classmates live with camera, mic, screen share, chat, and shared project checklist.</div>
+            </div>
+            <span class="meet-live-pill"><span class="meet-live-dot"></span> ${rooms.length} Live Now</span>
           </div>
-          <div class="peers-list">
-            ${peers.map((p) => `
-              <div class="peer-row">
-                <span class="peer-avatar">
-                  ${Utils.esc(p.initials)}
-                  <span class="peer-status-dot"></span>
-                </span>
-                <div class="peer-info">
-                  <div class="peer-name">${Utils.esc(p.name)}</div>
-                  <div class="peer-topic">${Utils.esc(p.topic)}</div>
+
+          <div style="flex:1;display:flex;flex-direction:column;gap:12px;">
+            ${rooms.length === 0 ? `
+              <div class="empty-state-box">No live study rooms active right now. Launch a Study Meet on the left or join using a room code.</div>
+            ` : rooms.map((rm) => `
+              <article class="meet-room-card">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <strong style="font-size:0.95rem;color:var(--text-primary);">${Utils.esc(rm.name)}</strong>
+                      <span class="badge badge-academics">${Utils.esc(rm.mode)}</span>
+                    </div>
+                    <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">
+                      Hosted by <strong>${Utils.esc(rm.host)}</strong> &middot; ${Utils.esc(rm.topic)}
+                    </div>
+                  </div>
+                  <span class="badge badge-neutral" style="font-family:var(--font-mono);">${Utils.esc(rm.code)}</span>
                 </div>
-                <button type="button" class="btn btn-secondary btn-xs" data-wave-peer="${Utils.esc(p.name)}">Invite</button>
-              </div>
-            `).join('')}
-          </div>
-        </section>
 
-        <!-- Peer Community Library Guides -->
-        <section class="surface-card widget-card">
-          <div class="section-header-row">
-            <h3 class="section-title">Community Study Guides</h3>
-            <span class="badge badge-milestones">${guides.length} Verified</span>
-          </div>
-
-          <div class="community-guides-stack">
-            ${guides.map((g) => `
-              <article class="surface-recessed" style="padding:14px 16px;">
-                <div class="section-header-row" style="margin-bottom:6px;">
-                  <span class="badge badge-academics">${Utils.esc(g.subject)}</span>
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="tool-chip-btn ${g.likedByMe ? 'active' : ''}" data-like-guide="${g.id}">♥ ${g.likes}</button>
-                    <button type="button" class="btn btn-primary btn-xs" data-import-guide="${g.id}">+ Save to My Notes</button>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px;">
+                  <div style="display:flex;align-items:center;gap:6px;font-size:0.77rem;color:var(--text-muted);">
+                    <span class="meet-live-pill"><span class="meet-live-dot"></span> ${(rm.participants || []).length} in room</span>
+                    <span>${(rm.participants || []).map((p) => p.name.split(' ')[0]).join(', ')}</span>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy-room="${Utils.esc(rm.code)}">Copy Code</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-join-room="${rm.id}">
+                      ${Utils.getIcon('video')}
+                      <span>Join Meet</span>
+                    </button>
                   </div>
                 </div>
-                <h4 style="font-size:0.95rem;margin-bottom:4px;">${Utils.esc(g.title)}</h4>
-                <p style="font-size:0.8rem;color:var(--text-secondary);">By <strong>${Utils.esc(g.author)}</strong> — ${Utils.esc(g.summary)}</p>
-                <pre class="guide-preview-pre">${Utils.esc(g.content)}</pre>
               </article>
             `).join('')}
           </div>
         </section>
       </div>
     `;
+
+    container.querySelector('#create-meet-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = container.querySelector('#meet-name-inp').value.trim();
+      const mode = container.querySelector('#meet-mode-sel').value;
+      const topic = container.querySelector('#meet-topic-inp').value.trim() || 'Online Study & Group Collaboration';
+      if (!name) return;
+      const code = `acd-${Math.random().toString(36).slice(2, 6)}-${Math.floor(100 + Math.random() * 899)}`;
+      const id = `room_${Date.now()}`;
+      const u = Store.getState().user;
+      Store.update((s) => {
+        s.wsMeetRooms.unshift({
+          id,
+          code,
+          name,
+          mode,
+          host: `${u.firstName} ${u.lastName}`.trim(),
+          topic,
+          participants: [
+            { name: 'Maren Maureen', initials: 'MM', role: 'Classmate', muted: true, hand: false, speaking: false }
+          ],
+          agenda: [{ id: `ag_${Date.now()}`, text: topic, done: false }],
+          chat: [{ sender: 'Acadia Meet', time: 'Now', text: `Room "${name}" created. Share code ${code} with your groupmates!` }]
+        });
+      });
+      activeRoomId = id;
+      Utils.showToast(`Joined live room (${code})`);
+      render();
+    });
+
+    container.querySelector('#join-code-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = container.querySelector('#join-code-inp').value.trim().toLowerCase();
+      const match = rooms.find((r) => r.code.toLowerCase() === code);
+      if (match) {
+        activeRoomId = match.id;
+        Utils.showToast(`Joined "${match.name}"!`);
+        render();
+      } else {
+        Utils.showToast(`No active room found for "${code}". Try acd-capstone-401.`);
+      }
+    });
+
+    container.querySelectorAll('[data-join-room]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeRoomId = btn.getAttribute('data-join-room');
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-copy-room]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-copy-room');
+        if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+        Utils.showToast(`Copied room code: ${code}`);
+      });
+    });
   }
 
-  function bindStudyHubEvents(root) {
-    root.querySelectorAll('[data-wave-peer]').forEach((btn) => {
+  function renderActiveCallStage(container, st, room) {
+    const user = st.user;
+    const myInitials = `${(user.firstName || 'S')[0]}${(user.lastName || 'T')[0]}`.toUpperCase();
+
+    container.innerHTML = `
+      <section class="meet-stage-shell">
+        <div class="meet-topbar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="meet-live-pill"><span class="meet-live-dot"></span> LIVE</span>
+            <strong style="font-size:0.96rem;">${Utils.esc(room.name)}</strong>
+            <span class="meet-room-code">${Utils.esc(room.code)}</span>
+            <button type="button" id="copy-invite-btn" class="btn btn-secondary btn-xs">Copy Invite</button>
+          </div>
+          <div class="meet-pomo-pill">
+            <span>Group Sprint:</span>
+            <span id="meet-pomo-clock">${Utils.formatMMSS(groupPomoSec)}</span>
+            <button type="button" id="meet-pomo-toggle" class="btn btn-xs" style="background:rgba(255,255,255,0.18);color:#fff;">
+              ${groupPomoRunning ? 'Pause' : 'Start 25m'}
+            </button>
+          </div>
+        </div>
+
+        <div class="meet-body-grid ${showSideDrawer ? '' : 'side-closed'}">
+          <div class="meet-video-area">
+            ${screenSharing ? `
+              <div class="meet-screen-stage">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="font-size:0.84rem;color:#DFDEF8;">&#128421; You are presenting to ${room.participants.length + 1} participants</strong>
+                  <button type="button" id="stop-share-inline" class="btn btn-danger btn-xs">Stop Presenting</button>
+                </div>
+                ${screenStream
+                  ? `<video id="meet-screen-video" autoplay playsinline muted></video>`
+                  : `<div style="padding:18px;border-radius:10px;background:rgba(15,18,38,0.65);border:1px dashed rgba(207,207,235,0.35);font-size:0.82rem;color:#E5E4F7;">
+                      <strong>Shared Workspace Preview:</strong> ${Utils.esc(room.topic)}<br/>
+                      <span style="opacity:0.8;">All groupmates can view your live notes, slides, and sabotage/project checklist in real time.</span>
+                    </div>`}
+              </div>
+            ` : ''}
+
+            <div class="meet-tiles-grid">
+              <!-- Your Live Video / Avatar Tile -->
+              <div class="meet-tile ${micOn ? 'is-speaking' : ''}">
+                ${camOn && localStream ? `<video id="meet-local-video" autoplay playsinline muted></video>` : `
+                  <div class="meet-avatar-circle">${Utils.esc(myInitials)}</div>
+                `}
+                ${handRaised ? `<span class="meet-hand-badge">&#9995; Hand Raised</span>` : ''}
+                <span class="meet-tile-name">${Utils.esc(user.firstName)} (You) ${micOn ? '' : '· Muted'}</span>
+              </div>
+
+              <!-- Classmate Participant Tiles -->
+              ${(room.participants || []).map((p) => `
+                <div class="meet-tile ${p.speaking && !p.muted ? 'is-speaking' : ''}">
+                  <div class="meet-avatar-circle">${Utils.esc(p.initials)}</div>
+                  <div style="font-size:0.74rem;color:#C6C5E6;margin-top:8px;">${Utils.esc(p.role)}</div>
+                  ${p.hand ? `<span class="meet-hand-badge">&#9995; Hand Raised</span>` : ''}
+                  <span class="meet-tile-name">${Utils.esc(p.name)} ${p.muted ? '· Muted' : '· Live'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${showSideDrawer ? `
+            <aside class="meet-side-drawer">
+              <div class="filter-pills" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14);">
+                <button type="button" class="filter-pill ${meetSideTab === 'chat' ? 'active' : ''}" data-mside="chat">Room Chat</button>
+                <button type="button" class="filter-pill ${meetSideTab === 'agenda' ? 'active' : ''}" data-mside="agenda">Project Sabot (${(room.agenda || []).length})</button>
+              </div>
+
+              ${meetSideTab === 'chat' ? `
+                <div id="meet-chat-feed" class="meet-chat-feed">
+                  ${(room.chat || []).map((m) => `
+                    <div class="meet-chat-msg">
+                      <div style="display:flex;justify-content:space-between;gap:6px;">
+                        <strong>${Utils.esc(m.sender)}</strong>
+                        <span style="font-size:0.68rem;color:#9CA0C9;">${Utils.esc(m.time)}</span>
+                      </div>
+                      <div style="margin-top:2px;">${Utils.esc(m.text)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <form id="meet-chat-form" style="display:flex;gap:6px;margin-top:auto;">
+                  <input id="meet-chat-inp" type="text" class="form-input" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;" placeholder="Message group..." required />
+                  <button type="submit" class="btn btn-primary btn-sm">Send</button>
+                </form>
+              ` : `
+                <div class="meet-chat-feed">
+                  ${(room.agenda || []).map((ag) => `
+                    <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.08);font-size:0.79rem;cursor:pointer;">
+                      <input type="checkbox" data-toggle-agenda="${ag.id}" ${ag.done ? 'checked' : ''} />
+                      <span style="${ag.done ? 'text-decoration:line-through;opacity:0.65;' : ''}">${Utils.esc(ag.text)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                <form id="meet-agenda-form" style="display:flex;gap:6px;margin-top:auto;">
+                  <input id="meet-agenda-inp" type="text" class="form-input" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;" placeholder="Add group task..." required />
+                  <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                </form>
+              `}
+            </aside>
+          ` : ''}
+        </div>
+
+        <div class="meet-controls-bar">
+          <button type="button" id="meet-mic-btn" class="meet-ctrl-btn ${micOn ? '' : 'is-off'}">
+            ${Utils.getIcon(micOn ? 'mic' : 'micOff')}
+            <span>${micOn ? 'Mic On' : 'Muted'}</span>
+          </button>
+          <button type="button" id="meet-cam-btn" class="meet-ctrl-btn ${camOn ? 'is-active' : ''}">
+            ${Utils.getIcon(camOn ? 'video' : 'videoOff')}
+            <span>${camOn ? 'Cam On' : 'Turn On Cam'}</span>
+          </button>
+          <button type="button" id="meet-share-btn" class="meet-ctrl-btn ${screenSharing ? 'is-active' : ''}">
+            ${Utils.getIcon('screenShare')}
+            <span>${screenSharing ? 'Stop Share' : 'Share Screen'}</span>
+          </button>
+          <button type="button" id="meet-hand-btn" class="meet-ctrl-btn ${handRaised ? 'is-active' : ''}">
+            <span>&#9995; ${handRaised ? 'Lower Hand' : 'Raise Hand'}</span>
+          </button>
+          <button type="button" id="meet-side-toggle" class="meet-ctrl-btn ${showSideDrawer ? 'is-active' : ''}">
+            <span>Chat &amp; Sabot</span>
+          </button>
+          <button type="button" id="meet-leave-btn" class="meet-ctrl-btn leave-btn">
+            ${Utils.getIcon('phoneOff')}
+            <span>Leave Call</span>
+          </button>
+        </div>
+      </section>
+    `;
+
+    // Attach active MediaStreams if available
+    const localVid = container.querySelector('#meet-local-video');
+    if (localVid && localStream) localVid.srcObject = localStream;
+    const screenVid = container.querySelector('#meet-screen-video');
+    if (screenVid && screenStream) screenVid.srcObject = screenStream;
+
+    container.querySelector('#copy-invite-btn').addEventListener('click', () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(room.code).catch(() => {});
+      Utils.showToast(`Room code "${room.code}" copied — send to groupmates!`);
+    });
+
+    container.querySelector('#meet-pomo-toggle').addEventListener('click', () => {
+      if (groupPomoRunning) {
+        clearInterval(groupPomoInterval);
+        groupPomoInterval = null;
+        groupPomoRunning = false;
+      } else {
+        groupPomoRunning = true;
+        groupPomoInterval = setInterval(() => {
+          groupPomoSec = Math.max(0, groupPomoSec - 1);
+          const clock = document.getElementById('meet-pomo-clock');
+          if (clock) clock.textContent = Utils.formatMMSS(groupPomoSec);
+          if (groupPomoSec === 0) {
+            clearInterval(groupPomoInterval);
+            groupPomoRunning = false;
+            Utils.showToast('Group Study Sprint Complete! Take a 5-min break.');
+          }
+        }, 1000);
+      }
+      render();
+    });
+
+    container.querySelector('#meet-mic-btn').addEventListener('click', () => {
+      micOn = !micOn;
+      if (localStream) localStream.getAudioTracks().forEach((t) => { t.enabled = micOn; });
+      render();
+    });
+
+    container.querySelector('#meet-cam-btn').addEventListener('click', async () => {
+      if (camOn) {
+        if (localStream) {
+          localStream.getTracks().forEach((t) => t.stop());
+          localStream = null;
+        }
+        camOn = false;
+        render();
+      } else {
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            camOn = true;
+            Utils.showToast('Camera connected live!');
+          } else {
+            camOn = true;
+            Utils.showToast('Camera preview simulated (no hardware device detected).');
+          }
+        } catch (_) {
+          camOn = false;
+          Utils.showToast('Camera access unavailable — staying in Avatar mode.');
+        }
+        render();
+      }
+    });
+
+    const toggleShare = async () => {
+      if (screenSharing) {
+        if (screenStream) {
+          screenStream.getTracks().forEach((t) => t.stop());
+          screenStream = null;
+        }
+        screenSharing = false;
+        render();
+      } else {
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+            screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+            screenStream.getVideoTracks()[0].onended = () => { screenSharing = false; screenStream = null; render(); };
+          }
+        } catch (_) {
+          screenStream = null; // fallback workspace share board
+        }
+        screenSharing = true;
+        Utils.showToast('Presenting screen to Study Meet room');
+        render();
+      }
+    };
+    container.querySelector('#meet-share-btn').addEventListener('click', toggleShare);
+    const stopShareInline = container.querySelector('#stop-share-inline');
+    if (stopShareInline) stopShareInline.addEventListener('click', toggleShare);
+
+    container.querySelector('#meet-hand-btn').addEventListener('click', () => {
+      handRaised = !handRaised;
+      render();
+    });
+
+    container.querySelector('#meet-side-toggle').addEventListener('click', () => {
+      showSideDrawer = !showSideDrawer;
+      render();
+    });
+
+    container.querySelector('#meet-leave-btn').addEventListener('click', () => {
+      stopMediaTracks();
+      activeRoomId = null;
+      Utils.showToast('Left Study Meet room');
+      render();
+    });
+
+    container.querySelectorAll('[data-mside]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        Utils.showToast(`Sent study session invite to ${btn.getAttribute('data-wave-peer')}!`);
+        meetSideTab = btn.getAttribute('data-mside');
+        render();
       });
     });
 
-    root.querySelectorAll('[data-like-guide]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-like-guide');
+    const chatForm = container.querySelector('#meet-chat-form');
+    if (chatForm) {
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = container.querySelector('#meet-chat-inp');
+        const txt = inp.value.trim();
+        if (!txt) return;
         Store.update((s) => {
-          const g = s.wsCommunityNotes.find((x) => x.id === id);
-          if (g) {
-            g.likedByMe = !g.likedByMe;
-            g.likes += g.likedByMe ? 1 : -1;
+          const r = (s.wsMeetRooms || []).find((x) => x.id === room.id);
+          if (r) r.chat.push({ sender: `${user.firstName} (You)`, time: 'Now', text: txt });
+        });
+        render();
+      });
+    }
+
+    const agendaForm = container.querySelector('#meet-agenda-form');
+    if (agendaForm) {
+      agendaForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txt = container.querySelector('#meet-agenda-inp').value.trim();
+        if (!txt) return;
+        Store.update((s) => {
+          const r = (s.wsMeetRooms || []).find((x) => x.id === room.id);
+          if (r) r.agenda.push({ id: `ag_${Date.now()}`, text: txt, done: false });
+        });
+        render();
+      });
+    }
+
+    container.querySelectorAll('[data-toggle-agenda]').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const agId = chk.getAttribute('data-toggle-agenda');
+        Store.update((s) => {
+          const r = (s.wsMeetRooms || []).find((x) => x.id === room.id);
+          const item = r && r.agenda.find((a) => a.id === agId);
+          if (item) item.done = chk.checked;
+        });
+        render();
+      });
+    });
+  }
+
+  /* ========================================================================
+     TAB 2: COMMUNITY LIBRARY (Peer-Shared Academic Materials)
+     ======================================================================== */
+  function renderLibraryTab(container, st) {
+    if (!Store.hasAccess('community_library')) {
+      container.innerHTML = Shell.renderLockGate({
+        featureKey: 'community_library',
+        title: 'Community Study Library',
+        description: 'Browse, read, bookmark, and download verified peer-shared reviewers and course cheat sheets.'
+      });
+      Shell.bindLockGateActions(container);
+      return;
+    }
+
+    const notes = st.wsCommunityNotes || [];
+    const subjects = Array.from(new Set(notes.map((n) => n.subject)));
+    const filtered = notes.filter((n) => {
+      if (libSubject !== 'all' && n.subject !== libSubject) return false;
+      if (libSearch.trim()) {
+        const hay = `${n.title} ${n.subject} ${n.author} ${n.summary}`.toLowerCase();
+        if (!hay.includes(libSearch.trim().toLowerCase())) return false;
+      }
+      return true;
+    });
+    const activePreview = notes.find((n) => n.id === previewNoteId);
+
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:var(--space-gap);">
+        <section class="surface-card widget-card">
+          <div class="section-header-row" style="flex-wrap:wrap;">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill ${libSubject === 'all' ? 'active' : ''}" data-lsub="all">All Subjects (${notes.length})</button>
+              ${subjects.map((sub) => `
+                <button type="button" class="filter-pill ${libSubject === sub ? 'active' : ''}" data-lsub="${Utils.esc(sub)}">${Utils.esc(sub)}</button>
+              `).join('')}
+            </div>
+            <input id="lib-search-inp" type="search" class="form-input" style="max-width:250px;" placeholder="Search peer reviewers..." value="${Utils.esc(libSearch)}" />
+          </div>
+
+          <div class="library-cards-grid">
+            ${filtered.length === 0 ? `
+              <div class="empty-state-box" style="grid-column:1 / -1;">No community study resources match your filter.</div>
+            ` : filtered.map((nt) => `
+              <article class="meet-room-card">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <span class="badge badge-academics">${Utils.esc(nt.subject)}</span>
+                  <span style="font-size:0.74rem;color:var(--text-muted);">&#9829; ${nt.likes}</span>
+                </div>
+                <strong style="font-size:0.93rem;color:var(--text-primary);">${Utils.esc(nt.title)}</strong>
+                <p style="font-size:0.79rem;color:var(--text-secondary);line-height:1.45;">${Utils.esc(nt.summary)}</p>
+                <div style="font-size:0.74rem;color:var(--text-muted);">Shared by <strong>${Utils.esc(nt.author)}</strong></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                  <button type="button" class="btn btn-primary btn-xs" data-read-lib="${nt.id}">Read Material</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-like-lib="${nt.id}">${nt.likedByMe ? '♥ Liked' : '♡ Like'}</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-dl-lib="${nt.id}">Download .MD</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+
+        ${activePreview ? `
+          <section class="surface-card widget-card">
+            <div class="section-header-row">
+              <div>
+                <span class="badge badge-brand">${Utils.esc(activePreview.subject)}</span>
+                <h3 class="section-title" style="margin-top:4px;">${Utils.esc(activePreview.title)}</h3>
+              </div>
+              <button type="button" id="close-lib-preview" class="btn btn-ghost btn-xs">Close Reader</button>
+            </div>
+            <pre style="white-space:pre-wrap;font-family:var(--font-sans);font-size:0.86rem;line-height:1.6;background:var(--bg-recessed);padding:16px;border-radius:12px;border:1px solid var(--border-default);margin-top:8px;">${Utils.esc(activePreview.content)}</pre>
+          </section>
+        ` : ''}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-lsub]').forEach((btn) => {
+      btn.addEventListener('click', () => { libSubject = btn.getAttribute('data-lsub'); render(); });
+    });
+    const sInp = container.querySelector('#lib-search-inp');
+    if (sInp) sInp.addEventListener('input', () => { libSearch = sInp.value; render(); });
+    container.querySelectorAll('[data-read-lib]').forEach((btn) => {
+      btn.addEventListener('click', () => { previewNoteId = btn.getAttribute('data-read-lib'); render(); });
+    });
+    const closePrev = container.querySelector('#close-lib-preview');
+    if (closePrev) closePrev.addEventListener('click', () => { previewNoteId = null; render(); });
+    container.querySelectorAll('[data-like-lib]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-like-lib');
+        Store.update((s) => {
+          const hit = s.wsCommunityNotes.find((x) => x.id === id);
+          if (hit) {
+            hit.likedByMe = !hit.likedByMe;
+            hit.likes += hit.likedByMe ? 1 : -1;
           }
         });
         render();
       });
     });
-
-    root.querySelectorAll('[data-import-guide]').forEach((btn) => {
+    container.querySelectorAll('[data-dl-lib]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-import-guide');
-        const g = Store.getState().wsCommunityNotes.find((x) => x.id === id);
-        if (!g) return;
-        const nid = `nt_${Date.now()}`;
-        Store.update((s) => {
-          if (s.wsSubjects[0]) {
-            s.wsSubjects[0].notes.unshift({
-              id: nid,
-              title: `[Peer Guide] ${g.title}`,
-              updated: 'Imported just now',
-              html: `<p><em>By ${Utils.esc(g.author)}</em></p><pre>${Utils.esc(g.content)}</pre>`
-            });
-          }
-        });
-        activeNoteId = nid;
-        activeTab = 'notes';
-        window.location.hash = '';
-        Utils.showToast(`Imported "${g.title}" into your Notebooks!`);
-        render();
+        const hit = notes.find((x) => x.id === btn.getAttribute('data-dl-lib'));
+        if (hit) {
+          Utils.downloadFile(`${hit.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`, hit.content, 'text/markdown;charset=utf-8');
+          Utils.showToast('Downloaded community study resource!');
+        }
       });
     });
+  }
+
+  /* ========================================================================
+     TAB 3: NOTE PUBLISHING & SHARING (Premium-Eligible Original Resources)
+     ======================================================================== */
+  function renderPublishTab(container, st) {
+    if (!Store.hasAccess('note_publishing')) {
+      container.innerHTML = Shell.renderLockGate({
+        featureKey: 'note_publishing',
+        title: 'Note Publishing & Sharing',
+        description: 'Publish and share your original academic reviewers, summaries, and study guides directly to the Acadia Community Library.'
+      });
+      Shell.bindLockGateActions(container);
+      return;
+    }
+
+    const isEligible = true;
+    const tierLabel = 'Acadia Pro';
+
+    container.innerHTML = `
+      <section class="surface-card widget-card">
+        <div class="section-header-row">
+          <div>
+            <span class="badge ${isEligible ? 'badge-savings' : 'badge-brand'}">${isEligible ? `${tierLabel} Publisher Unlocked` : 'Premium Publisher Feature'}</span>
+            <h3 class="section-title" style="margin-top:6px;">Publish &amp; Share Original Academic Resources</h3>
+            <p style="font-size:0.81rem;color:var(--text-secondary);margin-top:2px;">
+              Eligible Acadia Plus &amp; Pro scholars can publish verified reviewers, summaries, and study guides to the Community Library.
+            </p>
+          </div>
+        </div>
+
+        ${!isEligible ? `
+          <div class="surface-recessed" style="padding:18px;border-radius:12px;border:1.5px solid var(--border-strong);margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <strong style="font-size:0.9rem;color:var(--text-primary);">Upgrade to Acadia Plus (₱149/mo) or Pro (₱299/mo) to Publish</strong>
+              <p style="font-size:0.79rem;color:var(--text-secondary);margin-top:3px;">You are currently on <strong>Acadia Free</strong>. Upgrade anytime to publish and share original academic resources.</p>
+            </div>
+            <button type="button" id="open-plans-from-pub" class="btn btn-cta-gradient btn-sm">View Acadia Plans</button>
+          </div>
+        ` : `
+          <form id="publish-resource-form" style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">
+            <div style="display:grid;grid-template-columns:1fr 200px;gap:10px;">
+              <div class="form-group">
+                <label class="form-label" for="pub-title">Resource Title</label>
+                <input id="pub-title" type="text" class="form-input" placeholder="e.g., Data Structures &amp; Algorithms Finals Reviewer" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pub-subject">Subject / Discipline</label>
+                <input id="pub-subject" type="text" class="form-input" placeholder="Computer Science" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pub-summary">Short Description</label>
+              <input id="pub-summary" type="text" class="form-input" placeholder="Key topics covered in this study resource..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pub-content">Original Reviewer / Notes Content</label>
+              <textarea id="pub-content" class="form-textarea" rows="7" placeholder="# Key Concepts&#10;- Concept 1&#10;- Formula / Definition..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-cta-gradient">Publish to Community Library</button>
+          </form>
+        `}
+      </section>
+    `;
+
+    const upgBtn = container.querySelector('#open-plans-from-pub');
+    if (upgBtn) {
+      upgBtn.addEventListener('click', () => {
+        const modal = document.getElementById('upgrade-modal');
+        if (modal) modal.classList.remove('hidden');
+      });
+    }
+
+    const pubForm = container.querySelector('#publish-resource-form');
+    if (pubForm) {
+      pubForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = Store.getState().user;
+        Store.update((s) => {
+          s.wsCommunityNotes.unshift({
+            id: `cn_${Date.now()}`,
+            title: container.querySelector('#pub-title').value.trim(),
+            subject: container.querySelector('#pub-subject').value.trim() || 'General',
+            author: `${u.firstName} ${u.lastName}`.trim(),
+            likes: 1,
+            likedByMe: true,
+            bookmarked: false,
+            summary: container.querySelector('#pub-summary').value.trim(),
+            content: container.querySelector('#pub-content').value.trim()
+          });
+        });
+        Utils.showToast('Published your original resource to the Community Library!');
+        activeTab = 'library';
+        window.location.hash = '#library';
+        render();
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -618,11 +771,12 @@
     Shell.init({
       basePath: '..',
       activePage: 'notes',
-      breadcrumb: 'Study Hub & Notes',
-      pageTitle: 'Subjects, Notes & Flashcards'
+      breadcrumb: 'Workspaces',
+      pageTitle: 'Study Hub'
     });
     render();
     window.addEventListener('hashchange', () => { resolveTabFromHash(); render(); });
     window.addEventListener('acadia:statechange', render);
+    window.addEventListener('beforeunload', stopMediaTracks);
   });
 })();

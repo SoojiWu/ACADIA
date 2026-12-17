@@ -4,8 +4,8 @@
 
 .notebook-3pane {
   display: grid;
-  grid-template-columns: 236px 244px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 244px 256px minmax(0, 1fr);
+  gap: var(--space-gap);
   align-items: stretch;
 }
 
@@ -167,9 +167,9 @@
 /* 3D Flashcards Tab */
 .flashcards-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 295px;
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .flashcards-stage-card {
@@ -260,9 +260,9 @@
 /* Study Hub & Active Peers Tab (Relocated from Dashboard Right Rail) */
 .study-hub-grid {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .peers-list {
@@ -356,6 +356,401 @@
   .notebook-3pane,
   .flashcards-grid,
   .study-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   ACADIA MEET — Google Meet-Style Online Study & Group Project Rooms
+   ========================================================================== */
+.meet-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
+}
+
+.meet-lobby-grid > div {
+  gap: var(--space-gap) !important;
+  height: 100%;
+}
+
+.meet-lobby-grid > div > :last-child {
+  flex: 1;
+}
+
+.meet-room-card {
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--accent-brand);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.meet-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-finance-pos-tint);
+  color: var(--accent-finance-pos-text);
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.meet-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-finance-pos);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.22);
+}
+
+/* Active Call Theater */
+.meet-stage-shell {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--meet-bg);
+  border: 1px solid var(--sidebar-border);
+  box-shadow: var(--shadow-popover);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.meet-topbar {
+  padding: 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(12, 14, 30, 0.55);
+  border-bottom: 1px solid rgba(207, 207, 235, 0.14);
+}
+
+.meet-room-code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  color: #DFDEF8;
+  border: 1px solid rgba(207, 207, 235, 0.22);
+}
+
+.meet-pomo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(107, 69, 176, 0.34);
+  border: 1px solid rgba(207, 207, 235, 0.28);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.meet-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  min-height: 440px;
+}
+
+.meet-body-grid.side-closed {
+  grid-template-columns: 1fr;
+}
+
+.meet-video-area {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meet-screen-stage {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(72, 78, 133, 0.45), rgba(37, 40, 74, 0.78));
+  border: 1.5px solid rgba(207, 207, 235, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meet-screen-stage video {
+  width: 100%;
+  max-height: 240px;
+  border-radius: 10px;
+  background: #0D1022;
+  object-fit: contain;
+}
+
+.meet-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+}
+
+.meet-tile {
+  position: relative;
+  min-height: 185px;
+  border-radius: var(--radius-md);
+  background: var(--meet-tile-bg);
+  border: 1.5px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 14px;
+}
+
+.meet-tile.is-speaking {
+  border-color: var(--accent-brand);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.meet-tile video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.meet-avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--gradient-primary-cta);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.meet-tile-name {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 14, 30, 0.72);
+  color: #FFFFFF;
+  font-size: 0.73rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.meet-hand-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: #F59E0B;
+  color: #1F152D;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.meet-side-drawer {
+  background: rgba(12, 14, 30, 0.52);
+  border-left: 1px solid rgba(207, 207, 235, 0.14);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+}
+
+.meet-chat-feed {
+  flex: 1;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meet-chat-msg {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.meet-chat-msg strong {
+  color: #DFDEF8;
+  font-size: 0.73rem;
+}
+
+.meet-controls-bar {
+  padding: 12px 18px;
+  background: rgba(10, 12, 26, 0.78);
+  border-top: 1px solid rgba(207, 207, 235, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.meet-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 0.79rem;
+  font-weight: 650;
+  transition: all var(--transition-fast);
+}
+
+.meet-ctrl-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.meet-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.meet-ctrl-btn.is-off {
+  background: rgba(200, 50, 50, 0.32);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.meet-ctrl-btn.is-active {
+  background: var(--accent-brand);
+  border-color: var(--accent-gold-light);
+}
+
+.meet-ctrl-btn.leave-btn {
+  background: #DC2626;
+  border-color: #EF4444;
+  padding: 9px 18px;
+}
+
+.meet-ctrl-btn.leave-btn:hover {
+  background: #B91C1C;
+}
+
+/* Community Library Responsive Card Grid */
+.library-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--space-gap);
+  margin-top: 4px;
+}
+
+@media (max-width: 960px) {
+  .meet-lobby-grid,
+  .meet-body-grid {
+    grid-template-columns: 1fr;
+  }
+  .meet-side-drawer {
+    border-left: none;
+    border-top: 1px solid rgba(207, 207, 235, 0.14);
+  }
+}
+
+/* Dedicated Phone Study Hub, Acadia Meet & Notebook UX (360–428px) */
+@media (max-width: 640px) {
+  .library-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #lib-search-inp {
+    max-width: 100% !important;
+    width: 100%;
+  }
+
+  /* Swipeable Rich-Text Formatting Toolbar */
+  .editor-toolbar {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .editor-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .rich-note-surface {
+    min-height: 220px;
+    padding: 12px 14px;
+  }
+
+  /* Mobile-Native Google Meet Call Stage (2x2 Compact Tiles + Ergonomic Controls) */
+  .meet-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .meet-body-grid {
+    min-height: auto;
+  }
+  .meet-video-area {
+    padding: 10px;
+    gap: 10px;
+  }
+  .meet-tiles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .meet-tile {
+    min-height: 132px;
+    padding: 10px;
+  }
+  .meet-avatar-circle {
+    width: 46px;
+    height: 46px;
+    font-size: 1rem;
+  }
+  .meet-tile-name {
+    left: 6px;
+    bottom: 6px;
+    font-size: 0.67rem;
+    padding: 2px 7px;
+  }
+  .meet-controls-bar {
+    padding: 10px;
+    gap: 6px;
+  }
+  .meet-ctrl-btn {
+    padding: 8px 11px;
+    font-size: 0.72rem;
+    min-height: 38px;
+  }
+  .meet-ctrl-btn.leave-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 374px) {
+  .meet-tiles-grid {
     grid-template-columns: 1fr;
   }
 }

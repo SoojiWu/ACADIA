@@ -1,0 +1,316 @@
+/* ==========================================================================
+   RESEARCH WORKSPACE — Literature, Citations, Reference Manager & Thesis
+   ========================================================================== */
+
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
+}
+
+.research-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.research-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.source-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.source-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.source-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--accent-brand);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.source-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.source-meta {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+.source-notes {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Thesis & Capstone Tracker */
+.thesis-summary-banner {
+  padding: var(--space-card-pad);
+  margin-bottom: var(--space-gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.thesis-pct-big {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--accent-brand);
+  line-height: 1;
+}
+
+.thesis-workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
+}
+
+.thesis-chapters-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.thesis-chapter-row {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.thesis-chapter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.thesis-chapter-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.thesis-chapter-meta {
+  font-size: 0.76rem;
+  color: var(--accent-brand-text);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.thesis-rev-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.req-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.req-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  font-size: 0.82rem;
+}
+
+.req-item.done span {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* Citation Formatter & Reference Manager */
+.citation-style-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  flex-wrap: wrap;
+}
+
+.citation-style-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.citation-style-btn.active {
+  background: var(--accent-academics);
+  color: #FFFFFF;
+}
+
+.citation-preview-box {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1.5px solid var(--border-strong);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.citation-hanging {
+  padding-left: 24px;
+  text-indent: -24px;
+}
+
+.citation-intext-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.bib-entry {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.thesis-add-chapter-form {
+  display: grid;
+  grid-template-columns: 1.5fr 0.8fr auto;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+}
+
+@media (max-width: 980px) {
+  .research-grid,
+  .thesis-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dedicated Phone Research Workspace UX (360–428px) */
+@media (max-width: 640px) {
+  .thesis-add-chapter-form {
+    grid-template-columns: 1fr;
+  }
+  .thesis-add-chapter-form .btn {
+    width: 100%;
+  }
+  .source-filter-bar input[type="search"],
+  #ref-search-inp,
+  #source-search-input {
+    max-width: 100% !important;
+    width: 100%;
+  }
+  .source-filter-bar {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .source-filter-bar > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .citation-style-tabs {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .citation-style-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .citation-style-btn {
+    flex: 0 0 auto;
+  }
+  .bib-entry {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .thesis-chapter-top select {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .research-row-2 {
+    grid-template-columns: 1fr;
+  }
+}

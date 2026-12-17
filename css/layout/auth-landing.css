@@ -1,14 +1,35 @@
 /* ==========================================================================
-   SHARED LAYOUT GRID FOR STUDENT AUTHENTICATION PORTAL
+   DUAL-CONTAINER FLUID STAGE LAYOUT FOR STUDENT AUTHENTICATION PORTAL
    ========================================================================== */
 
 .student-auth-shell {
+  position: relative;
   min-height: 100vh;
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(360px, 43%) minmax(0, 1fr);
-  background-color: var(--bg-canvas);
+  overflow: hidden;
+  background-color: var(--auth-canvas, var(--bg-canvas));
+  background-image: var(--bg-canvas-glow);
+  background-size: var(--bg-canvas-size, 22px 22px, 100% 100%, 100% 100%, 100% 100%);
   color: var(--text-primary);
+  transition: background-color var(--transition-smooth), color var(--transition-smooth);
+}
+
+/* Floating Minimal Top Header (Adaptive Brand Color + Theme Swatches) */
+.auth-floating-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  pointer-events: none;
+}
+
+.auth-floating-topbar > * {
+  pointer-events: auto;
 }
 
 .public-brand {
@@ -16,36 +37,73 @@
   align-items: center;
   gap: 10px;
   color: #FFFFFF;
+  transition: color 0.38s ease 0.32s;
+}
+
+.student-auth-shell.is-register-mode .public-brand {
+  color: var(--text-primary);
 }
 
 .public-logo-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(24, 26, 58, 0.28);
 }
 
 .public-logo-mark svg {
-  width: 18px;
-  height: 18px;
+  width: 38px;
+  height: 38px;
 }
 
 .public-brand-name {
   font-size: 1.2rem;
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  color: #FFFFFF;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: currentColor;
 }
 
-@media (max-width: 900px) {
+/* Dual-Container Full Viewport Stage */
+.auth-dual-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+}
+
+@media (max-width: 920px) {
   .student-auth-shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 100dvh;
+  }
+  .auth-floating-topbar {
+    position: absolute;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px;
+  }
+  .public-logo-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .public-logo-mark svg {
+    width: 32px;
+    height: 32px;
+  }
+  .public-brand-name {
+    font-size: 1.05rem;
+  }
+  .student-auth-shell.is-register-mode .public-brand {
+    color: #FFFFFF;
+  }
+  .auth-dual-stage {
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 }

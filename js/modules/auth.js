@@ -1,18 +1,33 @@
 /* ==========================================================================
-   STUDENT AUTHENTICATION MODULE — Email/ID Sign-In, 2-Step Onboarding & Live Mascot
+   STUDENT AUTHENTICATION MODULE — Dual-Container Liquid Wave Portal,
+   2-Step Onboarding, Live Crest/Bunny Physics & Bidirectional Warp Launch
    ========================================================================== */
 
 (function () {
   const Store = window.AcadiaStore;
   const Utils = window.AcadiaUtils;
 
-  let mode = 'login';
-  let regStep = 1;
+  let mode = 'login'; // 'login' (wave on LEFT, Login on RIGHT) | 'register' (wave on RIGHT, Register on LEFT)
+  let regStep = 1; // Desktop 2-step state (1 or 2)
+  let mobileRegPage = 1; // Mobile continuous 4-page state (1, 2, 3, or 4)
   let pickedGoalMins = 150;
   let isTransitioning = false;
+  let isWaveGliding = false;
+  let waveMoveTimer = null;
+
+  const MOBILE_REG_META = {
+    1: { label: 'Your Name & Email', nextLabel: 'Next: Password' },
+    2: { label: 'Create Password', nextLabel: 'Next: Campus' },
+    3: { label: 'Your Campus & ID', nextLabel: 'Next: Program' },
+    4: { label: 'Degree & Launch', nextLabel: 'Create Account' }
+  };
+
+  function isMobileRegViewport() {
+    return window.innerWidth <= 640;
+  }
 
   /* ========================================================================
-     60FPS GPU-ONLY SLIDE-THROUGH LOADER & HYPERSPACE WARP TRANSITION
+     60FPS GPU-ONLY WARP TRANSITION (WORKS FROM EITHER LEFT OR RIGHT WAVE SIDE)
      ======================================================================== */
   function launchWarpTransition(statusLabel, targetUrl) {
     if (isTransitioning) return;
@@ -43,28 +58,39 @@
     const vh = window.innerHeight;
     const railRect = rail.getBoundingClientRect();
     const emblemRect = emblemCenter.getBoundingClientRect();
-    const isMobileStack = vw <= 900;
+    const crestRect = (crestSlot || stage || emblemCenter).getBoundingClientRect();
+    const isMobileStack = vw <= 920;
+    const isOnRight = mode === 'register' && !isMobileStack;
 
-    const glideX = Math.round(vw / 2 - (emblemRect.left + emblemRect.width / 2));
-    const glideY = Math.round(vh / 2 - (emblemRect.top + emblemRect.height / 2));
+    /* Pin transform-origin & glide directly to the circular logo's exact geometric center */
+    const crestCenterX = crestRect.left + crestRect.width / 2;
+    const crestCenterY = crestRect.top + crestRect.height / 2;
+    const originX = Math.round(crestCenterX - emblemRect.left);
+    const originY = Math.round(crestCenterY - emblemRect.top);
+    const glideX = Math.round(vw / 2 - crestCenterX);
+    const glideY = Math.round(vh / 2 - crestCenterY);
 
-    /* Write batch 1: Pin GPU curtain at exact initial scale & set glide target */
+    /* Write batch 1 */
     if (crestSlot) crestSlot.style.transform = 'none';
     if (stage) stage.setAttribute('data-proximity', 'hover');
 
+    emblemCenter.style.transformOrigin = `${originX}px ${originY}px`;
     emblemCenter.style.setProperty('--glide-x', `${glideX}px`);
     emblemCenter.style.setProperty('--glide-y', `${glideY}px`);
 
     if (isMobileStack) {
       curtain.style.transformOrigin = 'center top';
-      curtain.style.transform = `scale3d(1, ${(railRect.height / vh).toFixed(4)}, 1)`;
+      curtain.style.transform = `scale3d(1, ${Math.min(1, (railRect.height + 16) / vh).toFixed(4)}, 1)`;
+    } else if (isOnRight) {
+      curtain.style.transformOrigin = 'right center';
+      curtain.style.transform = `scale3d(${(railRect.width / vw).toFixed(4)}, 1, 1)`;
     } else {
       curtain.style.transformOrigin = 'left center';
       curtain.style.transform = `scale3d(${(railRect.width / vw).toFixed(4)}, 1, 1)`;
     }
     curtain.classList.add('is-pinned');
 
-    /* Write batch 2 (next paint frame): Pure GPU scaleX/scaleY + translate3d glide */
+    /* Write batch 2 — unified single-frame flow (collapse + curtain + emblem glide at once) */
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         curtain.classList.add('is-expanded');
@@ -72,28 +98,40 @@
       });
     });
 
-    /* Stage 2: Crisp zero-blur warp exit directly into Dashboard container build-up */
+    /* Stage 2: Snappy, zero-lag collapse exit into Dashboard */
+    const chargeMs = isMobileStack ? 460 : 580;
+    const navMs = isMobileStack ? 720 : 860;
+
     setTimeout(() => {
       shell.classList.add('is-warping');
       if (statusEl) statusEl.textContent = 'Building workspace…';
-    }, 660);
+    }, chargeMs);
 
     setTimeout(() => {
       window.location.href = dest;
-    }, 980);
+    }, navMs);
   }
 
   function showAlert(msg, isSuccess) {
-    const box = document.getElementById('auth-alert-box');
-    if (!box) return;
+    const loginBox = document.getElementById('auth-alert-box');
+    const regBox = document.getElementById('register-alert-box');
+    const activeBox = mode === 'register' ? (regBox || loginBox) : loginBox;
+    const otherBox = activeBox === regBox ? loginBox : regBox;
+
+    if (otherBox) {
+      otherBox.classList.add('hidden');
+      otherBox.classList.remove('success');
+      otherBox.textContent = '';
+    }
+    if (!activeBox) return;
     if (!msg) {
-      box.classList.add('hidden');
-      box.classList.remove('success');
-      box.textContent = '';
+      activeBox.classList.add('hidden');
+      activeBox.classList.remove('success');
+      activeBox.textContent = '';
     } else {
-      box.textContent = msg;
-      box.classList.toggle('success', Boolean(isSuccess));
-      box.classList.remove('hidden');
+      activeBox.textContent = msg;
+      activeBox.classList.toggle('success', Boolean(isSuccess));
+      activeBox.classList.remove('hidden');
     }
   }
 
@@ -127,83 +165,172 @@
     const st1 = document.getElementById('stepper-1');
     const st2 = document.getElementById('stepper-2');
     const line = document.getElementById('stepper-line');
-    const subheading = document.getElementById('auth-subheading');
+    if (!pane1 || !pane2) return;
 
     if (regStep === 1) {
       pane1.classList.remove('hidden');
       pane2.classList.add('hidden');
-      st1.className = 'reg-step-pill active';
-      st2.className = 'reg-step-pill';
-      line.classList.remove('done');
+      if (st1) st1.className = 'reg-step-pill active';
+      if (st2) st2.className = 'reg-step-pill';
+      if (line) line.classList.remove('done');
     } else {
       pane1.classList.add('hidden');
       pane2.classList.remove('hidden');
-      st1.className = 'reg-step-pill done';
-      st2.className = 'reg-step-pill active';
-      line.classList.add('done');
+      if (st1) st1.className = 'reg-step-pill done';
+      if (st2) st2.className = 'reg-step-pill active';
+      if (line) line.classList.add('done');
       const schoolInput = document.getElementById('su-school');
-      if (schoolInput && !schoolInput.value) schoolInput.focus();
+      if (schoolInput && !schoolInput.value && !isMobileRegViewport()) schoolInput.focus();
     }
   }
 
-  function setMode(nextMode) {
-    mode = nextMode === 'register' || nextMode === 'signup' ? 'register' : 'login';
+  function setMobileRegPage(pageNum, direction) {
+    const clamped = Math.max(1, Math.min(4, Number(pageNum) || 1));
+    mobileRegPage = clamped;
+    setRegStep(clamped <= 2 ? 1 : 2);
+
+    const form = document.getElementById('signup-form');
+    const regCard = document.querySelector('#register-panel .auth-card-clean');
+    const lblEl = document.getElementById('mobile-reg-step-label');
+    const cntEl = document.getElementById('mobile-reg-step-count');
+    const backBtn = document.getElementById('mobile-reg-back-btn');
+    const nextLbl = document.getElementById('mobile-reg-next-label');
+    const meta = MOBILE_REG_META[clamped];
+
+    if (form) form.setAttribute('data-mobile-step', String(clamped));
+    if (regCard) regCard.setAttribute('data-mobile-reg-page', String(clamped));
+    if (lblEl && meta) lblEl.textContent = meta.label;
+    if (cntEl) cntEl.textContent = `${clamped} / 4`;
+    if (nextLbl && meta) nextLbl.textContent = meta.nextLabel;
+    if (backBtn) backBtn.classList.toggle('hidden', clamped === 1);
+
+    document.querySelectorAll('[data-reg-seg]').forEach((seg) => {
+      const n = Number(seg.getAttribute('data-reg-seg'));
+      seg.classList.toggle('done', n < clamped);
+      seg.classList.toggle('active', n === clamped);
+    });
+
+    document.querySelectorAll('.reg-subpage').forEach((sub) => {
+      const isCur = Number(sub.getAttribute('data-mobile-page')) === clamped;
+      sub.classList.remove('is-active-page', 'slide-from-right', 'slide-from-left');
+      if (isCur) {
+        void sub.offsetWidth;
+        sub.classList.add('is-active-page', direction === 'back' ? 'slide-from-left' : 'slide-from-right');
+      }
+    });
+  }
+
+  function validateMobileRegPage(pageNum) {
+    clearAllFieldErrors();
+    showAlert('');
+    let valid = true;
+
+    if (pageNum === 1) {
+      const first = document.getElementById('su-first').value.trim();
+      const last = document.getElementById('su-last').value.trim();
+      const email = document.getElementById('su-email').value.trim();
+      if (!first) { setFieldError('su-first', 'First name is required.'); valid = false; }
+      if (!last) { setFieldError('su-last', 'Last name is required.'); valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError('su-email', 'Enter a valid university or personal email.');
+        valid = false;
+      } else {
+        const dup = (Store.getRegisteredUsers() || []).find(
+          (u) => u.email.toLowerCase() === email.toLowerCase()
+        );
+        if (dup) {
+          setFieldError('su-email', 'This email is already registered.');
+          valid = false;
+        }
+      }
+    } else if (pageNum === 2) {
+      const pw = document.getElementById('su-password').value;
+      const confirm = document.getElementById('su-confirm').value;
+      if (pw.length < 6) { setFieldError('su-password', 'Min. 6 characters.'); valid = false; }
+      if (pw !== confirm) { setFieldError('su-confirm', 'Passwords do not match.'); valid = false; }
+    } else if (pageNum === 3) {
+      const school = document.getElementById('su-school').value.trim();
+      const studentId = document.getElementById('su-student-id').value.trim();
+      if (!school) { setFieldError('su-school', 'Enter your university or school.'); valid = false; }
+      if (!studentId) { setFieldError('su-student-id', 'Enter your Student ID.'); valid = false; }
+    } else if (pageNum === 4) {
+      const program = document.getElementById('su-program').value.trim();
+      const terms = document.getElementById('su-terms').checked;
+      if (!program) { setFieldError('su-program', 'Enter your degree program.'); valid = false; }
+      if (!terms) { showAlert('Please agree to Acadia’s Student Terms.'); valid = false; }
+    }
+    return valid;
+  }
+
+  /* ========================================================================
+     BIDIRECTIONAL SLOW LIQUID SLUG-WAVE MODE SWITCHER
+     ======================================================================== */
+  function setMode(nextMode, animate) {
+    const resolved = nextMode === 'register' || nextMode === 'signup' ? 'register' : 'login';
+    const changed = resolved !== mode;
+    mode = resolved;
+
     showAlert('');
     clearAllFieldErrors();
 
-    const loginForm = document.getElementById('login-form');
-    const signupForm = document.getElementById('signup-form');
-    const tabLogin = document.getElementById('tab-login-btn');
-    const tabSignup = document.getElementById('tab-signup-btn');
-    const heading = document.getElementById('auth-heading');
-    const subheading = document.getElementById('auth-subheading');
-    const footerSwitch = document.getElementById('auth-footer-switch');
+    const shell = document.getElementById('student-auth-shell');
+    const loginPanel = document.getElementById('login-panel');
+    const registerPanel = document.getElementById('register-panel');
+    const stage = document.getElementById('live-emblem-stage');
+
+    if (shell) {
+      if (animate !== false && changed) {
+        if (waveMoveTimer) clearTimeout(waveMoveTimer);
+        isWaveGliding = true;
+        shell.classList.remove('is-wave-moving', 'dir-right', 'dir-left');
+        /* Force clean animation retrigger on next frame */
+        void shell.offsetWidth;
+        shell.classList.add('is-wave-moving', mode === 'register' ? 'dir-right' : 'dir-left');
+
+        /* Playful bunny hop as the wave glides across */
+        if (stage) {
+          stage.classList.remove('is-hopping');
+          void stage.offsetWidth;
+          stage.classList.add('is-hopping');
+          setTimeout(() => stage.classList.remove('is-hopping'), 580);
+        }
+
+        waveMoveTimer = setTimeout(() => {
+          shell.classList.remove('is-wave-moving', 'dir-right', 'dir-left');
+          isWaveGliding = false;
+          waveMoveTimer = null;
+        }, 900);
+      }
+
+      shell.classList.toggle('is-register-mode', mode === 'register');
+      shell.setAttribute('data-auth-mode', mode);
+    }
+
+    if (loginPanel) loginPanel.setAttribute('aria-hidden', String(mode === 'register'));
+    if (registerPanel) registerPanel.setAttribute('aria-hidden', String(mode !== 'register'));
+
+    document.querySelectorAll('.mobile-auth-tab').forEach((tab) => {
+      const active = tab.getAttribute('data-switch-mode') === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
 
     if (mode === 'register') {
-      signupForm.classList.remove('hidden');
-      loginForm.classList.add('hidden');
-      tabSignup.classList.add('active');
-      tabSignup.setAttribute('aria-selected', 'true');
-      tabLogin.classList.remove('active');
-      tabLogin.setAttribute('aria-selected', 'false');
-      heading.textContent = 'Create account';
-      subheading.textContent = 'Set up your Acadia student account.';
-      setRegStep(1);
-      footerSwitch.innerHTML = 'Have an account? <button type="button" id="auth-bottom-toggle" class="link-btn">Sign in</button>';
+      setMobileRegPage(1, 'next');
     } else {
-      signupForm.classList.add('hidden');
-      loginForm.classList.remove('hidden');
-      tabSignup.classList.remove('active');
-      tabSignup.setAttribute('aria-selected', 'false');
-      tabLogin.classList.add('active');
-      tabLogin.setAttribute('aria-selected', 'true');
-      heading.textContent = 'Welcome back';
-      subheading.textContent = 'Sign in with your student email or ID.';
-      footerSwitch.innerHTML = 'New to Acadia? <button type="button" id="auth-bottom-toggle" class="link-btn">Register</button>';
-
       const state = Store.getState();
       const idInput = document.getElementById('li-identifier');
       if (state.auth.rememberMe && state.auth.lastEmail && idInput && !idInput.value) {
         idInput.value = state.auth.lastEmail;
       }
     }
-
-    const bottomToggle = document.getElementById('auth-bottom-toggle');
-    if (bottomToggle) {
-      bottomToggle.addEventListener('click', () => {
-        setMode(mode === 'register' ? 'login' : 'register');
-      });
-    }
   }
 
   function updatePasswordFeedback() {
     const pw = (document.getElementById('su-password') || {}).value || '';
-    const confirm = (document.getElementById('su-confirm') || {}).value || '';
-
     const hasLen = pw.length >= 6;
     const hasUpper = /[A-Z]/.test(pw);
     const hasNum = /[0-9]/.test(pw);
-    const hasMatch = pw.length > 0 && pw === confirm;
 
     let score = 0;
     if (hasLen) score++;
@@ -222,18 +349,6 @@
     if (label) {
       label.textContent = pw ? labels[score] || 'Weak' : '';
     }
-
-    const setRule = (id, met, text) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.toggle('met', met);
-      el.textContent = `${met ? '✓' : '○'} ${text}`;
-    };
-
-    setRule('rule-len', hasLen, '6+ chars');
-    setRule('rule-upper', hasUpper, 'Uppercase');
-    setRule('rule-num', hasNum, 'Number');
-    setRule('rule-match', hasMatch, 'Match');
   }
 
   function validateStep1() {
@@ -253,7 +368,7 @@
       setFieldError('su-email', 'Enter a valid university or personal email.');
       valid = false;
     } else {
-      const dup = (Store.getState().registeredUsers || []).find(
+      const dup = (Store.getRegisteredUsers() || []).find(
         (u) => u.email.toLowerCase() === email.toLowerCase()
       );
       if (dup) {
@@ -297,7 +412,7 @@
 
     function applyPointerPhysics() {
       rafPending = false;
-      if (isTransitioning) return;
+      if (isTransitioning || isWaveGliding) return;
       if (isPasswordFocused) {
         setProximityState('privacy');
         crestSlot.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
@@ -322,20 +437,13 @@
       const distBunny = Math.hypot(dxBunny, dyBunny);
       const minDist = Math.min(distStage, distBunny);
 
-      /* Classify 5 clear proximity tiers: hover | close | near | halfway | far */
       let state = 'far';
-      if (isPointerInsideStage || minDist <= 95) {
-        state = 'hover';
-      } else if (minDist <= 185) {
-        state = 'close';
-      } else if (minDist <= 310) {
-        state = 'near';
-      } else if (minDist <= 470) {
-        state = 'halfway';
-      }
+      if (isPointerInsideStage || minDist <= 95) state = 'hover';
+      else if (minDist <= 185) state = 'close';
+      else if (minDist <= 310) state = 'near';
+      else if (minDist <= 470) state = 'halfway';
       setProximityState(state);
 
-      /* Smooth continuous eye tracking toward pointer */
       const angle = Math.atan2(dyBunny, dxBunny);
       const eyeReach = state === 'far' ? 1.5 : state === 'halfway' ? 2.3 : state === 'near' ? 3.0 : 3.5;
       const px = Math.cos(angle) * eyeReach;
@@ -344,7 +452,6 @@
       if (pupilL) pupilL.style.transform = eyeTransform;
       if (pupilR) pupilR.style.transform = eyeTransform;
 
-      /* Expressive head tilt + physical body lean toward pointer */
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const tiltGain = state === 'hover' ? 1.15 : state === 'close' ? 1.0 : state === 'near' ? 0.8 : state === 'halfway' ? 0.55 : 0.25;
       const headRot = clamp((dxBunny / 42) * tiltGain, -10, 10);
@@ -354,13 +461,11 @@
         headGroup.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px) rotate(${headRot.toFixed(1)}deg)`;
       }
 
-      /* Lively bunny wrapper lean/lift proportional to closeness */
       const liftY = state === 'hover' ? -7 : state === 'close' ? -4.5 : state === 'near' ? -2.5 : state === 'halfway' ? -1 : 0;
       const pullX = clamp((dxBunny / 90) * tiltGain, -7, 7);
       const bScale = state === 'hover' ? 1.06 : state === 'close' ? 1.035 : state === 'near' ? 1.015 : 1;
       bunnySlot.style.transform = `translate3d(${pullX.toFixed(1)}px, ${liftY}px, 0) scale(${bScale})`;
 
-      /* 3D metallic crest tilt proportional to closeness */
       const crestTilt = state === 'hover' ? 1 : state === 'close' ? 0.78 : state === 'near' ? 0.48 : state === 'halfway' ? 0.24 : 0.08;
       const rotY = clamp(dxStage / 24, -13, 13) * crestTilt;
       const rotX = clamp(-dyStage / 24, -11, 11) * crestTilt;
@@ -401,7 +506,6 @@
       }
     });
 
-    /* Click / Keyboard celebration hop */
     const triggerCheerHop = () => {
       stage.classList.remove('is-hopping');
       void stage.offsetWidth;
@@ -417,7 +521,6 @@
       }
     });
 
-    /* Password Privacy Shield Reaction */
     ['li-password', 'su-password', 'su-confirm'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -436,7 +539,6 @@
       });
     });
 
-    /* Natural Idle Blinking */
     function scheduleBlink() {
       const delay = 3000 + Math.random() * 2600;
       setTimeout(() => {
@@ -524,138 +626,126 @@
     if (suPw) suPw.addEventListener('input', updatePasswordFeedback);
     if (suConfirm) suConfirm.addEventListener('input', updatePasswordFeedback);
 
-    /* Mode initialization */
+    /* Initial mode without animated jump */
+    setMobileRegPage(1, 'next');
     const params = new URLSearchParams(window.location.search);
     const initialMode = params.get('mode') || window.location.hash.replace(/^#/, '') || 'login';
-    setMode(initialMode);
+    setMode(initialMode, false);
 
-    document.getElementById('tab-login-btn').addEventListener('click', () => setMode('login'));
-    document.getElementById('tab-signup-btn').addEventListener('click', () => setMode('register'));
+    /* Allow tapping completed progress segments on mobile to jump back */
+    document.querySelectorAll('[data-reg-seg]').forEach((seg) => {
+      seg.addEventListener('click', () => {
+        const targetPage = Number(seg.getAttribute('data-reg-seg'));
+        if (targetPage && targetPage < mobileRegPage) {
+          setMobileRegPage(targetPage, 'back');
+        }
+      });
+    });
 
-    /* Quick Demo Student launch */
-    const demoBtn = document.getElementById('auth-demo-btn');
-    if (demoBtn) {
-      demoBtn.addEventListener('click', () => {
-        Store.update((s) => { s.auth.isAuthenticated = true; });
-        launchWarpTransition('Opening Demo Student workspace…', 'dashboard.html');
+    /* All liquid wave CTA & inline mode switch triggers */
+    document.querySelectorAll('[data-switch-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMode(btn.getAttribute('data-switch-mode'), true);
+      });
+    });
+
+    /* Sign In Submit (Requires Registered Account — Clean Multi-Account Sign-In) */
+    const loginForm = document.getElementById('login-form');
+    if (loginForm) {
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearAllFieldErrors();
+        showAlert('');
+
+        const identifier = document.getElementById('li-identifier').value.trim();
+        const pw = document.getElementById('li-password').value;
+        const remember = document.getElementById('li-remember').checked;
+
+        let ok = true;
+        if (!identifier) { setFieldError('li-identifier', 'Enter your student email or Student ID.'); ok = false; }
+        if (!pw) { setFieldError('li-password', 'Enter your password.'); ok = false; }
+        if (!ok) return;
+
+        const result = Store.loginAccount(identifier, pw, remember);
+        if (!result.ok) {
+          if (result.code === 'wrong_password') setFieldError('li-password', 'Incorrect password.');
+          else setFieldError('li-identifier', 'Account not registered yet.');
+          showAlert(result.error);
+          return;
+        }
+
+        const userFirst = Store.getState().user.firstName || 'Scholar';
+        launchWarpTransition(`Welcome back, ${userFirst}…`, 'dashboard.html');
       });
     }
 
-    /* Sign In Submit (Email OR Student ID) */
-    document.getElementById('login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      clearAllFieldErrors();
-      showAlert('');
-
-      const identifier = document.getElementById('li-identifier').value.trim();
-      const pw = document.getElementById('li-password').value;
-      const remember = document.getElementById('li-remember').checked;
-
-      let ok = true;
-      if (!identifier) { setFieldError('li-identifier', 'Enter your student email or Student ID.'); ok = false; }
-      if (!pw) { setFieldError('li-password', 'Enter your password.'); ok = false; }
-      if (!ok) return;
-
-      const lowId = identifier.toLowerCase();
-      const state = Store.getState();
-      const matched = (state.registeredUsers || []).find(
-        (u) =>
-          (u.email && u.email.toLowerCase() === lowId) ||
-          (u.studentId && u.studentId.toLowerCase() === lowId)
-      );
-
-      if (matched && matched.password && matched.password !== pw) {
-        setFieldError('li-password', 'Incorrect password for this account.');
-        showAlert('Incorrect password. Try again or reset your password.');
-        return;
-      }
-
-      Store.update((s) => {
-        if (matched) {
-          s.user.firstName = matched.firstName;
-          s.user.lastName = matched.lastName;
-          s.user.email = matched.email;
-          if (matched.studentId) s.user.studentId = matched.studentId;
-          if (matched.school) s.user.school = matched.school;
-          if (matched.courseYear) s.user.courseYear = matched.courseYear;
-          if (matched.dailyGoalMinutes) s.preferences.dailyGoalMinutes = matched.dailyGoalMinutes;
-        } else if (lowId === 'claire.santos@acadia.edu' || lowId === '2024-08412') {
-          s.user.firstName = 'Claire';
-          s.user.lastName = 'Santos';
-          s.user.studentId = '2024-08412';
-          s.user.email = 'claire.santos@acadia.edu';
-          s.user.school = 'Acadia State University';
-          s.user.courseYear = 'BS Computer Science • 3rd Year';
-        } else if (identifier.includes('@')) {
-          s.user.email = identifier;
-          const prefix = identifier.split('@')[0].split(/[._-]/)[0];
-          if (prefix) {
-            s.user.firstName = prefix.charAt(0).toUpperCase() + prefix.slice(1);
-          }
-        } else {
-          s.user.studentId = identifier;
-        }
-        s.auth.isAuthenticated = true;
-        s.auth.rememberMe = remember;
-        s.auth.lastEmail = s.user.email;
-      });
-
-      const userFirst = Store.getState().user.firstName || 'Scholar';
-      launchWarpTransition(`Welcome back, ${userFirst}…`, 'dashboard.html');
-    });
-
-    /* Step 1 -> Step 2 */
+    /* Step 1 -> Step 2 (Desktop) + Continuous 4-Page Navigation (Mobile) */
     const nextBtn = document.getElementById('reg-next-btn');
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
-        if (validateStep1()) setRegStep(2);
+        if (validateStep1()) setMobileRegPage(3, 'next');
       });
     }
 
     const backBtn = document.getElementById('reg-back-btn');
-    if (backBtn) backBtn.addEventListener('click', () => setRegStep(1));
+    if (backBtn) backBtn.addEventListener('click', () => setMobileRegPage(1, 'back'));
 
-    /* Register Submit */
-    document.getElementById('signup-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (regStep === 1) {
-        if (validateStep1()) setRegStep(2);
-        return;
-      }
+    const mobNextBtn = document.getElementById('mobile-reg-next-btn');
+    const mobBackBtn = document.getElementById('mobile-reg-back-btn');
+    const signupForm = document.getElementById('signup-form');
 
-      clearAllFieldErrors();
-      showAlert('');
+    if (mobBackBtn) {
+      mobBackBtn.addEventListener('click', () => {
+        if (mobileRegPage > 1) setMobileRegPage(mobileRegPage - 1, 'back');
+      });
+    }
 
-      const firstName = document.getElementById('su-first').value.trim();
-      const lastName = document.getElementById('su-last').value.trim();
-      const email = document.getElementById('su-email').value.trim();
-      const pw = document.getElementById('su-password').value;
-      const school = document.getElementById('su-school').value.trim();
-      const studentId = document.getElementById('su-student-id').value.trim();
-      const yearLevel = document.getElementById('su-year').value;
-      const program = document.getElementById('su-program').value.trim();
-      const terms = document.getElementById('su-terms').checked;
+    if (mobNextBtn) {
+      mobNextBtn.addEventListener('click', () => {
+        if (!validateMobileRegPage(mobileRegPage)) return;
+        if (mobileRegPage < 4) {
+          setMobileRegPage(mobileRegPage + 1, 'next');
+        } else if (signupForm) {
+          signupForm.requestSubmit ? signupForm.requestSubmit() : signupForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      });
+    }
 
-      let valid = true;
-      if (!school) { setFieldError('su-school', 'Enter your university or school.'); valid = false; }
-      if (!studentId) { setFieldError('su-student-id', 'Enter your Student ID.'); valid = false; }
-      if (!program) { setFieldError('su-program', 'Enter your degree program.'); valid = false; }
-      if (!terms) { showAlert('Please agree to Acadia’s Student Terms.'); valid = false; }
-      if (!valid) return;
+    /* Register Submit — Provisions Clean-Slate 0-Data Account on Acadia Free (₱0/mo) */
+    if (signupForm) {
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isMobileRegViewport() && mobileRegPage < 4) {
+          if (validateMobileRegPage(mobileRegPage)) setMobileRegPage(mobileRegPage + 1, 'next');
+          return;
+        }
+        if (!isMobileRegViewport() && regStep === 1) {
+          if (validateStep1()) setMobileRegPage(3, 'next');
+          return;
+        }
 
-      const courseYear = `${program} • ${yearLevel}`;
+        clearAllFieldErrors();
+        showAlert('');
 
-      Store.update((s) => {
-        s.user.firstName = firstName;
-        s.user.lastName = lastName;
-        s.user.email = email;
-        s.user.studentId = studentId;
-        s.user.school = school;
-        s.user.courseYear = courseYear;
-        s.preferences.dailyGoalMinutes = pickedGoalMins;
-        s.auth.isAuthenticated = true;
-        s.auth.lastEmail = email;
-        s.registeredUsers.push({
+        const firstName = document.getElementById('su-first').value.trim();
+        const lastName = document.getElementById('su-last').value.trim();
+        const email = document.getElementById('su-email').value.trim();
+        const pw = document.getElementById('su-password').value;
+        const school = document.getElementById('su-school').value.trim();
+        const studentId = document.getElementById('su-student-id').value.trim();
+        const yearLevel = document.getElementById('su-year').value;
+        const program = document.getElementById('su-program').value.trim();
+        const terms = document.getElementById('su-terms').checked;
+
+        let valid = true;
+        if (!school) { setFieldError('su-school', 'Enter your university or school.'); valid = false; }
+        if (!studentId) { setFieldError('su-student-id', 'Enter your Student ID.'); valid = false; }
+        if (!program) { setFieldError('su-program', 'Enter your degree program.'); valid = false; }
+        if (!terms) { showAlert('Please agree to Acadia’s Student Terms.'); valid = false; }
+        if (!valid) return;
+
+        const courseYear = `${program} • ${yearLevel}`;
+        const reg = Store.registerAccount({
           firstName,
           lastName,
           email,
@@ -665,16 +755,21 @@
           dailyGoalMinutes: pickedGoalMins,
           password: pw
         });
+
+        if (!reg.ok) {
+          showAlert(reg.error);
+          return;
+        }
+
+        launchWarpTransition(`Setting up ${firstName}’s workspace…`, 'dashboard.html');
       });
+    }
 
-      launchWarpTransition(`Creating ${firstName}’s workspace…`, 'dashboard.html');
-    });
-
-    /* Campus SSO Buttons */
+    /* Campus SSO Buttons — Provisions Clean-Slate Free Account for Provider */
     document.querySelectorAll('[data-social]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const provider = btn.getAttribute('data-social');
-        Store.update((s) => { s.auth.isAuthenticated = true; });
+        Store.loginWithSSO(provider);
         launchWarpTransition(`Connecting ${provider} account…`, 'dashboard.html');
       });
     });
@@ -707,6 +802,48 @@
         document.querySelectorAll('.modal-overlay:not(.hidden)').forEach((m) => m.classList.add('hidden'));
       }
     });
+
+    /* Mobile Touch Tap-to-React Bunny + Swipe Left/Right to Switch Sign In / Register */
+    const stageEl = document.getElementById('live-emblem-stage');
+    if (stageEl) {
+      let tapResetTimer = null;
+      stageEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || window.innerWidth <= 920) {
+          stageEl.setAttribute('data-proximity', 'hover');
+          stageEl.classList.remove('is-hopping');
+          void stageEl.offsetWidth;
+          stageEl.classList.add('is-hopping');
+          clearTimeout(tapResetTimer);
+          tapResetTimer = setTimeout(() => {
+            stageEl.classList.remove('is-hopping');
+            stageEl.setAttribute('data-proximity', 'far');
+          }, 1200);
+        }
+      });
+    }
+
+    const dualStage = document.querySelector('.auth-dual-stage');
+    if (dualStage) {
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      dualStage.addEventListener('touchstart', (e) => {
+        if (window.innerWidth > 920 || !e.touches || e.touches.length !== 1) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/i.test(tag)) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+      dualStage.addEventListener('touchend', (e) => {
+        if (!swipeStartX || window.innerWidth > 920 || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        swipeStartX = 0;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          if (dx < 0 && mode === 'login') setMode('register', true);
+          else if (dx > 0 && mode === 'register') setMode('login', true);
+        }
+      }, { passive: true });
+    }
 
     const forgotForm = document.getElementById('forgot-pw-form');
     if (forgotForm) {

@@ -1,5 +1,8 @@
 /* ==========================================================================
-   STUDENT LIFE & FINANCE MODULE — Budget Ledger, Tuition & Calculator
+   STUDENT LIFE & FINANCIAL MANAGEMENT — Strictly Aligned to Spec B.5
+   1. Allowance Tracker (Daily, Weekly & Monthly)
+   2. Expense Tracker (Transportation, Food, School Supplies, Personal)
+   3. Tuition Payment Tracker (Balances, Schedules & Manual Completed Payments)
    ========================================================================== */
 
 (function () {
@@ -10,39 +13,29 @@
   Shell.init({
     basePath: '..',
     activePage: 'finance',
-    breadcrumb: 'Student Life & Finance',
-    pageTitle: 'Budget, Tuition & Calculator'
+    breadcrumb: 'Workspaces',
+    pageTitle: 'Student Life & Financial Management'
   });
 
   const root = document.getElementById('finance-root');
   if (!root) return;
 
-  const CATEGORIES = ['Food', 'Transportation', 'School Supplies', 'Personal', 'Other'];
-  const PERIOD_DIVISORS = { Monthly: 1, Weekly: 4, Daily: 30 };
+  const EXPENSE_CATEGORIES = ['Transportation', 'Food', 'School Supplies', 'Personal'];
+  const ALLOWANCE_CADENCES = ['Daily', 'Weekly', 'Monthly'];
 
   let activeTab = resolveTabFromHash();
-  let ledgerKindFilter = 'all';
-  let ledgerCatFilter = 'all';
-  let calcMode = 'scientific';
-  let calcExpr = '';
-  let calcDisplay = '0';
-  let gradeRows = [
-    { label: 'Quizzes & Labs', weight: 30, score: 92 },
-    { label: 'Midterm Exam', weight: 30, score: 89 },
-    { label: 'Final Project', weight: 40, score: 95 }
-  ];
-  let splitState = { total: 1480, people: 4, tipPct: 5 };
+  let allowanceCadenceFilter = 'all';
+  let expenseCatFilter = 'all';
 
   function resolveTabFromHash() {
-    const h = window.location.hash;
-    if (h === '#tuition') return 'tuition';
-    if (h === '#calculator') return 'calculator';
-    return 'budget';
+    const h = window.location.hash.replace(/^#/, '');
+    if (h === 'expenses' || h === 'tuition') return h;
+    return 'allowance';
   }
 
   function setTab(tab) {
     activeTab = tab;
-    const targetHash = tab === 'budget' ? '' : `#${tab}`;
+    const targetHash = tab === 'allowance' ? '' : `#${tab}`;
     if (window.location.hash !== targetHash) {
       history.replaceState(null, '', targetHash || window.location.pathname);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -58,26 +51,37 @@
     }
   });
 
+  function inferCadence(tx) {
+    if (tx.cadence && ALLOWANCE_CADENCES.includes(tx.cadence)) return tx.cadence;
+    const hay = `${tx.title || ''}`.toLowerCase();
+    if (hay.includes('daily')) return 'Daily';
+    if (hay.includes('weekly')) return 'Weekly';
+    return 'Monthly';
+  }
+
   function render() {
+    const metrics = Store.getComputedMetrics();
     root.innerHTML = `
-      <div class="ws-command-bar">
-        <div class="ws-title-block">
-          <div class="ws-title-meta">
-            <span class="badge badge-savings">Student Finance</span>
-            <span class="badge badge-neutral">Live Sync to Dashboard</span>
+      <div class="view-animate">
+        <div class="ws-command-bar">
+          <div class="ws-title-block">
+            <div class="ws-title-meta">
+              <span class="badge badge-savings">Net Savings: ${Utils.formatCurrency(metrics.savings)}</span>
+              <span class="badge badge-neutral">Allowance: ${Utils.formatCurrency(metrics.allowance)}</span>
+            </div>
+            <h2>Student Budget &amp; Tuition Ledger</h2>
+            <p>Log daily, weekly, or monthly allowances, categorize everyday spending, and track semester tuition balances and receipts.</p>
           </div>
-          <h2>Student Life &amp; Financial Control</h2>
-          <p>Manage monthly allowance, tuition installments, class treasury, and grade calculations in one workspace.</p>
+
+          <div class="ws-tabs-bar" role="tablist" aria-label="Financial Management sections">
+            <button type="button" class="ws-tab-btn ${activeTab === 'allowance' ? 'active' : ''}" data-fin-tab="allowance" role="tab" aria-selected="${activeTab === 'allowance'}">Allowance Tracker</button>
+            <button type="button" class="ws-tab-btn ${activeTab === 'expenses' ? 'active' : ''}" data-fin-tab="expenses" role="tab" aria-selected="${activeTab === 'expenses'}">Expense Tracker</button>
+            <button type="button" class="ws-tab-btn ${activeTab === 'tuition' ? 'active' : ''}" data-fin-tab="tuition" role="tab" aria-selected="${activeTab === 'tuition'}">Tuition Payment Tracker</button>
+          </div>
         </div>
 
-        <div class="ws-tabs-bar" role="tablist" aria-label="Finance sections">
-          <button type="button" class="ws-tab-btn ${activeTab === 'budget' ? 'active' : ''}" data-fin-tab="budget" role="tab" aria-selected="${activeTab === 'budget'}">Budget &amp; Expenses</button>
-          <button type="button" class="ws-tab-btn ${activeTab === 'tuition' ? 'active' : ''}" data-fin-tab="tuition" role="tab" aria-selected="${activeTab === 'tuition'}">Tuition &amp; Class Funds</button>
-          <button type="button" class="ws-tab-btn ${activeTab === 'calculator' ? 'active' : ''}" data-fin-tab="calculator" role="tab" aria-selected="${activeTab === 'calculator'}">Student Calculator</button>
-        </div>
+        <div id="finance-tab-body"></div>
       </div>
-
-      <div id="finance-tab-body"></div>
     `;
 
     root.querySelectorAll('[data-fin-tab]').forEach((btn) => {
@@ -85,156 +89,326 @@
     });
 
     const body = document.getElementById('finance-tab-body');
-    if (activeTab === 'budget') renderBudgetTab(body);
-    else if (activeTab === 'tuition') renderTuitionTab(body);
-    else renderCalculatorTab(body);
+    if (activeTab === 'allowance') renderAllowanceTab(body);
+    else if (activeTab === 'expenses') renderExpenseTab(body);
+    else renderTuitionTab(body);
   }
 
   /* ========================================================================
-     TAB 1: BUDGET & EXPENSE LEDGER
+     TAB 1: ALLOWANCE TRACKER (DAILY, WEEKLY & MONTHLY)
      ======================================================================== */
-  function renderBudgetTab(container) {
+  function renderAllowanceTab(container) {
     const fin = Store.getState().wsFinance;
     const metrics = Store.getComputedMetrics();
-    const period = fin.periodView || 'Monthly';
-    const div = PERIOD_DIVISORS[period] || 1;
-    const cap = Math.max(500, Number(fin.monthlyBudgetCap) || 11000);
-    const scaledCap = Math.round(cap / div);
-    const scaledAllowance = Math.round(metrics.allowance / div);
-    const scaledExpenses = Math.round(metrics.expenses / div);
-    const scaledNet = scaledAllowance - scaledExpenses;
-    const usagePct = cap > 0 ? Math.min(100, Math.round((metrics.expenses / cap) * 100)) : 0;
-    const overBudget = metrics.expenses > cap;
+    const inflows = (fin.ledger || []).filter((tx) => tx.kind === 'allowance');
 
-    const categoryTotals = {};
-    CATEGORIES.forEach((c) => { categoryTotals[c] = 0; });
-    (fin.ledger || []).forEach((tx) => {
-      if (tx.kind === 'expense') {
-        const key = CATEGORIES.includes(tx.category) ? tx.category : 'Other';
-        categoryTotals[key] += Number(tx.amount || 0);
-      }
+    const byCadence = { Daily: 0, Weekly: 0, Monthly: 0 };
+    inflows.forEach((tx) => {
+      const c = inferCadence(tx);
+      byCadence[c] += Number(tx.amount || 0);
     });
 
-    const filteredLedger = (fin.ledger || []).filter((tx) => {
-      if (ledgerKindFilter !== 'all' && tx.kind !== ledgerKindFilter) return false;
-      if (ledgerCatFilter !== 'all' && tx.category !== ledgerCatFilter) return false;
-      return true;
-    });
+    const filtered = inflows.filter((tx) => allowanceCadenceFilter === 'all' || inferCadence(tx) === allowanceCadenceFilter);
 
     container.innerHTML = `
       <div class="fin-kpi-grid">
         <div class="surface-card fin-kpi-card">
           <div class="fin-kpi-top">
             <span class="icon-box savings">${Utils.getIcon('finance')}</span>
-            <span class="badge badge-savings">${period} Inflow</span>
+            <span class="badge badge-savings">Total Inflow</span>
           </div>
-          <div class="kpi-label">Allowance &amp; Stipend</div>
-          <div class="fin-kpi-val pos">${Utils.formatCurrency(scaledAllowance)}</div>
-          <div class="fin-kpi-sub"><span>Total monthly: ${Utils.formatCurrency(metrics.allowance)}</span></div>
+          <div class="kpi-label">Total Recorded Allowance</div>
+          <div class="fin-kpi-val pos">${Utils.formatCurrency(metrics.allowance)}</div>
+          <div class="fin-kpi-sub"><span>${inflows.length} recorded entries</span></div>
         </div>
 
         <div class="surface-card fin-kpi-card">
           <div class="fin-kpi-top">
-            <span class="icon-box expense">${Utils.getIcon('clock')}</span>
-            <span class="badge badge-expense">${period} Outflow</span>
+            <span class="icon-box academics">${Utils.getIcon('clock')}</span>
+            <span class="badge badge-academics">Daily</span>
           </div>
-          <div class="kpi-label">Total Spent</div>
-          <div class="fin-kpi-val neg">${Utils.formatCurrency(scaledExpenses)}</div>
-          <div class="fin-kpi-sub"><span>${(fin.ledger || []).filter((t) => t.kind === 'expense').length} logged expenses</span></div>
+          <div class="kpi-label">Daily Allowances</div>
+          <div class="fin-kpi-val">${Utils.formatCurrency(byCadence.Daily)}</div>
+          <div class="fin-kpi-sub"><span>Daily pocket money logged</span></div>
         </div>
 
         <div class="surface-card fin-kpi-card">
           <div class="fin-kpi-top">
-            <span class="icon-box ${scaledNet >= 0 ? 'savings' : 'expense'}">${Utils.getIcon('trophy')}</span>
-            <span class="badge ${scaledNet >= 0 ? 'badge-savings' : 'badge-expense'}">${scaledNet >= 0 ? 'Positive' : 'Deficit'}</span>
+            <span class="icon-box brand">${Utils.getIcon('calendar')}</span>
+            <span class="badge badge-brand">Weekly</span>
           </div>
-          <div class="kpi-label">Net Savings (${period})</div>
-          <div class="fin-kpi-val ${scaledNet >= 0 ? 'pos' : 'neg'}">${Utils.formatCurrency(scaledNet)}</div>
-          <div class="fin-kpi-sub"><span>Synced to Dashboard KPI</span></div>
+          <div class="kpi-label">Weekly Allowances</div>
+          <div class="fin-kpi-val">${Utils.formatCurrency(byCadence.Weekly)}</div>
+          <div class="fin-kpi-sub"><span>Weekly stipends &amp; baon</span></div>
         </div>
 
         <div class="surface-card fin-kpi-card">
           <div class="fin-kpi-top">
-            <span class="icon-box ${overBudget ? 'expense' : 'academics'}">${Utils.getIcon('productivity')}</span>
-            <span class="badge ${overBudget ? 'badge-expense' : 'badge-academics'}">${overBudget ? 'Over Cap' : `${usagePct}% Used`}</span>
+            <span class="icon-box ${metrics.savings >= 0 ? 'savings' : 'expense'}">${Utils.getIcon('trophy')}</span>
+            <span class="badge ${metrics.savings >= 0 ? 'badge-savings' : 'badge-expense'}">Monthly &amp; Net</span>
           </div>
-          <div class="kpi-label">${period} Spending Cap</div>
-          <div class="fin-kpi-val">${Utils.formatCurrency(scaledCap)}</div>
-          <div class="progress-track">
-            <div class="progress-fill ${overBudget ? 'expense' : 'savings'}" style="width:${usagePct}%;"></div>
-          </div>
+          <div class="kpi-label">Monthly Allowance / Net Savings</div>
+          <div class="fin-kpi-val ${metrics.savings >= 0 ? 'pos' : 'neg'}">${Utils.formatCurrency(metrics.savings)}</div>
+          <div class="fin-kpi-sub"><span>Monthly logged: ${Utils.formatCurrency(byCadence.Monthly)}</span></div>
         </div>
       </div>
 
-      <!-- 1-Tap Quick-Expense & Period Toggle Bar -->
       <div class="surface-card quick-tap-bar">
         <div class="quick-tap-chips">
-          <span class="quick-tap-label">1-Tap Log:</span>
-          <button type="button" class="tool-chip-btn" data-quick-tx="expense|Campus Coffee|Food|95">Coffee −₱95</button>
-          <button type="button" class="tool-chip-btn" data-quick-tx="expense|Cafeteria Lunch|Food|150">Lunch −₱150</button>
-          <button type="button" class="tool-chip-btn" data-quick-tx="expense|Commute / LRT Fare|Transportation|60">Fare −₱60</button>
-          <button type="button" class="tool-chip-btn" data-quick-tx="expense|Lab Printing|School Supplies|45">Print −₱45</button>
-          <button type="button" class="tool-chip-btn quick-chip-pos" data-quick-tx="allowance|Part-time / Stipend Top-up|Allowance|1000">+₱1,000 Inflow</button>
+          <span class="quick-tap-label">Quick Record Allowance:</span>
+          <button type="button" class="tool-chip-btn quick-chip-pos" data-quick-allow="Daily Baon|Daily|300">+₱300 Daily</button>
+          <button type="button" class="tool-chip-btn quick-chip-pos" data-quick-allow="Weekly Student Allowance|Weekly|2000">+₱2,000 Weekly</button>
+          <button type="button" class="tool-chip-btn quick-chip-pos" data-quick-allow="Monthly Scholarship Stipend|Monthly|5000">+₱5,000 Monthly</button>
         </div>
-
-        <div class="filter-pills" aria-label="Budget view period">
-          ${['Daily', 'Weekly', 'Monthly'].map((p) => `
-            <button type="button" class="filter-pill ${period === p ? 'active' : ''}" data-fin-period="${p}">${p}</button>
+        <div class="filter-pills" aria-label="Filter allowance cadence">
+          <button type="button" class="filter-pill ${allowanceCadenceFilter === 'all' ? 'active' : ''}" data-cad-filter="all">All</button>
+          ${ALLOWANCE_CADENCES.map((c) => `
+            <button type="button" class="filter-pill ${allowanceCadenceFilter === c ? 'active' : ''}" data-cad-filter="${c}">${c}</button>
           `).join('')}
         </div>
       </div>
 
       <div class="fin-budget-grid">
-        <!-- Left: Add Transaction & Category Breakdown -->
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <h3 class="section-title">Record Allowance</h3>
+            <span class="badge badge-savings">Daily / Weekly / Monthly</span>
+          </div>
+          <form id="allow-entry-form" class="fin-entry-form">
+            <div class="form-group">
+              <label class="form-label" for="allow-cadence">Allowance Period</label>
+              <select id="allow-cadence" class="form-select">
+                ${ALLOWANCE_CADENCES.map((c) => `<option value="${c}">${c} Allowance</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="allow-amount">Amount (₱)</label>
+              <input id="allow-amount" type="number" min="1" step="1" class="form-input" placeholder="e.g. 2500" required />
+            </div>
+            <div class="form-group span-2">
+              <label class="form-label" for="allow-title">Source / Description</label>
+              <input id="allow-title" type="text" class="form-input" placeholder="e.g. Weekly Family Allowance or Merit Stipend" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="allow-date">Date Received</label>
+              <input id="allow-date" type="text" class="form-input" value="Today" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-cta-gradient" style="width:100%;">Save Allowance</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <h3 class="section-title">Allowance History</h3>
+            <span class="badge badge-neutral">${filtered.length} entries</span>
+          </div>
+          <div class="ledger-list">
+            ${filtered.length === 0 ? `
+              <div class="empty-state-box">No allowances recorded for this period yet. Add one on the left or tap a quick preset above.</div>
+            ` : filtered.map((tx) => `
+              <div class="ledger-row">
+                <div class="ledger-row-main">
+                  <div class="ledger-row-title">${Utils.esc(tx.title)}</div>
+                  <div class="ledger-row-meta">
+                    <span class="badge badge-savings">${Utils.esc(inferCadence(tx))}</span>
+                    <span>${Utils.esc(tx.date || 'Today')}</span>
+                  </div>
+                </div>
+                <div class="ledger-row-right">
+                  <span class="ledger-amt allowance">+${Utils.formatCurrency(tx.amount)}</span>
+                  <button type="button" class="row-del-btn" data-del-tx="${tx.id}" aria-label="Delete allowance">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-cad-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        allowanceCadenceFilter = btn.getAttribute('data-cad-filter');
+        renderAllowanceTab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-quick-allow]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [title, cadence, amt] = btn.getAttribute('data-quick-allow').split('|');
+        Store.update((s) => {
+          s.wsFinance.ledger.unshift({
+            id: `tx_${Date.now()}`,
+            kind: 'allowance',
+            title,
+            category: 'Allowance',
+            cadence,
+            amount: Number(amt),
+            date: 'Today'
+          });
+        });
+        Utils.showToast(`Recorded ${cadence} allowance (${Utils.formatCurrency(Number(amt))})`);
+        render();
+      });
+    });
+
+    document.getElementById('allow-entry-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cadence = document.getElementById('allow-cadence').value;
+      const amount = Number(document.getElementById('allow-amount').value);
+      const title = document.getElementById('allow-title').value.trim();
+      const date = document.getElementById('allow-date').value.trim() || 'Today';
+      if (!title || !(amount > 0)) return;
+      Store.update((s) => {
+        s.wsFinance.ledger.unshift({
+          id: `tx_${Date.now()}`,
+          kind: 'allowance',
+          title,
+          category: 'Allowance',
+          cadence,
+          amount,
+          date
+        });
+      });
+      Utils.showToast(`Saved ${cadence} allowance: ${Utils.formatCurrency(amount)}`);
+      render();
+    });
+
+    container.querySelectorAll('[data-del-tx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-del-tx');
+        Store.update((s) => {
+          s.wsFinance.ledger = s.wsFinance.ledger.filter((t) => t.id !== id);
+        });
+        Utils.showToast('Allowance entry removed');
+        render();
+      });
+    });
+  }
+
+  /* ========================================================================
+     TAB 2: EXPENSE TRACKER (TRANSPORTATION, FOOD, SCHOOL SUPPLIES, PERSONAL)
+     ======================================================================== */
+  function renderExpenseTab(container) {
+    const fin = Store.getState().wsFinance;
+    const metrics = Store.getComputedMetrics();
+    const cap = Math.max(0, Number(fin.monthlyBudgetCap) || 0);
+    const usagePct = cap > 0 ? Math.min(100, Math.round((metrics.expenses / cap) * 100)) : 0;
+    const overBudget = cap > 0 && metrics.expenses > cap;
+
+    const expenses = (fin.ledger || []).filter((tx) => tx.kind === 'expense');
+    const categoryTotals = {};
+    EXPENSE_CATEGORIES.forEach((c) => { categoryTotals[c] = 0; });
+    expenses.forEach((tx) => {
+      const key = EXPENSE_CATEGORIES.includes(tx.category) ? tx.category : 'Personal';
+      categoryTotals[key] += Number(tx.amount || 0);
+    });
+
+    const filtered = expenses.filter((tx) => {
+      if (expenseCatFilter === 'all') return true;
+      const key = EXPENSE_CATEGORIES.includes(tx.category) ? tx.category : 'Personal';
+      return key === expenseCatFilter;
+    });
+
+    container.innerHTML = `
+      <div class="fin-kpi-grid">
+        <div class="surface-card fin-kpi-card">
+          <div class="fin-kpi-top">
+            <span class="icon-box expense">${Utils.getIcon('clock')}</span>
+            <span class="badge ${overBudget ? 'badge-expense' : 'badge-academics'}">${usagePct}% of Cap</span>
+          </div>
+          <div class="kpi-label">Total Student Expenses</div>
+          <div class="fin-kpi-val neg">${Utils.formatCurrency(metrics.expenses)}</div>
+          <div class="progress-track">
+            <div class="progress-fill ${overBudget ? 'expense' : 'savings'}" style="width:${usagePct}%;"></div>
+          </div>
+        </div>
+
+        <div class="surface-card fin-kpi-card">
+          <div class="fin-kpi-top">
+            <span class="icon-box academics">${Utils.getIcon('productivity')}</span>
+            <span class="badge badge-academics">Category</span>
+          </div>
+          <div class="kpi-label">Transportation &amp; Food</div>
+          <div class="fin-kpi-val">${Utils.formatCurrency(categoryTotals['Transportation'] + categoryTotals['Food'])}</div>
+          <div class="fin-kpi-sub"><span>Transpo ${Utils.formatCurrency(categoryTotals['Transportation'])} · Food ${Utils.formatCurrency(categoryTotals['Food'])}</span></div>
+        </div>
+
+        <div class="surface-card fin-kpi-card">
+          <div class="fin-kpi-top">
+            <span class="icon-box brand">${Utils.getIcon('bookOpen')}</span>
+            <span class="badge badge-brand">Academics</span>
+          </div>
+          <div class="kpi-label">School Supplies</div>
+          <div class="fin-kpi-val">${Utils.formatCurrency(categoryTotals['School Supplies'])}</div>
+          <div class="fin-kpi-sub"><span>Books, printing &amp; materials</span></div>
+        </div>
+
+        <div class="surface-card fin-kpi-card">
+          <div class="fin-kpi-top">
+            <span class="icon-box ${metrics.savings >= 0 ? 'savings' : 'expense'}">${Utils.getIcon('finance')}</span>
+            <span class="badge badge-neutral">Personal</span>
+          </div>
+          <div class="kpi-label">Personal Expenses</div>
+          <div class="fin-kpi-val">${Utils.formatCurrency(categoryTotals['Personal'])}</div>
+          <div class="fin-kpi-sub"><span>Synced to Dashboard Overview</span></div>
+        </div>
+      </div>
+
+      <div class="surface-card quick-tap-bar">
+        <div class="quick-tap-chips">
+          <span class="quick-tap-label">1-Tap Expense:</span>
+          <button type="button" class="tool-chip-btn" data-quick-exp="Commute / LRT Fare|Transportation|60">Commute −₱60</button>
+          <button type="button" class="tool-chip-btn" data-quick-exp="Campus Lunch|Food|150">Lunch −₱150</button>
+          <button type="button" class="tool-chip-btn" data-quick-exp="Photocopy &amp; Printing|School Supplies|55">Printing −₱55</button>
+          <button type="button" class="tool-chip-btn" data-quick-exp="Personal Essentials|Personal|120">Personal −₱120</button>
+        </div>
+        <div class="fin-cap-inline">
+          <label class="optional-tag" for="fin-cap-input">Monthly Spending Cap (₱)</label>
+          <input id="fin-cap-input" type="number" class="form-input" min="500" step="500" value="${cap}" />
+        </div>
+      </div>
+
+      <div class="fin-budget-grid">
         <div class="fin-left-stack">
           <section class="surface-card widget-card">
             <div class="section-header-row">
-              <h3 class="section-title">Log Income or Expense</h3>
-              <div class="fin-cap-inline">
-                <label class="optional-tag" for="fin-cap-input">Monthly Cap (₱)</label>
-                <input id="fin-cap-input" type="number" class="form-input" min="500" step="500" value="${cap}" />
-              </div>
+              <h3 class="section-title">Record Student Expense</h3>
+              <span class="badge badge-expense">4 Categories</span>
             </div>
 
-            <form id="fin-entry-form" class="fin-entry-form">
+            <form id="exp-entry-form" class="fin-entry-form">
               <div class="form-group">
-                <label class="form-label" for="tx-kind">Entry Type</label>
-                <select id="tx-kind" class="form-select">
-                  <option value="expense">Expense (−)</option>
-                  <option value="allowance">Allowance / Income (+)</option>
+                <label class="form-label" for="exp-cat">Category</label>
+                <select id="exp-cat" class="form-select">
+                  ${EXPENSE_CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="tx-amount">Amount (₱)</label>
-                <input id="tx-amount" type="number" min="1" step="1" class="form-input" placeholder="e.g. 240" required />
+                <label class="form-label" for="exp-amount">Amount (₱)</label>
+                <input id="exp-amount" type="number" min="1" step="1" class="form-input" placeholder="e.g. 180" required />
               </div>
               <div class="form-group span-2">
-                <label class="form-label" for="tx-title">Description</label>
-                <input id="tx-title" type="text" class="form-input" placeholder="e.g. Textbook photocopy or weekly allowance" required />
+                <label class="form-label" for="exp-title">Expense Description</label>
+                <input id="exp-title" type="text" class="form-input" placeholder="e.g. Jeepney fare, cafeteria meal, bond paper..." required />
               </div>
-              <div class="form-group">
-                <label class="form-label" for="tx-cat">Category</label>
-                <select id="tx-cat" class="form-select">
-                  ${CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join('')}
-                  <option value="Allowance">Allowance</option>
-                </select>
-              </div>
-              <div class="form-group" style="justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary" style="width:100%;">Save Entry</button>
+              <div class="form-group span-2">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Save Expense</button>
               </div>
             </form>
           </section>
 
           <section class="surface-card widget-card">
             <div class="section-header-row">
-              <h3 class="section-title">Spending by Category</h3>
-              <span class="badge badge-neutral">${Utils.formatCurrency(metrics.expenses)} total</span>
+              <h3 class="section-title">Category Breakdown</h3>
+              <span class="badge badge-neutral">${Utils.formatCurrency(metrics.expenses)}</span>
             </div>
             <div class="cat-breakdown-list">
-              ${CATEGORIES.map((cat) => {
+              ${EXPENSE_CATEGORIES.map((cat) => {
                 const amt = categoryTotals[cat] || 0;
                 const pct = metrics.expenses > 0 ? Math.round((amt / metrics.expenses) * 100) : 0;
-                const barClass = cat === 'Food' ? 'focus' : cat === 'Transportation' ? 'academics' : cat === 'School Supplies' ? 'milestones' : '';
+                const barClass = cat === 'Food' ? 'focus' : cat === 'Transportation' ? 'academics' : cat === 'School Supplies' ? 'milestones' : 'brand';
                 return `
                   <div>
                     <div class="cat-row-top">
@@ -248,44 +422,47 @@
                 `;
               }).join('')}
             </div>
+
+            ${Store.hasAccess('detailed_analytics') ? `
+              <div style="margin-top:14px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-brand-tint);border:1px solid var(--border-strong);font-size:0.78rem;">
+                <strong style="color:var(--accent-brand-text);display:block;margin-bottom:4px;">✦ Acadia Pro Financial Analytics</strong>
+                <div>Savings Rate: <strong>${metrics.allowance > 0 ? Math.round((metrics.netSavings / metrics.allowance) * 100) : 0}%</strong> · Top Category: <strong>${EXPENSE_CATEGORIES.reduce((top, c) => (categoryTotals[c] > (categoryTotals[top] || 0) ? c : top), 'None')}</strong> · Avg Expense: <strong>${expenses.length > 0 ? Utils.formatCurrency(metrics.expenses / expenses.length) : '₱0'}</strong></div>
+              </div>
+            ` : `
+              <div style="margin-top:14px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-recessed);border:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--text-secondary);">
+                <span>🔒 Detailed Financial Analytics (Acadia Pro · ₱299/mo)</span>
+                <button type="button" class="link-btn" data-unlock-plan="pro">Unlock →</button>
+              </div>
+            `}
           </section>
         </div>
 
-        <!-- Right: Filterable Ledger -->
         <section class="surface-card widget-card">
           <div class="section-header-row">
-            <h3 class="section-title">Transaction Ledger</h3>
-            <div class="ledger-filters">
-              <div class="filter-pills">
-                <button type="button" class="filter-pill ${ledgerKindFilter === 'all' ? 'active' : ''}" data-ledger-kind="all">All</button>
-                <button type="button" class="filter-pill ${ledgerKindFilter === 'expense' ? 'active' : ''}" data-ledger-kind="expense">Expenses</button>
-                <button type="button" class="filter-pill ${ledgerKindFilter === 'allowance' ? 'active' : ''}" data-ledger-kind="allowance">Inflow</button>
-              </div>
-              <select id="ledger-cat-select" class="form-select" style="width:auto;padding:5px 10px;font-size:0.77rem;" aria-label="Filter by category">
-                <option value="all" ${ledgerCatFilter === 'all' ? 'selected' : ''}>All Categories</option>
-                <option value="Allowance" ${ledgerCatFilter === 'Allowance' ? 'selected' : ''}>Allowance</option>
-                ${CATEGORIES.map((c) => `<option value="${c}" ${ledgerCatFilter === c ? 'selected' : ''}>${c}</option>`).join('')}
-              </select>
+            <h3 class="section-title">Expense Ledger</h3>
+            <div class="filter-pills">
+              <button type="button" class="filter-pill ${expenseCatFilter === 'all' ? 'active' : ''}" data-exp-filter="all">All</button>
+              ${EXPENSE_CATEGORIES.map((c) => `
+                <button type="button" class="filter-pill ${expenseCatFilter === c ? 'active' : ''}" data-exp-filter="${c}">${c}</button>
+              `).join('')}
             </div>
           </div>
 
           <div class="ledger-list">
-            ${filteredLedger.length === 0 ? `
-              <div style="text-align:center;padding:28px 12px;color:var(--text-muted);font-size:0.84rem;">
-                No matching transactions yet. Use 1-Tap Log or add an entry on the left.
-              </div>
-            ` : filteredLedger.map((tx) => `
+            ${filtered.length === 0 ? `
+              <div class="empty-state-box">No expenses logged in this category yet. Record a student expense on the left or tap a quick preset above.</div>
+            ` : filtered.map((tx) => `
               <div class="ledger-row">
                 <div class="ledger-row-main">
                   <div class="ledger-row-title">${Utils.esc(tx.title)}</div>
                   <div class="ledger-row-meta">
-                    <span class="badge ${tx.kind === 'allowance' ? 'badge-savings' : 'badge-neutral'}">${Utils.esc(tx.category)}</span>
+                    <span class="badge badge-neutral">${Utils.esc(EXPENSE_CATEGORIES.includes(tx.category) ? tx.category : 'Personal')}</span>
                     <span>${Utils.esc(tx.date || 'Today')}</span>
                   </div>
                 </div>
                 <div class="ledger-row-right">
-                  <span class="ledger-amt ${tx.kind}">${tx.kind === 'allowance' ? '+' : '−'}${Utils.formatCurrency(tx.amount)}</span>
-                  <button type="button" class="row-del-btn" data-del-tx="${tx.id}" aria-label="Delete transaction">✕</button>
+                  <span class="ledger-amt expense">−${Utils.formatCurrency(tx.amount)}</span>
+                  <button type="button" class="row-del-btn" data-del-tx="${tx.id}" aria-label="Delete expense">✕</button>
                 </div>
               </div>
             `).join('')}
@@ -294,94 +471,59 @@
       </div>
     `;
 
-    /* Period switch */
-    container.querySelectorAll('[data-fin-period]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        Store.update((s) => { s.wsFinance.periodView = btn.getAttribute('data-fin-period'); });
-        renderBudgetTab(container);
-      });
+    Shell.bindLockGateActions(container);
+
+    document.getElementById('fin-cap-input').addEventListener('change', (e) => {
+      const val = Math.max(500, Number(e.target.value) || 11000);
+      Store.update((s) => { s.wsFinance.monthlyBudgetCap = val; });
+      Utils.showToast(`Spending cap updated to ${Utils.formatCurrency(val)}`);
+      renderExpenseTab(container);
     });
 
-    /* Cap update */
-    const capInput = document.getElementById('fin-cap-input');
-    if (capInput) {
-      capInput.addEventListener('change', () => {
-        const val = Math.max(500, Number(capInput.value) || 11000);
-        Store.update((s) => { s.wsFinance.monthlyBudgetCap = val; });
-        Utils.showToast(`Monthly budget cap set to ${Utils.formatCurrency(val)}`);
-        renderBudgetTab(container);
-      });
-    }
-
-    /* 1-tap quick chips */
-    container.querySelectorAll('[data-quick-tx]').forEach((btn) => {
+    container.querySelectorAll('[data-quick-exp]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const [kind, title, category, amountStr] = btn.getAttribute('data-quick-tx').split('|');
-        const amount = Number(amountStr);
+        const [title, category, amt] = btn.getAttribute('data-quick-exp').split('|');
         Store.update((s) => {
           s.wsFinance.ledger.unshift({
             id: `tx_${Date.now()}`,
-            kind,
+            kind: 'expense',
             title,
             category,
-            amount,
-            date: 'Just now'
-          });
-        });
-        Utils.showToast(`${kind === 'allowance' ? 'Added' : 'Logged'} ${title} (${Utils.formatCurrency(amount)})`);
-        renderBudgetTab(container);
-      });
-    });
-
-    /* Kind auto-selects Allowance category */
-    const kindSel = document.getElementById('tx-kind');
-    const catSel = document.getElementById('tx-cat');
-    if (kindSel && catSel) {
-      kindSel.addEventListener('change', () => {
-        catSel.value = kindSel.value === 'allowance' ? 'Allowance' : 'Food';
-      });
-    }
-
-    /* Form submit */
-    const form = document.getElementById('fin-entry-form');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const kind = document.getElementById('tx-kind').value;
-        const amount = Number(document.getElementById('tx-amount').value);
-        const title = document.getElementById('tx-title').value.trim();
-        const category = document.getElementById('tx-cat').value;
-        if (!title || !(amount > 0)) return;
-        Store.update((s) => {
-          s.wsFinance.ledger.unshift({
-            id: `tx_${Date.now()}`,
-            kind,
-            title,
-            category,
-            amount,
+            amount: Number(amt),
             date: 'Today'
           });
         });
-        Utils.showToast(`Saved ${title} (${Utils.formatCurrency(amount)})`);
-        renderBudgetTab(container);
-      });
-    }
-
-    /* Filters & delete */
-    container.querySelectorAll('[data-ledger-kind]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ledgerKindFilter = btn.getAttribute('data-ledger-kind');
-        renderBudgetTab(container);
+        Utils.showToast(`Logged ${category} expense (${Utils.formatCurrency(Number(amt))})`);
+        render();
       });
     });
 
-    const catFilterEl = document.getElementById('ledger-cat-select');
-    if (catFilterEl) {
-      catFilterEl.addEventListener('change', () => {
-        ledgerCatFilter = catFilterEl.value;
-        renderBudgetTab(container);
+    document.getElementById('exp-entry-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const category = document.getElementById('exp-cat').value;
+      const amount = Number(document.getElementById('exp-amount').value);
+      const title = document.getElementById('exp-title').value.trim();
+      if (!title || !(amount > 0)) return;
+      Store.update((s) => {
+        s.wsFinance.ledger.unshift({
+          id: `tx_${Date.now()}`,
+          kind: 'expense',
+          title,
+          category,
+          amount,
+          date: 'Today'
+        });
       });
-    }
+      Utils.showToast(`Saved ${category} expense: ${Utils.formatCurrency(amount)}`);
+      render();
+    });
+
+    container.querySelectorAll('[data-exp-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expenseCatFilter = btn.getAttribute('data-exp-filter');
+        renderExpenseTab(container);
+      });
+    });
 
     container.querySelectorAll('[data-del-tx]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -389,43 +531,40 @@
         Store.update((s) => {
           s.wsFinance.ledger = s.wsFinance.ledger.filter((t) => t.id !== id);
         });
-        Utils.showToast('Transaction removed');
-        renderBudgetTab(container);
+        Utils.showToast('Expense removed');
+        render();
       });
     });
   }
 
   /* ========================================================================
-     TAB 2: TUITION & CLASS TREASURY FUNDS
+     TAB 3: TUITION PAYMENT TRACKER (MANUAL BALANCES, SCHEDULES & PAYMENTS)
      ======================================================================== */
   function renderTuitionTab(container) {
     const fin = Store.getState().wsFinance;
     const installments = fin.installments || [];
-    const totalDue = Math.max(1, Number(fin.tuitionTotal) || 48000);
+    const totalDue = Math.max(0, Number(fin.tuitionTotal) || 0);
     const totalPaid = installments.filter((i) => i.paid).reduce((a, b) => a + Number(b.amount || 0), 0);
     const balance = Math.max(0, totalDue - totalPaid);
-    const paidPct = Math.min(100, Math.round((totalPaid / totalDue) * 100));
-
-    const gf = fin.groupFunds || { groupName: 'Class Treasury', targetPerHead: 300, members: [], expenses: [] };
-    const collected = (gf.members || []).filter((m) => m.paid).length * Number(gf.targetPerHead || 0);
-    const spent = (gf.expenses || []).reduce((a, b) => a + Number(b.cost || 0), 0);
-    const cashOnHand = collected - spent;
+    const paidPct = totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : 0;
 
     container.innerHTML = `
       <div class="tuition-grid">
-        <!-- Left: Semester Tuition Tracker -->
         <section class="surface-card widget-card">
           <div class="section-header-row">
-            <h3 class="section-title">Semester Tuition Schedule</h3>
-            <div class="fin-cap-inline">
-              <label class="optional-tag" for="tuition-total-input">Total Tuition (₱)</label>
-              <input id="tuition-total-input" type="number" class="form-input" min="1000" step="1000" value="${totalDue}" />
-            </div>
+            <h3 class="section-title">Tuition Balance &amp; Payment Schedule</h3>
+            <button type="button" id="export-tuition-btn" class="btn btn-secondary btn-xs">Export Statement (.CSV)</button>
+          </div>
+          <p class="optional-tag" style="margin-bottom:14px;">Set your semester tuition total and check off scheduled installments once settled at the cashier.</p>
+
+          <div class="tuition-total-bar">
+            <label class="form-label" for="tuition-total-input" style="margin:0;">Total Semester Tuition (₱)</label>
+            <input id="tuition-total-input" type="number" class="form-input" style="width:140px;padding:6px 10px;font-weight:700;" min="0" step="500" value="${totalDue}" />
           </div>
 
           <div class="tuition-summary-strip">
             <div class="tuition-stat-box">
-              <div class="tuition-stat-label">Paid to Date</div>
+              <div class="tuition-stat-label">Completed Payments</div>
               <div class="tuition-stat-val" style="color:var(--accent-finance-pos-text);">${Utils.formatCurrency(totalPaid)}</div>
             </div>
             <div class="tuition-stat-box">
@@ -433,7 +572,7 @@
               <div class="tuition-stat-val" style="color:var(--accent-academics-text);">${Utils.formatCurrency(balance)}</div>
             </div>
             <div class="tuition-stat-box">
-              <div class="tuition-stat-label">Clearance Status</div>
+              <div class="tuition-stat-label">Clearance Progress</div>
               <div class="tuition-stat-val">${paidPct}%</div>
             </div>
           </div>
@@ -443,127 +582,78 @@
           </div>
 
           <div class="installment-list">
-            ${installments.map((inst) => `
+            ${installments.length === 0 ? `
+              <div class="empty-state-box">No tuition schedule entries yet. Record an installment or completed payment on the right.</div>
+            ` : installments.map((inst) => `
               <div class="installment-row ${inst.paid ? 'paid' : ''}">
                 <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                  <button type="button" class="row-check-btn" data-toggle-inst="${inst.id}" aria-label="Toggle paid status" style="${inst.paid ? 'background:var(--accent-finance-pos);border-color:var(--accent-finance-pos);' : ''}">
+                  <button type="button" class="row-check-btn" data-toggle-inst="${inst.id}" aria-label="Toggle payment completed" style="${inst.paid ? 'background:var(--accent-finance-pos);border-color:var(--accent-finance-pos);' : ''}">
                     ${inst.paid ? Utils.getIcon('check') : ''}
                   </button>
                   <div style="min-width:0;">
                     <div class="list-row-title">${Utils.esc(inst.label)}</div>
                     <div class="list-row-meta">
-                      <span>Due ${Utils.esc(inst.due)}</span>
-                      ${inst.ref ? `<span class="badge badge-savings">${Utils.esc(inst.ref)}</span>` : '<span class="badge badge-focus">Pending</span>'}
+                      <span>Schedule: ${Utils.esc(inst.due)}</span>
+                      ${inst.paid
+                        ? `<span class="badge badge-savings">Paid${inst.ref ? ` · ${Utils.esc(inst.ref)}` : ''}</span>`
+                        : '<span class="badge badge-focus">Scheduled / Unpaid</span>'}
                     </div>
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                  <strong style="font-size:0.9rem;">${Utils.formatCurrency(inst.amount)}</strong>
-                  <button type="button" class="row-del-btn" data-del-inst="${inst.id}" aria-label="Remove installment">✕</button>
+                  <strong style="font-size:0.92rem;font-variant-numeric:tabular-nums;">${Utils.formatCurrency(inst.amount)}</strong>
+                  <button type="button" class="row-del-btn" data-del-inst="${inst.id}" aria-label="Remove entry">✕</button>
                 </div>
               </div>
             `).join('')}
           </div>
+        </section>
 
-          <form id="tuition-add-form" class="tuition-add-form">
-            <div class="form-group">
-              <label class="form-label" for="inst-label">Installment / Fee</label>
-              <input id="inst-label" type="text" class="form-input" placeholder="e.g. Lab Fee" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="inst-due">Due Date</label>
-              <input id="inst-due" type="text" class="form-input" placeholder="Dec 20" required />
+        <section class="surface-card widget-card">
+          <div class="section-header-row">
+            <h3 class="section-title">Manual Payment &amp; Schedule Entry</h3>
+            <span class="badge badge-academics">Manual Tracking</span>
+          </div>
+          <p class="optional-tag" style="margin-bottom:14px;">Add an upcoming tuition installment due date or record an already completed manual payment with its official receipt number.</p>
+
+          <form id="tuition-add-form" class="fin-entry-form">
+            <div class="form-group span-2">
+              <label class="form-label" for="inst-label">Installment / Tuition Item</label>
+              <input id="inst-label" type="text" class="form-input" placeholder="e.g. Midterm Assessment or Final Exam Permit" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="inst-amt">Amount (₱)</label>
-              <input id="inst-amt" type="number" min="1" class="form-input" placeholder="2500" required />
+              <input id="inst-amt" type="number" min="1" class="form-input" placeholder="12000" required />
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Add</button>
-          </form>
-        </section>
-
-        <!-- Right: Class / Capstone Treasury -->
-        <section class="surface-card widget-card">
-          <div class="section-header-row">
-            <div>
-              <h3 class="section-title">${Utils.esc(gf.groupName)}</h3>
-              <span class="optional-tag">Target: ${Utils.formatCurrency(gf.targetPerHead)} per member</span>
+            <div class="form-group">
+              <label class="form-label" for="inst-due">Due / Payment Date</label>
+              <input id="inst-due" type="text" class="form-input" placeholder="e.g. Nov 15" required />
             </div>
-            <button type="button" id="export-treasury-btn" class="btn btn-secondary btn-xs">Export CSV</button>
-          </div>
-
-          <div class="tuition-summary-strip">
-            <div class="tuition-stat-box">
-              <div class="tuition-stat-label">Collected</div>
-              <div class="tuition-stat-val" style="color:var(--accent-finance-pos-text);">${Utils.formatCurrency(collected)}</div>
+            <div class="form-group">
+              <label class="form-label" for="inst-status">Payment Status</label>
+              <select id="inst-status" class="form-select">
+                <option value="scheduled">Scheduled (Pending)</option>
+                <option value="paid">Completed Payment</option>
+              </select>
             </div>
-            <div class="tuition-stat-box">
-              <div class="tuition-stat-label">Disbursed</div>
-              <div class="tuition-stat-val" style="color:var(--accent-finance-neg-text);">${Utils.formatCurrency(spent)}</div>
+            <div class="form-group">
+              <label class="form-label" for="inst-ref">Receipt / OR No. (optional)</label>
+              <input id="inst-ref" type="text" class="form-input" placeholder="e.g. OR-49201" />
             </div>
-            <div class="tuition-stat-box">
-              <div class="tuition-stat-label">Cash on Hand</div>
-              <div class="tuition-stat-val" style="color:var(--accent-milestones-text);">${Utils.formatCurrency(cashOnHand)}</div>
+            <div class="form-group span-2">
+              <button type="submit" class="btn btn-cta-gradient" style="width:100%;">Record Tuition Entry</button>
             </div>
-          </div>
-
-          <div class="member-list">
-            ${(gf.members || []).map((m) => `
-              <div class="list-row-item ${m.paid ? '' : ''}" style="padding:8px 11px;">
-                <button type="button" class="row-check-btn" data-toggle-member="${m.id}" aria-label="Toggle dues paid" style="${m.paid ? 'background:var(--accent-milestones);border-color:var(--accent-milestones);' : ''}">
-                  ${m.paid ? Utils.getIcon('check') : ''}
-                </button>
-                <div class="list-row-body">
-                  <div class="list-row-title">${Utils.esc(m.name)}</div>
-                </div>
-                <span class="badge ${m.paid ? 'badge-milestones' : 'badge-focus'}">${m.paid ? 'Paid' : 'Unpaid'}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <form id="add-member-form" class="treasury-inline-form">
-            <input id="new-member-name" type="text" class="form-input" placeholder="Add classmate to treasury..." required />
-            <button type="submit" class="btn btn-secondary btn-sm">Add Member</button>
-          </form>
-
-          <hr class="treasury-divider" />
-
-          <div class="section-header-row" style="margin-bottom:8px;">
-            <h4 class="section-title" style="font-size:0.86rem;">Shared Group Expenses</h4>
-            <span class="badge badge-neutral">${(gf.expenses || []).length} items</span>
-          </div>
-
-          <div class="group-exp-list" style="margin-top:0;">
-            ${(gf.expenses || []).map((ex) => `
-              <div class="ledger-row" style="padding:8px 11px;">
-                <span style="font-size:0.83rem;font-weight:600;">${Utils.esc(ex.item)}</span>
-                <div class="ledger-row-right">
-                  <span class="ledger-amt expense">−${Utils.formatCurrency(ex.cost)}</span>
-                  <button type="button" class="row-del-btn" data-del-gexp="${ex.id}" aria-label="Delete group expense">✕</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <form id="add-gexp-form" class="treasury-inline-form">
-            <input id="gexp-item" type="text" class="form-input" placeholder="Shared expense item..." required />
-            <input id="gexp-cost" type="number" min="1" class="form-input" style="max-width:110px;" placeholder="₱ Cost" required />
-            <button type="submit" class="btn btn-primary btn-sm">Log</button>
           </form>
         </section>
       </div>
     `;
 
-    /* Tuition total change */
-    const totalInput = document.getElementById('tuition-total-input');
-    if (totalInput) {
-      totalInput.addEventListener('change', () => {
-        Store.update((s) => { s.wsFinance.tuitionTotal = Math.max(1000, Number(totalInput.value) || 48000); });
-        renderTuitionTab(container);
-      });
-    }
+    document.getElementById('tuition-total-input').addEventListener('change', (e) => {
+      Store.update((s) => { s.wsFinance.tuitionTotal = Math.max(0, Number(e.target.value) || 0); });
+      Utils.showToast('Updated total semester tuition');
+      renderTuitionTab(container);
+    });
 
-    /* Toggle installment paid */
     container.querySelectorAll('[data-toggle-inst]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-toggle-inst');
@@ -575,7 +665,7 @@
             item.ref = `OR-${Math.floor(10000 + Math.random() * 89999)}`;
           }
         });
-        Utils.showToast('Tuition installment status updated');
+        Utils.showToast('Tuition payment status updated');
         renderTuitionTab(container);
       });
     });
@@ -586,423 +676,45 @@
         Store.update((s) => {
           s.wsFinance.installments = s.wsFinance.installments.filter((i) => i.id !== id);
         });
+        Utils.showToast('Tuition entry removed');
         renderTuitionTab(container);
       });
     });
 
-    const instForm = document.getElementById('tuition-add-form');
-    if (instForm) {
-      instForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const label = document.getElementById('inst-label').value.trim();
-        const due = document.getElementById('inst-due').value.trim();
-        const amount = Number(document.getElementById('inst-amt').value);
-        if (!label || !(amount > 0)) return;
-        Store.update((s) => {
-          s.wsFinance.installments.push({ id: `tu_${Date.now()}`, label, due: due || 'TBA', amount, paid: false, ref: '' });
-        });
-        Utils.showToast(`Added installment "${label}"`);
-        renderTuitionTab(container);
-      });
-    }
-
-    /* Treasury members & expenses */
-    container.querySelectorAll('[data-toggle-member]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-toggle-member');
-        Store.update((s) => {
-          const mem = s.wsFinance.groupFunds.members.find((m) => m.id === id);
-          if (mem) mem.paid = !mem.paid;
-        });
-        renderTuitionTab(container);
-      });
-    });
-
-    const memForm = document.getElementById('add-member-form');
-    if (memForm) {
-      memForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('new-member-name').value.trim();
-        if (!name) return;
-        Store.update((s) => {
-          s.wsFinance.groupFunds.members.push({ id: `gm_${Date.now()}`, name, paid: false });
-        });
-        renderTuitionTab(container);
-      });
-    }
-
-    container.querySelectorAll('[data-del-gexp]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-del-gexp');
-        Store.update((s) => {
-          s.wsFinance.groupFunds.expenses = s.wsFinance.groupFunds.expenses.filter((x) => x.id !== id);
-        });
-        renderTuitionTab(container);
-      });
-    });
-
-    const gexpForm = document.getElementById('add-gexp-form');
-    if (gexpForm) {
-      gexpForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const item = document.getElementById('gexp-item').value.trim();
-        const cost = Number(document.getElementById('gexp-cost').value);
-        if (!item || !(cost > 0)) return;
-        Store.update((s) => {
-          s.wsFinance.groupFunds.expenses.push({ id: `ge_${Date.now()}`, item, cost });
-        });
-        Utils.showToast(`Logged group expense "${item}"`);
-        renderTuitionTab(container);
-      });
-    }
-
-    const expBtn = document.getElementById('export-treasury-btn');
-    if (expBtn) {
-      expBtn.addEventListener('click', () => {
-        const lines = [
-          'Section,Name / Item,Status,Amount',
-          ...(gf.members || []).map((m) => `Member,"${m.name}",${m.paid ? 'Paid' : 'Unpaid'},${m.paid ? gf.targetPerHead : 0}`),
-          ...(gf.expenses || []).map((ex) => `Expense,"${ex.item}",Disbursed,-${ex.cost}`),
-          `Summary,Cash on Hand,Net,${cashOnHand}`
-        ];
-        Utils.downloadFile('acadia-class-treasury.csv', lines.join('\n'), 'text/csv;charset=utf-8');
-        Utils.showToast('Exported class treasury CSV');
-      });
-    }
-  }
-
-  /* ========================================================================
-     TAB 3: SCIENTIFIC CALCULATOR, WEIGHTED GRADE & BILL SPLITTER
-     ======================================================================== */
-  function safeEvaluateMath(raw) {
-    const cleaned = String(raw || '')
-      .replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/π/g, 'Math.PI')
-      .replace(/√\(/g, 'Math.sqrt(')
-      .replace(/\bsin\(/g, 'Math.sin(')
-      .replace(/\bcos\(/g, 'Math.cos(')
-      .replace(/\btan\(/g, 'Math.tan(')
-      .replace(/\blog\(/g, 'Math.log10(')
-      .replace(/\bln\(/g, 'Math.log(')
-      .replace(/\^/g, '**');
-    if (!/^[0-9+\-*/().,%\sA-Za-z_]+$/.test(cleaned)) {
-      throw new Error('Invalid expression');
-    }
-    const fn = new Function(`"use strict"; return (${cleaned});`);
-    const result = fn();
-    if (typeof result !== 'number' || !Number.isFinite(result)) {
-      throw new Error('Math error');
-    }
-    return Number(result.toFixed(8)).toString();
-  }
-
-  function renderCalculatorTab(container) {
-    const historyList = Store.getState().wsCalcHistory || [];
-
-    const totalWeight = gradeRows.reduce((a, r) => a + (Number(r.weight) || 0), 0);
-    const weightedAvg = totalWeight > 0
-      ? gradeRows.reduce((a, r) => a + (Number(r.score) || 0) * (Number(r.weight) || 0), 0) / totalWeight
-      : 0;
-    const gpaEquiv = Math.max(1.0, Math.min(4.0, (weightedAvg / 100) * 4.0)).toFixed(2);
-
-    const totalWithTip = (Number(splitState.total) || 0) * (1 + (Number(splitState.tipPct) || 0) / 100);
-    const perHead = Math.round(totalWithTip / Math.max(1, Number(splitState.people) || 1));
-
-    container.innerHTML = `
-      <div class="calc-workspace-grid">
-        <!-- Left: Scientific / Standard Calculator -->
-        <section class="surface-card widget-card">
-          <div class="section-header-row">
-            <h3 class="section-title">Academic Calculator</h3>
-            <div class="filter-pills">
-              <button type="button" class="filter-pill ${calcMode === 'standard' ? 'active' : ''}" data-calc-mode="standard">Standard</button>
-              <button type="button" class="filter-pill ${calcMode === 'scientific' ? 'active' : ''}" data-calc-mode="scientific">Scientific</button>
-            </div>
-          </div>
-
-          <div class="calc-display-box">
-            <div id="calc-expr-line" class="calc-expr-line">${Utils.esc(calcExpr || 'Ready')}</div>
-            <div id="calc-result-line" class="calc-result-line">${Utils.esc(calcDisplay)}</div>
-          </div>
-
-          ${calcMode === 'scientific' ? `
-            <div class="calc-sci-row">
-              <button type="button" class="calc-key sci" data-calc-ins="sin(">sin</button>
-              <button type="button" class="calc-key sci" data-calc-ins="cos(">cos</button>
-              <button type="button" class="calc-key sci" data-calc-ins="tan(">tan</button>
-              <button type="button" class="calc-key sci" data-calc-ins="√(">√</button>
-              <button type="button" class="calc-key sci" data-calc-ins="^2">x²</button>
-              <button type="button" class="calc-key sci" data-calc-ins="log(">log</button>
-              <button type="button" class="calc-key sci" data-calc-ins="ln(">ln</button>
-              <button type="button" class="calc-key sci" data-calc-ins="π">π</button>
-              <button type="button" class="calc-key sci" data-calc-ins="(">(</button>
-              <button type="button" class="calc-key sci" data-calc-ins=")">)</button>
-            </div>
-          ` : ''}
-
-          <div class="calc-keys-grid">
-            <button type="button" class="calc-key clear" data-calc-act="clear">AC</button>
-            <button type="button" class="calc-key op" data-calc-act="back">⌫</button>
-            <button type="button" class="calc-key op" data-calc-ins="/100">%</button>
-            <button type="button" class="calc-key op" data-calc-ins="÷">÷</button>
-
-            <button type="button" class="calc-key" data-calc-ins="7">7</button>
-            <button type="button" class="calc-key" data-calc-ins="8">8</button>
-            <button type="button" class="calc-key" data-calc-ins="9">9</button>
-            <button type="button" class="calc-key op" data-calc-ins="×">×</button>
-
-            <button type="button" class="calc-key" data-calc-ins="4">4</button>
-            <button type="button" class="calc-key" data-calc-ins="5">5</button>
-            <button type="button" class="calc-key" data-calc-ins="6">6</button>
-            <button type="button" class="calc-key op" data-calc-ins="-">−</button>
-
-            <button type="button" class="calc-key" data-calc-ins="1">1</button>
-            <button type="button" class="calc-key" data-calc-ins="2">2</button>
-            <button type="button" class="calc-key" data-calc-ins="3">3</button>
-            <button type="button" class="calc-key op" data-calc-ins="+">+</button>
-
-            <button type="button" class="calc-key" data-calc-ins="0" style="grid-column:span 2;">0</button>
-            <button type="button" class="calc-key" data-calc-ins=".">.</button>
-            <button type="button" class="calc-key eq" data-calc-act="eval">=</button>
-          </div>
-
-          <div class="calc-history-box">
-            <div class="section-header-row" style="margin-bottom:0;">
-              <span class="form-label">Calculation Tape</span>
-              <button type="button" id="clear-calc-hist" class="link-btn">Clear</button>
-            </div>
-            <div class="calc-history-list">
-              ${historyList.length === 0
-                ? '<div style="font-size:0.78rem;color:var(--text-muted);padding:6px 0;">No recent calculations.</div>'
-                : historyList.map((h) => `
-                  <button type="button" class="calc-history-item" data-recall-res="${Utils.esc(h.res)}">
-                    <span>${Utils.esc(h.expr)}</span>
-                    <strong>= ${Utils.esc(h.res)}</strong>
-                  </button>
-                `).join('')}
-            </div>
-          </div>
-        </section>
-
-        <!-- Right: Weighted Grade Calculator & Bill Splitter -->
-        <div class="calc-tools-col">
-          <section class="surface-card widget-card">
-            <div class="section-header-row">
-              <h3 class="section-title">Weighted Course Grade Estimator</h3>
-              <button type="button" id="add-grade-row-btn" class="btn btn-secondary btn-xs">+ Component</button>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              ${gradeRows.map((row, idx) => `
-                <div class="grade-row-item">
-                  <input type="text" class="form-input" data-grade-field="label" data-grade-idx="${idx}" value="${Utils.esc(row.label)}" aria-label="Component name" />
-                  <input type="number" class="form-input" data-grade-field="weight" data-grade-idx="${idx}" value="${row.weight}" min="0" max="100" placeholder="Wt %" aria-label="Weight percentage" />
-                  <input type="number" class="form-input" data-grade-field="score" data-grade-idx="${idx}" value="${row.score}" min="0" max="100" placeholder="Score" aria-label="Score" />
-                  <button type="button" class="row-del-btn" data-del-grade="${idx}" aria-label="Remove component">✕</button>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="grade-result-banner">
-              <div>
-                <div class="optional-tag">Weighted Average (Total Weight: ${totalWeight}%)</div>
-                <strong style="font-size:1.25rem;color:var(--accent-academics-text);">${weightedAvg.toFixed(1)}%</strong>
-              </div>
-              <span class="badge badge-academics">Est. GPA ${gpaEquiv}</span>
-            </div>
-          </section>
-
-          <section class="surface-card widget-card">
-            <div class="section-header-row">
-              <h3 class="section-title">Group Bill Splitter</h3>
-              <span class="badge badge-milestones">Study Outings</span>
-            </div>
-
-            <div class="split-form-grid">
-              <div class="form-group">
-                <label class="form-label" for="split-total">Total Bill (₱)</label>
-                <input id="split-total" type="number" min="1" class="form-input" value="${splitState.total}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="split-people">People</label>
-                <input id="split-people" type="number" min="1" max="40" class="form-input" value="${splitState.people}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="split-tip">Service / Tip (%)</label>
-                <input id="split-tip" type="number" min="0" max="50" class="form-input" value="${splitState.tipPct}" />
-              </div>
-            </div>
-
-            <div class="split-result-banner">
-              <div>
-                <div class="optional-tag">Each Student Pays</div>
-                <strong style="font-size:1.25rem;color:var(--accent-milestones-text);">${Utils.formatCurrency(perHead)}</strong>
-              </div>
-              <button type="button" id="log-split-btn" class="btn btn-primary btn-sm">Log My Share to Ledger</button>
-            </div>
-          </section>
-        </div>
-      </div>
-    `;
-
-    /* Mode toggle */
-    container.querySelectorAll('[data-calc-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        calcMode = btn.getAttribute('data-calc-mode');
-        renderCalculatorTab(container);
-      });
-    });
-
-    /* Calc keys */
-    const updateDisplayOnly = () => {
-      const eEl = document.getElementById('calc-expr-line');
-      const rEl = document.getElementById('calc-result-line');
-      if (eEl) eEl.textContent = calcExpr || 'Ready';
-      if (rEl) rEl.textContent = calcDisplay;
-    };
-
-    container.querySelectorAll('[data-calc-ins]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        calcExpr += btn.getAttribute('data-calc-ins');
-        calcDisplay = calcExpr;
-        updateDisplayOnly();
-      });
-    });
-
-    container.querySelectorAll('[data-calc-act]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const act = btn.getAttribute('data-calc-act');
-        if (act === 'clear') {
-          calcExpr = '';
-          calcDisplay = '0';
-          updateDisplayOnly();
-        } else if (act === 'back') {
-          calcExpr = calcExpr.slice(0, -1);
-          calcDisplay = calcExpr || '0';
-          updateDisplayOnly();
-        } else if (act === 'eval') {
-          if (!calcExpr.trim()) return;
-          try {
-            const exprBefore = calcExpr;
-            const res = safeEvaluateMath(calcExpr);
-            calcDisplay = res;
-            calcExpr = res;
-            Store.update((s) => {
-              s.wsCalcHistory.unshift({ expr: exprBefore, res });
-              s.wsCalcHistory = s.wsCalcHistory.slice(0, 12);
-            });
-            renderCalculatorTab(container);
-          } catch (err) {
-            calcDisplay = 'Error';
-            updateDisplayOnly();
-          }
-        }
-      });
-    });
-
-    container.querySelectorAll('[data-recall-res]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        calcExpr = btn.getAttribute('data-recall-res');
-        calcDisplay = calcExpr;
-        updateDisplayOnly();
-      });
-    });
-
-    const clearHist = document.getElementById('clear-calc-hist');
-    if (clearHist) {
-      clearHist.addEventListener('click', () => {
-        Store.update((s) => { s.wsCalcHistory = []; });
-        renderCalculatorTab(container);
-      });
-    }
-
-    /* Weighted Grade events */
-    container.querySelectorAll('[data-grade-field]').forEach((inp) => {
-      inp.addEventListener('change', () => {
-        const idx = Number(inp.getAttribute('data-grade-idx'));
-        const field = inp.getAttribute('data-grade-field');
-        if (!gradeRows[idx]) return;
-        gradeRows[idx][field] = field === 'label' ? inp.value : Number(inp.value) || 0;
-        renderCalculatorTab(container);
-      });
-    });
-
-    container.querySelectorAll('[data-del-grade]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (gradeRows.length <= 1) return;
-        gradeRows.splice(Number(btn.getAttribute('data-del-grade')), 1);
-        renderCalculatorTab(container);
-      });
-    });
-
-    const addGradeBtn = document.getElementById('add-grade-row-btn');
-    if (addGradeBtn) {
-      addGradeBtn.addEventListener('click', () => {
-        gradeRows.push({ label: `Component ${gradeRows.length + 1}`, weight: 10, score: 90 });
-        renderCalculatorTab(container);
-      });
-    }
-
-    /* Bill Splitter events */
-    const syncSplit = () => {
-      splitState.total = Math.max(0, Number(document.getElementById('split-total').value) || 0);
-      splitState.people = Math.max(1, Number(document.getElementById('split-people').value) || 1);
-      splitState.tipPct = Math.max(0, Number(document.getElementById('split-tip').value) || 0);
-      renderCalculatorTab(container);
-    };
-    ['split-total', 'split-people', 'split-tip'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('change', syncSplit);
-    });
-
-    const logSplitBtn = document.getElementById('log-split-btn');
-    if (logSplitBtn) {
-      logSplitBtn.addEventListener('click', () => {
-        if (!(perHead > 0)) return;
-        Store.update((s) => {
-          s.wsFinance.ledger.unshift({
-            id: `tx_${Date.now()}`,
-            kind: 'expense',
-            title: `Group Outing Split (${splitState.people} pax)`,
-            category: 'Food',
-            amount: perHead,
-            date: 'Today'
-          });
-        });
-        Utils.showToast(`Logged your ${Utils.formatCurrency(perHead)} share to Budget Ledger`);
-      });
-    }
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (activeTab !== 'calculator') return;
-    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-    if (/^[0-9.+\-*/()]$/.test(e.key)) {
+    document.getElementById('tuition-add-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      calcExpr += e.key === '*' ? '×' : e.key === '/' ? '÷' : e.key;
-      calcDisplay = calcExpr;
-      const eEl = document.getElementById('calc-expr-line');
-      const rEl = document.getElementById('calc-result-line');
-      if (eEl) eEl.textContent = calcExpr || 'Ready';
-      if (rEl) rEl.textContent = calcDisplay;
-    } else if (e.key === 'Backspace') {
-      e.preventDefault();
-      calcExpr = calcExpr.slice(0, -1);
-      calcDisplay = calcExpr || '0';
-      const eEl = document.getElementById('calc-expr-line');
-      const rEl = document.getElementById('calc-result-line');
-      if (eEl) eEl.textContent = calcExpr || 'Ready';
-      if (rEl) rEl.textContent = calcDisplay;
-    } else if (e.key === 'Enter') {
-      const eqBtn = root.querySelector('[data-calc-act="eval"]');
-      if (eqBtn) {
-        e.preventDefault();
-        eqBtn.click();
-      }
-    }
-  });
+      const label = document.getElementById('inst-label').value.trim();
+      const amount = Number(document.getElementById('inst-amt').value);
+      const due = document.getElementById('inst-due').value.trim();
+      const isPaid = document.getElementById('inst-status').value === 'paid';
+      const ref = document.getElementById('inst-ref').value.trim();
+      if (!label || !(amount > 0)) return;
+      Store.update((s) => {
+        s.wsFinance.installments.push({
+          id: `tu_${Date.now()}`,
+          label,
+          due: due || 'TBA',
+          amount,
+          paid: isPaid,
+          ref: ref || (isPaid ? `OR-${Math.floor(10000 + Math.random() * 89999)}` : '')
+        });
+      });
+      Utils.showToast(`Recorded "${label}"`);
+      renderTuitionTab(container);
+    });
+
+    document.getElementById('export-tuition-btn').addEventListener('click', () => {
+      const rows = [
+        'Item,Schedule / Date,Status,Receipt Reference,Amount (PHP)',
+        ...installments.map((i) => `"${i.label}","${i.due}",${i.paid ? 'Completed' : 'Scheduled'},"${i.ref || ''}",${i.amount}`),
+        `"Total Paid","","","",${totalPaid}`,
+        `"Remaining Balance","","","",${balance}`
+      ];
+      Utils.downloadFile('acadia-tuition-statement.csv', rows.join('\n'), 'text/csv;charset=utf-8');
+      Utils.showToast('Exported tuition statement CSV');
+    });
+  }
 
   render();
+  window.addEventListener('acadia:statechange', render);
 })();

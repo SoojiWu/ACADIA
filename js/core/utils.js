@@ -4,14 +4,16 @@
 
 window.AcadiaUtils = (function () {
   const ICONS = {
-    sparkLogo: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 2.5 L17.3 5.7 L20.5 7 L17.3 8.3 L16 11.5 L14.7 8.3 L11.5 7 L14.7 5.7 Z" fill="#E6C068"/><path d="M16 11.8 C13.5 17 10 20.5 5.5 23.2 L12 23.2 C13.4 19.6 14.8 16.2 16 12.8 C17.2 16.2 18.6 19.6 20 23.2 L26.5 23.2 C22 20.5 18.5 17 16 11.8 Z" fill="currentColor"/><path d="M16 14.2 L13.8 23.2 L18.2 23.2 Z" fill="#E6C068" opacity="0.9"/><path d="M6.5 25.5 H25.5" stroke="#E6C068" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 28.4 C12.5 27.6 14.5 27.9 16 29 C17.5 27.9 19.5 27.6 21.5 28.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    sparkLogo: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" style="fill:var(--wave-accent-lag, #D4D4F0)"/><circle cx="18" cy="18" r="15" style="fill:var(--wave-top, #25284A)"/><circle cx="18" cy="18" r="13.2" style="fill:var(--wave-mid, #4A5086)"/><path d="M18 6.5 C15.8 12.2 13 17.2 9.2 21.2 C12.5 20.5 15 17.1 18 11.2 C21 17.1 23.5 20.5 26.8 21.2 C23 17.2 20.2 12.2 18 6.5 Z" fill="#FFFFFF"/><path d="M18 16.5 L18.7 18.4 L20.6 19.1 L18.7 19.8 L18 21.7 L17.3 19.8 L15.4 19.1 L17.3 18.4 Z" fill="#FFFFFF"/><path d="M11.6 24.4 C13.8 22.4 16.2 22.6 17.8 24.2 L17.8 25.6 C16 24.2 13.7 24.1 11.2 25.1 Z" fill="#E5E6FA"/><path d="M24.4 24.4 C22.2 22.4 19.8 22.6 18.2 24.2 L18.2 25.6 C20 24.2 22.3 24.1 24.8 25.1 Z" fill="#E5E6FA"/><rect x="10.2" y="26.8" width="15.6" height="1.5" rx="0.75" fill="#FFFFFF"/></svg>`,
     sparkle: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`,
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>`,
     productivity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>`,
     bookOpen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
     aiWorkspace: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>`,
-    finance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="16.5" cy="14.5" r="1.5"/></svg>`,
+    finance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v5c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 11v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5"/></svg>`,
     research: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="11.5" cy="9.5" r="2.5"/><path d="M13.5 11.5L16 14"/></svg>`,
+    creativeStudio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`,
+    palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>`,
     studyHub: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
     crown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>`,
     user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
@@ -33,6 +35,14 @@ window.AcadiaUtils = (function () {
     trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
     clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     mic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
+    micOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
+    video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+    videoOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
+    screenShare: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="9 10 12 7 15 10"/><line x1="12" y1="7" x2="12" y2="14"/></svg>`,
+    phoneOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>`,
+    table: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>`,
+    folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+    upload: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
     mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
     google: `<svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z" transform="translate(0 -1.2)"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 20.1 7.4 23 12 23z"/></svg>`,
     microsoft: `<svg viewBox="0 0 24 24"><rect x="2" y="2" width="9.3" height="9.3" rx="1" fill="#F25022"/><rect x="12.7" y="2" width="9.3" height="9.3" rx="1" fill="#7FBA00"/><rect x="2" y="12.7" width="9.3" height="9.3" rx="1" fill="#00A4EF"/><rect x="12.7" y="12.7" width="9.3" height="9.3" rx="1" fill="#FFB900"/></svg>`,
@@ -40,259 +50,221 @@ window.AcadiaUtils = (function () {
     facebook: `<svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.69.24 2.69.24v2.97h-1.52c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>`,
     graduationCap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>`,
     shieldCheck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
-    helpCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    helpCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    document: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+    flashcard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+    checkCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+    brush: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>`,
+    edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"/><line x1="12" y1="14" x2="12" y2="15"/></svg>`,
+    calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
   };
 
   const AVATAR_PRESETS = [
-    { id: 'bunny', label: 'Acadia Scholar', emoji: '🐰', bg: 'linear-gradient(135deg, #7C3AED, #3B5BDB)' },
-    { id: 'grad', label: 'Honors Cap', emoji: '🎓', bg: 'linear-gradient(135deg, #3B5BDB, #2B144D)' },
-    { id: 'star', label: 'Nova Star', emoji: '✨', bg: 'linear-gradient(135deg, #7C3AED, #D96B43)' },
-    { id: 'owl', label: 'Night Owl', emoji: '🦉', bg: 'linear-gradient(135deg, #3A1B66, #7C3AED)' },
-    { id: 'cat', label: 'Cozy Cat', emoji: '🐱', bg: 'linear-gradient(135deg, #0D9488, #3B5BDB)' },
-    { id: 'rocket', label: 'Explorer', emoji: '🚀', bg: 'linear-gradient(135deg, #3B5BDB, #0D9488)' },
-    { id: 'art', label: 'Studio Muse', emoji: '🎨', bg: 'linear-gradient(135deg, #D96B43, #7C3AED)' },
+    { id: 'bunny', label: 'Acadia Scholar', emoji: '🐰', bg: 'linear-gradient(135deg, #6B46B2, #464B80)' },
+    { id: 'grad', label: 'Honors Cap', emoji: '🎓', bg: 'linear-gradient(135deg, #464B80, #25284A)' },
+    { id: 'star', label: 'Nova Star', emoji: '✨', bg: 'linear-gradient(135deg, #7C52C4, #4D5392)' },
+    { id: 'owl', label: 'Night Owl', emoji: '🦉', bg: 'linear-gradient(135deg, #3A3F73, #6B46B2)' },
+    { id: 'cat', label: 'Cozy Cat', emoji: '🐱', bg: 'linear-gradient(135deg, #0D9488, #464B80)' },
+    { id: 'rocket', label: 'Explorer', emoji: '🚀', bg: 'linear-gradient(135deg, #4A549E, #7C52C4)' },
+    { id: 'art', label: 'Studio Muse', emoji: '🎨', bg: 'linear-gradient(135deg, #8B5CF6, #5A389E)' },
     { id: 'leaf', label: 'Botanist', emoji: '🌿', bg: 'linear-gradient(135deg, #15803D, #0D9488)' }
   ];
 
   const ACADIA_CREST_LIVE_SVG = `
-    <svg class="acadia-crest-svg" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Acadia University Official Crest">
+    <svg class="acadia-crest-svg" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Acadia Official Circular Emblem">
       <defs>
-        <linearGradient id="crestPlum" x1="40" y1="20" x2="320" y2="340" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#4A1D76"/>
-          <stop offset="55%" stop-color="#3A155E"/>
-          <stop offset="100%" stop-color="#270B42"/>
-        </linearGradient>
-        <linearGradient id="crestGold" x1="60" y1="30" x2="300" y2="330" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F4D788"/>
-          <stop offset="48%" stop-color="#D4A344"/>
-          <stop offset="100%" stop-color="#B17F23"/>
-        </linearGradient>
-        <linearGradient id="crestGoldSoft" x1="120" y1="250" x2="240" y2="295" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F0CE7A"/>
-          <stop offset="100%" stop-color="#D1A144"/>
-        </linearGradient>
-        <radialGradient id="crestParchment" cx="50%" cy="44%" r="55%">
-          <stop offset="0%" stop-color="#FFFDF8"/>
-          <stop offset="100%" stop-color="#F7F0E2"/>
+        <radialGradient id="crestField" cx="42%" cy="34%" r="66%">
+          <stop offset="0%" stop-color="#5D63A1"/>
+          <stop offset="56%" stop-color="#484E85"/>
+          <stop offset="100%" stop-color="#383D6D"/>
         </radialGradient>
+        <linearGradient id="crestOuterRim" x1="36" y1="24" x2="324" y2="336" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ECECFA"/>
+          <stop offset="50%" stop-color="#CFCFEB"/>
+          <stop offset="100%" stop-color="#B6B6DC"/>
+        </linearGradient>
+        <linearGradient id="crestSilver" x1="120" y1="60" x2="240" y2="270" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="68%" stop-color="#F0F1FB"/>
+          <stop offset="100%" stop-color="#C9CBEB"/>
+        </linearGradient>
+        <linearGradient id="crestSilverShade" x1="180" y1="92" x2="180" y2="232" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="55%" stop-color="#D7D9F4"/>
+          <stop offset="100%" stop-color="#B3B6DF"/>
+        </linearGradient>
         <radialGradient id="starAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#F4D788" stop-opacity="0.65"/>
-          <stop offset="100%" stop-color="#F4D788" stop-opacity="0"/>
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+          <stop offset="55%" stop-color="#C8C6F4" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#C8C6F4" stop-opacity="0"/>
         </radialGradient>
       </defs>
 
-      <!-- Outer Scalloped Crest Medallion -->
-      <path class="crest-outer-rim"
-        d="M180 12
-           C204 40 248 44 278 60
-           C276 92 296 130 324 148
-           C314 176 322 198 340 214
-           C314 236 300 264 294 294
-           C258 298 220 316 180 348
-           C140 316 102 298 66 294
-           C60 264 46 236 20 214
-           C38 198 46 176 36 148
-           C64 130 84 92 82 60
-           C112 44 156 40 180 12 Z"
-        fill="url(#crestPlum)" stroke="url(#crestGold)" stroke-width="3.5"/>
+      <!-- Outer Frosted Periwinkle-Lavender Ring -->
+      <circle class="crest-outer-rim" cx="180" cy="180" r="170" fill="url(#crestOuterRim)"/>
 
-      <!-- Outer Champagne Gold Trim Band -->
-      <path
-        d="M180 24
-           C201 48 242 53 268 67
-           C267 96 285 131 311 148
-           C303 173 309 193 325 208
-           C302 228 289 254 284 282
-           C251 286 216 302 180 331
-           C144 302 109 286 76 282
-           C71 254 58 228 35 208
-           C51 193 57 173 49 148
-           C75 131 93 96 92 67
-           C118 53 159 48 180 24 Z"
-        fill="none" stroke="url(#crestGold)" stroke-width="4.2"/>
+      <!-- Deep Midnight Indigo Inner Ring -->
+      <circle cx="180" cy="180" r="152" fill="#25284A"/>
 
-      <!-- Inner Royal Plum Channel & Parchment Field -->
-      <path
-        d="M180 38
-           C199 60 236 65 258 77
-           C257 103 274 135 297 151
-           C290 173 295 191 309 204
-           C288 222 276 245 272 270
-           C242 274 211 288 180 314
-           C149 288 118 274 88 270
-           C84 245 72 222 51 204
-           C65 191 70 173 63 151
-           C86 135 103 103 102 77
-           C124 65 161 60 180 38 Z"
-        fill="url(#crestParchment)" stroke="url(#crestGold)" stroke-width="3"/>
+      <!-- Main Slate-Indigo Medallion Field -->
+      <circle cx="180" cy="180" r="137" fill="url(#crestField)"/>
+      <circle cx="180" cy="180" r="136" stroke="rgba(255,255,255,0.18)" stroke-width="1.6"/>
 
-      <!-- Left Golden Laurel Wreath -->
-      <g class="crest-laurel-left" fill="url(#crestGold)">
-        <path d="M126 266 C88 232 76 176 108 116" fill="none" stroke="url(#crestGold)" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="109" cy="122" rx="11" ry="4.3" transform="rotate(-48 109 122)"/>
-        <ellipse cx="95" cy="138" rx="11" ry="4.3" transform="rotate(-32 95 138)"/>
-        <ellipse cx="108" cy="146" rx="10" ry="4" transform="rotate(-68 108 146)"/>
-        <ellipse cx="86" cy="158" rx="11.5" ry="4.4" transform="rotate(-18 86 158)"/>
-        <ellipse cx="101" cy="167" rx="10.5" ry="4.1" transform="rotate(-54 101 167)"/>
-        <ellipse cx="81" cy="180" rx="11.5" ry="4.4" transform="rotate(-4 81 180)"/>
-        <ellipse cx="97" cy="189" rx="10.5" ry="4.1" transform="rotate(-38 97 189)"/>
-        <ellipse cx="82" cy="204" rx="11.5" ry="4.4" transform="rotate(14 82 204)"/>
-        <ellipse cx="98" cy="211" rx="10.5" ry="4.1" transform="rotate(-22 98 211)"/>
-        <ellipse cx="89" cy="227" rx="11.5" ry="4.4" transform="rotate(28 89 227)"/>
-        <ellipse cx="105" cy="233" rx="10.5" ry="4.1" transform="rotate(-8 105 233)"/>
-        <ellipse cx="101" cy="249" rx="11" ry="4.2" transform="rotate(42 101 249)"/>
-        <ellipse cx="117" cy="252" rx="10" ry="4" transform="rotate(10 117 252)"/>
+      <!-- Left Symmetrical Silver-White Laurel Wreath -->
+      <g class="crest-laurel-left" fill="url(#crestSilver)">
+        <path d="M100 227 C75 198 72 152 97 114" fill="none" stroke="#E4E5F8" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="98" cy="119" rx="11.5" ry="4.2" transform="rotate(-46 98 119)"/>
+        <ellipse cx="86" cy="135" rx="11.5" ry="4.2" transform="rotate(-32 86 135)"/>
+        <ellipse cx="98" cy="142" rx="10" ry="3.8" transform="rotate(-68 98 142)"/>
+        <ellipse cx="78" cy="154" rx="12" ry="4.3" transform="rotate(-16 78 154)"/>
+        <ellipse cx="92" cy="162" rx="10.5" ry="3.9" transform="rotate(-54 92 162)"/>
+        <ellipse cx="75" cy="175" rx="12" ry="4.3" transform="rotate(-2 75 175)"/>
+        <ellipse cx="90" cy="182" rx="10.5" ry="3.9" transform="rotate(-38 90 182)"/>
+        <ellipse cx="78" cy="197" rx="11.5" ry="4.2" transform="rotate(14 78 197)"/>
+        <ellipse cx="93" cy="202" rx="10" ry="3.8" transform="rotate(-20 93 202)"/>
+        <ellipse cx="87" cy="216" rx="10.5" ry="4" transform="rotate(30 87 216)"/>
       </g>
 
-      <!-- Right Golden Laurel Wreath -->
-      <g class="crest-laurel-right" fill="url(#crestGold)">
-        <path d="M234 266 C272 232 284 176 252 116" fill="none" stroke="url(#crestGold)" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="251" cy="122" rx="11" ry="4.3" transform="rotate(48 251 122)"/>
-        <ellipse cx="265" cy="138" rx="11" ry="4.3" transform="rotate(32 265 138)"/>
-        <ellipse cx="252" cy="146" rx="10" ry="4" transform="rotate(68 252 146)"/>
-        <ellipse cx="274" cy="158" rx="11.5" ry="4.4" transform="rotate(18 274 158)"/>
-        <ellipse cx="259" cy="167" rx="10.5" ry="4.1" transform="rotate(54 259 167)"/>
-        <ellipse cx="279" cy="180" rx="11.5" ry="4.4" transform="rotate(4 279 180)"/>
-        <ellipse cx="263" cy="189" rx="10.5" ry="4.1" transform="rotate(38 263 189)"/>
-        <ellipse cx="278" cy="204" rx="11.5" ry="4.4" transform="rotate(-14 278 204)"/>
-        <ellipse cx="262" cy="211" rx="10.5" ry="4.1" transform="rotate(22 262 211)"/>
-        <ellipse cx="271" cy="227" rx="11.5" ry="4.4" transform="rotate(-28 271 227)"/>
-        <ellipse cx="255" cy="233" rx="10.5" ry="4.1" transform="rotate(8 255 233)"/>
-        <ellipse cx="259" cy="249" rx="11" ry="4.2" transform="rotate(-42 259 249)"/>
-        <ellipse cx="243" cy="252" rx="10" ry="4" transform="rotate(-10 243 252)"/>
+      <!-- Right Symmetrical Silver-White Laurel Wreath -->
+      <g class="crest-laurel-right" fill="url(#crestSilver)">
+        <path d="M260 227 C285 198 288 152 263 114" fill="none" stroke="#E4E5F8" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="262" cy="119" rx="11.5" ry="4.2" transform="rotate(46 262 119)"/>
+        <ellipse cx="274" cy="135" rx="11.5" ry="4.2" transform="rotate(32 274 135)"/>
+        <ellipse cx="262" cy="142" rx="10" ry="3.8" transform="rotate(68 262 142)"/>
+        <ellipse cx="282" cy="154" rx="12" ry="4.3" transform="rotate(16 282 154)"/>
+        <ellipse cx="268" cy="162" rx="10.5" ry="3.9" transform="rotate(54 268 162)"/>
+        <ellipse cx="285" cy="175" rx="12" ry="4.3" transform="rotate(2 285 175)"/>
+        <ellipse cx="270" cy="182" rx="10.5" ry="3.9" transform="rotate(38 270 182)"/>
+        <ellipse cx="282" cy="197" rx="11.5" ry="4.2" transform="rotate(-14 282 197)"/>
+        <ellipse cx="267" cy="202" rx="10" ry="3.8" transform="rotate(20 267 202)"/>
+        <ellipse cx="273" cy="216" rx="10.5" ry="4" transform="rotate(-30 273 216)"/>
       </g>
 
-      <!-- Top 4-Point Compass North Star (zero-filter radial aura for 60fps) -->
-      <g class="crest-star-top">
-        <circle cx="180" cy="75" r="24" fill="url(#starAura)"/>
-        <path d="M180 54 L184.5 70.5 L201 75 L184.5 79.5 L180 96 L175.5 79.5 L159 75 L175.5 70.5 Z" fill="url(#crestGold)"/>
-      </g>
-
-      <!-- Central Gothic Spire / Academic Summit Rays -->
+      <!-- Sculpted 'A' Academic Peak Arch & Flowing Inner Ribbons -->
       <g class="crest-spire">
-        <path d="M177 96 C158 138 134 168 103 188 L121 188 C144 166 164 137 177 104 Z" fill="url(#crestPlum)"/>
-        <path d="M178.5 104 C166 138 152 166 135 188 L153 188 C164 164 173 136 179 109 Z" fill="url(#crestPlum)"/>
-        <path d="M180 112 C175 140 170 165 164 188 L196 188 C190 165 185 140 180 112 Z" fill="url(#crestPlum)"/>
-        <path d="M181.5 104 C194 138 208 166 225 188 L207 188 C196 164 187 136 181 109 Z" fill="url(#crestPlum)"/>
-        <path d="M183 96 C202 138 226 168 257 188 L239 188 C216 166 196 137 183 104 Z" fill="url(#crestPlum)"/>
+        <path d="M180 56 C158 112 132 162 94 202 C125 196 150 166 180 100 C210 166 235 196 266 202 C228 162 202 112 180 56 Z" fill="url(#crestSilver)"/>
+        <path d="M180 98 C164 138 148 168 122 192 C144 185 162 158 178 116 Z" fill="url(#crestSilverShade)"/>
+        <path d="M180 98 C196 138 212 168 238 192 C216 185 198 158 182 116 Z" fill="url(#crestSilverShade)"/>
+        <path d="M178 122 C169 148 162 168 150 183 C164 176 172 158 179 132 Z" fill="#D5D7F4"/>
+        <path d="M182 122 C191 148 198 168 210 183 C196 176 188 158 181 132 Z" fill="#D5D7F4"/>
       </g>
 
-      <!-- Twin Architectural Rules + ACADIA Serif Wordmark -->
-      <rect x="108" y="191" width="144" height="2.6" rx="1.3" fill="#3A155E"/>
-      <rect x="114" y="196.5" width="132" height="1.7" rx="0.8" fill="#3A155E"/>
+      <!-- Guiding 4-Point Spark Star Nestled Inside Arch -->
+      <g class="crest-star-top">
+        <circle cx="180" cy="176" r="24" fill="url(#starAura)"/>
+        <path d="M180 158 L184.2 171.8 L198 176 L184.2 180.2 L180 194 L175.8 180.2 L162 176 L175.8 171.8 Z" fill="#FFFFFF"/>
+      </g>
 
-      <text x="180" y="226" text-anchor="middle" fill="#3A155E" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" letter-spacing="2.4">ACADIA</text>
-
-      <rect x="112" y="233.5" width="136" height="2.6" rx="1.3" fill="#3A155E"/>
-      <rect x="118" y="239" width="124" height="1.6" rx="0.8" fill="#3A155E"/>
-
-      <!-- Open Golden Book & Flourishes at Base -->
+      <!-- Open Sculpted Silver-White Book Above Wordmark -->
       <g class="crest-book">
-        <path d="M126 277 L141 251 C156 248 171 252 180 261 C189 252 204 248 219 251 L234 277 C214 272 195 275 180 284 C165 275 146 272 126 277 Z" fill="#3A155E"/>
-        <path d="M135 271 L145 253 C158 251 171 255 178 264 L178 276 C165 268 150 267 135 271 Z" fill="url(#crestGoldSoft)"/>
-        <path d="M225 271 L215 253 C202 251 189 255 182 264 L182 276 C195 268 210 267 225 271 Z" fill="url(#crestGoldSoft)"/>
-        <path d="M140 278 C154 274 168 276 178 283" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round"/>
-        <path d="M220 278 C206 274 192 276 182 283" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round"/>
-        <path d="M142 286 C154 291 164 291 171 289" stroke="url(#crestGold)" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M218 286 C206 291 196 291 189 289" stroke="url(#crestGold)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M117 224 C138 202 162 202 178 219 L178 231 C160 218 136 218 111 229 Z" fill="url(#crestSilver)"/>
+        <path d="M243 224 C222 202 198 202 182 219 L182 231 C200 218 224 218 249 229 Z" fill="url(#crestSilver)"/>
+        <path d="M122 215 C140 202 161 202 177 215" stroke="#454B80" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M238 215 C220 202 199 202 183 215" stroke="#454B80" stroke-width="2.2" stroke-linecap="round"/>
       </g>
 
-      <!-- Bottom 4-Point Compass Star -->
-      <g class="crest-star-bottom">
-        <path d="M180 296 L183.4 306.6 L194 310 L183.4 313.4 L180 324 L176.6 313.4 L166 310 L176.6 306.6 Z" fill="url(#crestGold)"/>
-      </g>
+      <!-- Twin Architectural Rules + Bold Italic Serif ACADIA Wordmark -->
+      <rect x="98" y="236" width="164" height="4" rx="2" fill="#FFFFFF"/>
+      <rect x="94" y="242.5" width="172" height="2" rx="1" fill="#DFE0F7"/>
+
+      <text x="180" y="275" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="34" font-weight="700" font-style="italic" letter-spacing="3.2">ACADIA</text>
+
+      <rect x="97" y="283" width="166" height="4" rx="2" fill="#FFFFFF"/>
+      <rect x="93" y="289.5" width="174" height="2" rx="1" fill="#DFE0F7"/>
 
       <!-- Orbiting Interactive Sparkles (appear on close/hover/click) -->
-      <g class="crest-sparkles" fill="#F4D788">
-        <path class="spark-dot s1" d="M136 68 L138 73 L143 75 L138 77 L136 82 L134 77 L129 75 L134 73 Z"/>
-        <path class="spark-dot s2" d="M226 68 L228 73 L233 75 L228 77 L226 82 L224 77 L219 75 L224 73 Z"/>
-        <path class="spark-dot s3" d="M292 104 L293.8 108.2 L298 110 L293.8 111.8 L292 116 L290.2 111.8 L286 110 L290.2 108.2 Z"/>
+      <g class="crest-sparkles" fill="#EAE9FC">
+        <path class="spark-dot s1" d="M132 82 L134 87 L139 89 L134 91 L132 96 L130 91 L125 89 L130 87 Z"/>
+        <path class="spark-dot s2" d="M228 82 L230 87 L235 89 L230 91 L228 96 L226 91 L221 89 L226 87 Z"/>
+        <path class="spark-dot s3" d="M292 108 L293.8 112.2 L298 114 L293.8 115.8 L292 120 L290.2 115.8 L286 114 L290.2 112.2 Z"/>
       </g>
     </svg>
   `;
 
   const LIVE_BUNNY_SVG = `
-    <svg class="live-bunny-svg" viewBox="0 0 180 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Acadia Bunny Mascot">
+    <svg class="live-bunny-svg" viewBox="0 0 180 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Acadia Miffy-Style Bunny Mascot">
       <defs>
-        <linearGradient id="bunnyGold" x1="50" y1="115" x2="130" y2="168" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F2D27C"/>
-          <stop offset="100%" stop-color="#C69538"/>
+        <linearGradient id="miffyBookPage" x1="50" y1="120" x2="130" y2="165" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style="stop-color:var(--bg-recessed, #EAE7F7)"/>
+          <stop offset="100%" style="stop-color:var(--wave-accent-lag, #CFCDEF)"/>
         </linearGradient>
       </defs>
 
-      <!-- Ground shadow -->
-      <ellipse class="bunny-shadow" cx="90" cy="173" rx="46" ry="7" fill="rgba(18, 6, 34, 0.34)"/>
+      <!-- Soft Ground Shadow -->
+      <ellipse class="bunny-shadow" cx="90" cy="173" rx="38" ry="5.5" fill="rgba(18, 20, 42, 0.24)"/>
 
       <g class="bunny-body-group">
-        <!-- Left & Right Reactive Ears -->
+        <!-- Iconic Tall Pure-White Miffy Ears (Clean Bold Storybook Outlines) -->
         <g class="bunny-ear-left">
-          <path d="M66 72 C60 42, 60 15, 73 14 C85 13, 87 40, 84 69 Z" fill="#FFFDF9" stroke="#290E43" stroke-width="3.6" stroke-linejoin="round"/>
-          <path d="M70 62 C68 42, 68 25, 73.5 24 C78.5 24, 79.5 42, 78.5 61 Z" fill="#F4DFB4"/>
+          <path d="M68 68 C65 40, 65 11, 75.5 11 C86 11, 86.5 40, 84 66 Z" fill="#FFFFFF" stroke="#1E2038" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
         <g class="bunny-ear-right">
-          <path d="M114 72 C120 42, 120 15, 107 14 C95 13, 93 40, 96 69 Z" fill="#FFFDF9" stroke="#290E43" stroke-width="3.6" stroke-linejoin="round"/>
-          <path d="M110 62 C112 42, 112 25, 106.5 24 C101.5 24, 100.5 42, 101.5 61 Z" fill="#F4DFB4"/>
+          <path d="M112 68 C115 40, 115 11, 104.5 11 C94 11, 93.5 40, 96 66 Z" fill="#FFFFFF" stroke="#1E2038" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
 
-        <!-- Scholar Cape / Body -->
-        <path d="M55 156 C55 123, 68 111, 90 111 C112 111, 125 123, 125 156 Z" fill="#5B21B6" stroke="#290E43" stroke-width="3.6" stroke-linejoin="round"/>
-        <path d="M74 114 L90 124 L106 114" stroke="url(#bunnyGold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Classic Simple Miffy A-Line Storybook Dress (Theme-Reactive) -->
+        <path d="M62 158 L69 114 C75 111, 105 111, 111 114 L118 158 C118 162, 62 162, 62 158 Z" style="fill:var(--accent-brand, #6B45B0)" stroke="#1E2038" stroke-width="4.2" stroke-linejoin="round"/>
+        <!-- Crisp Minimal Storybook Collar -->
+        <path d="M77 115 Q90 123 103 115" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Little White Storybook Shoes -->
+        <ellipse cx="77" cy="164" rx="9" ry="5.2" fill="#FFFFFF" stroke="#1E2038" stroke-width="3.8"/>
+        <ellipse cx="103" cy="164" rx="9" ry="5.2" fill="#FFFFFF" stroke="#1E2038" stroke-width="3.8"/>
 
-        <!-- Head Group -->
+        <!-- Iconic Wide-Oval Pure-White Miffy Head -->
         <g class="bunny-head-group">
-          <ellipse cx="90" cy="87" rx="39" ry="32.5" fill="#FFFDF9" stroke="#290E43" stroke-width="3.6"/>
+          <ellipse cx="90" cy="87" rx="40.5" ry="31" fill="#FFFFFF" stroke="#1E2038" stroke-width="4.2"/>
+          <!-- Seamless white bridge where ears meet crown -->
+          <path d="M69 65 Q90 59 111 65" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round"/>
 
-          <!-- Cheeks / Blush -->
-          <ellipse class="bunny-blush bunny-blush-left" cx="64" cy="94" rx="7.2" ry="4.4" fill="#F5A3B7" opacity="0.55"/>
-          <ellipse class="bunny-blush bunny-blush-right" cx="116" cy="94" rx="7.2" ry="4.4" fill="#F5A3B7" opacity="0.55"/>
+          <!-- Subtle Soft Blush (Gently blooms on hover / close proximity) -->
+          <ellipse class="bunny-blush bunny-blush-left" cx="62" cy="94" rx="6.2" ry="3.6" fill="#F4A6C8" opacity="0.22"/>
+          <ellipse class="bunny-blush bunny-blush-right" cx="118" cy="94" rx="6.2" ry="3.6" fill="#F4A6C8" opacity="0.22"/>
 
-          <!-- Standard Tracking Eyes -->
+          <!-- Signature Wide-Spaced Solid Miffy Dot Eyes -->
           <g class="bunny-eyes-open">
             <g class="bunny-eye-socket-l">
-              <circle cx="74.5" cy="84.5" r="5.8" fill="#290E43"/>
+              <circle cx="71" cy="86" r="4.6" fill="#1E2038"/>
               <g class="bunny-pupil-left">
-                <circle cx="75.8" cy="83.2" r="2.2" fill="#FFFFFF"/>
-                <circle class="bunny-sparkle-dot" cx="72.4" cy="86.5" r="1.4" fill="#F4D788" opacity="0"/>
+                <circle class="bunny-sparkle-dot" cx="72.4" cy="84.6" r="1.4" fill="#FFFFFF" opacity="0"/>
               </g>
-              <path class="bunny-eyelid" d="M68 81 Q74.5 85 81 81 L81 77 L68 77 Z" fill="#FFFDF9" opacity="0"/>
+              <path class="bunny-eyelid" d="M65 83 Q71 87 77 83 L77 79 L65 79 Z" fill="#FFFFFF" opacity="0"/>
             </g>
             <g class="bunny-eye-socket-r">
-              <circle cx="105.5" cy="84.5" r="5.8" fill="#290E43"/>
+              <circle cx="109" cy="86" r="4.6" fill="#1E2038"/>
               <g class="bunny-pupil-right">
-                <circle cx="106.8" cy="83.2" r="2.2" fill="#FFFFFF"/>
-                <circle class="bunny-sparkle-dot" cx="103.4" cy="86.5" r="1.4" fill="#F4D788" opacity="0"/>
+                <circle class="bunny-sparkle-dot" cx="110.4" cy="84.6" r="1.4" fill="#FFFFFF" opacity="0"/>
               </g>
-              <path class="bunny-eyelid" d="M99 81 Q105.5 85 112 81 L112 77 L99 77 Z" fill="#FFFDF9" opacity="0"/>
+              <path class="bunny-eyelid" d="M103 83 Q109 87 115 83 L115 79 L103 79 Z" fill="#FFFFFF" opacity="0"/>
             </g>
           </g>
 
-          <!-- Joyful Happy Hover Eyes (^ ^) -->
+          <!-- Joyful Happy Hover Eyes (Gentle Minimal Arcs) -->
           <g class="bunny-eyes-happy" opacity="0">
-            <path d="M68 86 Q74.5 78 81 86" stroke="#290E43" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-            <path d="M99 86 Q105.5 78 112 86" stroke="#290E43" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M65.5 87.5 Q71 81 76.5 87.5" stroke="#1E2038" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+            <path d="M103.5 87.5 Q109 81 114.5 87.5" stroke="#1E2038" stroke-width="3.6" stroke-linecap="round" fill="none"/>
           </g>
 
-          <!-- Cute Nose & Smile -->
-          <path d="M87 92.5 L93 97 M93 92.5 L87 97" stroke="#290E43" stroke-width="2.8" stroke-linecap="round"/>
-          <path class="bunny-smile-arc" d="M83 101 Q90 107 97 101" stroke="#290E43" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0"/>
+          <!-- Iconic Minimal Miffy Cross (x) Nose & Mouth -->
+          <path d="M85.2 92 L94.8 98.8 M94.8 92 L85.2 98.8" stroke="#1E2038" stroke-width="3.5" stroke-linecap="round"/>
         </g>
 
-        <!-- Acadia Crest Book Held by Paws (rises on password focus!) -->
+        <!-- Minimal Storybook Open Book Held by Round White Paws (Lifts on Password Focus) -->
         <g class="bunny-book-group">
-          <path d="M43 128 L90 136 L137 128 L133 160 L90 167 L47 160 Z" fill="#3A155E" stroke="#290E43" stroke-width="3.2" stroke-linejoin="round"/>
-          <path d="M47 124 C63 122, 78 126, 90 133 L90 161 C78 155, 63 152, 50 154 Z" fill="#FFFDF8" stroke="#290E43" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M133 124 C117 122, 102 126, 90 133 L90 161 C102 155, 117 152, 130 154 Z" fill="url(#bunnyGold)" stroke="#290E43" stroke-width="2.4" stroke-linejoin="round"/>
-          <!-- Tiny Star Emblem on Book -->
-          <path d="M69 135 L70.4 139.2 L74.5 140.5 L70.4 141.8 L69 146 L67.6 141.8 L63.5 140.5 L67.6 139.2 Z" fill="#C69538"/>
-          <!-- Paws -->
-          <ellipse cx="47" cy="142" rx="8.5" ry="6.5" fill="#FFFDF9" stroke="#290E43" stroke-width="3"/>
-          <ellipse cx="133" cy="142" rx="8.5" ry="6.5" fill="#FFFDF9" stroke="#290E43" stroke-width="3"/>
+          <path d="M48 128 L90 135 L132 128 L128 156 L90 163 L52 156 Z" style="fill:var(--accent-academics, #464B80)" stroke="#1E2038" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M52 124 C66 122, 79 126, 90 132 L90 157 C79 152, 66 149, 55 151 Z" fill="#FFFFFF" stroke="#1E2038" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M128 124 C114 122, 101 126, 90 132 L90 157 C101 152, 114 149, 125 151 Z" fill="url(#miffyBookPage)" stroke="#1E2038" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Tiny Star Mark on Page -->
+          <path d="M71 135 L72.3 138.7 L76 140 L72.3 141.3 L71 145 L69.7 141.3 L66 140 L69.7 138.7 Z" style="fill:var(--accent-brand, #6B45B0)"/>
+          <!-- Clean Round White Miffy Paws -->
+          <circle cx="51" cy="141" r="7.6" fill="#FFFFFF" stroke="#1E2038" stroke-width="3.8"/>
+          <circle cx="129" cy="141" r="7.6" fill="#FFFFFF" stroke="#1E2038" stroke-width="3.8"/>
         </g>
 
-        <!-- Excited Sparkle Burst on Direct Hover / Click -->
-        <g class="bunny-hover-sparkles" opacity="0" fill="#F4D788">
-          <path d="M34 52 L36.5 58.5 L43 61 L36.5 63.5 L34 70 L31.5 63.5 L25 61 L31.5 58.5 Z"/>
-          <path d="M148 48 L150 53 L155 55 L150 57 L148 62 L146 57 L141 55 L146 53 Z"/>
+        <!-- Gentle Sparkle Stars on Hover / Tap -->
+        <g class="bunny-hover-sparkles" opacity="0" fill="#FFF8DC">
+          <path d="M35 50 L37.4 56.2 L43.6 58.6 L37.4 61 L35 67.2 L32.6 61 L26.4 58.6 L32.6 56.2 Z"/>
+          <path d="M147 48 L149 53 L154 55 L149 57 L147 62 L145 57 L140 55 L145 53 Z"/>
         </g>
       </g>
     </svg>
@@ -301,34 +273,37 @@ window.AcadiaUtils = (function () {
   const MASCOT_SVG = LIVE_BUNNY_SVG;
 
   const WELCOME_SCENE_SVG = `
-    <svg viewBox="0 0 220 136" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Study Illustration">
-      <ellipse cx="112" cy="124" rx="88" ry="7" fill="#E6E2F3"/>
-      <path d="M26 96 L44 96 L41 120 L29 120 Z" fill="#FFFFFF" stroke="#2B144D" stroke-width="2.4" stroke-linejoin="round"/>
-      <rect x="23" y="91" width="24" height="5.5" rx="2.7" fill="#FDF0EB" stroke="#2B144D" stroke-width="2"/>
-      <path d="M35 91 C28 79, 26 67, 31 60 C35 69, 36 79, 35 91 Z" fill="#0D9488"/>
-      <path d="M35 91 C35 76, 40 62, 47 58 C46 71, 41 81, 35 91 Z" fill="#3B5BDB"/>
-      <rect x="102" y="102" width="96" height="18" rx="5.5" fill="#3B5BDB" stroke="#2B144D" stroke-width="2.4"/>
-      <rect x="109" y="105.5" width="82" height="11" rx="3" fill="#EDF2FF"/>
-      <rect x="108" y="84" width="88" height="18" rx="5.5" fill="#7C3AED" stroke="#2B144D" stroke-width="2.4"/>
+    <svg viewBox="0 0 220 136" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Acadia Study Workspace Illustration">
+      <ellipse cx="112" cy="124" rx="88" ry="7" style="fill:var(--track-bg, #E3E0F4)"/>
+      <path d="M26 96 L44 96 L41 120 L29 120 Z" fill="#FFFFFF" stroke="#25284A" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="23" y="91" width="24" height="5.5" rx="2.7" style="fill:var(--bg-recessed, #EAE7F7)" stroke="#25284A" stroke-width="2"/>
+      <path d="M35 91 C28 79, 26 67, 31 60 C35 69, 36 79, 35 91 Z" style="fill:var(--accent-academics, #4A5086)"/>
+      <path d="M35 91 C35 76, 40 62, 47 58 C46 71, 41 81, 35 91 Z" style="fill:var(--accent-brand, #6D45B0)"/>
+      <rect x="102" y="102" width="96" height="18" rx="5.5" style="fill:var(--accent-academics, #464B80)" stroke="#25284A" stroke-width="2.4"/>
+      <rect x="109" y="105.5" width="82" height="11" rx="3" style="fill:var(--bg-recessed, #EAE9FA)"/>
+      <rect x="108" y="84" width="88" height="18" rx="5.5" style="fill:var(--accent-brand, #6D45B0)" stroke="#25284A" stroke-width="2.4"/>
       <rect x="114" y="87.5" width="76" height="11" rx="3" fill="#FFFFFF"/>
-      <path d="M172 87.5 L172 102 L177 98.5 L182 102 L182 87.5 Z" fill="#D96B43"/>
+      <path d="M172 87.5 L172 102 L177 98.5 L182 102 L182 87.5 Z" style="fill:var(--accent-focus, #9E82D6)"/>
       <g transform="rotate(-3 152 74)">
-        <rect x="112" y="67" width="80" height="16.5" rx="5" fill="#2B144D"/>
-        <rect x="118" y="70" width="68" height="10" rx="2.5" fill="#F3EEFF"/>
+        <rect x="112" y="67" width="80" height="16.5" rx="5" style="fill:var(--wave-top, #25284A)"/>
+        <rect x="118" y="70" width="68" height="10" rx="2.5" style="fill:var(--bg-recessed, #EAE7F7)"/>
       </g>
       <g transform="translate(46, 8) scale(0.6)">
-        <path d="M55 72 C51 46, 51 22, 62 21 C72 20, 74 44, 72 70 Z" fill="#FFFFFF" stroke="#2B144D" stroke-width="3.8"/>
-        <path d="M97 72 C101 46, 101 22, 90 21 C80 20, 78 44, 80 70 Z" fill="#FFFFFF" stroke="#2B144D" stroke-width="3.8"/>
-        <path d="M46 154 C46 124, 57 112, 76 112 C95 112, 106 124, 106 154 Z" fill="#7C3AED" stroke="#2B144D" stroke-width="3.8"/>
-        <ellipse cx="76" cy="86" rx="34" ry="29" fill="#FFFFFF" stroke="#2B144D" stroke-width="3.8"/>
-        <circle cx="63" cy="85" r="3.2" fill="#2B144D"/>
-        <circle cx="89" cy="85" r="3.2" fill="#2B144D"/>
-        <path d="M72.5 92 L79.5 97 M79.5 92 L72.5 97" stroke="#2B144D" stroke-width="3" stroke-linecap="round"/>
-        <path d="M38 128 L76 135 L114 128 L111 155 L76 161 L41 155 Z" fill="#3A1B66" stroke="#2B144D" stroke-width="3.4" stroke-linejoin="round"/>
-        <path d="M42 124 C54 122, 66 125, 76 132 L76 156 C66 151, 54 148, 44 150 Z" fill="#FFFFFF" stroke="#2B144D" stroke-width="2.6"/>
-        <path d="M110 124 C98 122, 86 125, 76 132 L76 156 C86 151, 98 148, 108 150 Z" fill="#F3EEFF" stroke="#2B144D" stroke-width="2.6"/>
+        <path d="M58 68 C55 40, 55 12, 65.5 12 C75.5 12, 76 40, 73.5 66 Z" fill="#FFFFFF" stroke="#1E2038" stroke-width="4.2" stroke-linejoin="round"/>
+        <path d="M94 68 C97 40, 97 12, 86.5 12 C76.5 12, 76 40, 78.5 66 Z" fill="#FFFFFF" stroke="#1E2038" stroke-width="4.2" stroke-linejoin="round"/>
+        <path d="M50 156 L57 114 C63 111, 89 111, 95 114 L102 156 Z" style="fill:var(--accent-brand, #6B45B0)" stroke="#1E2038" stroke-width="4.2" stroke-linejoin="round"/>
+        <ellipse cx="76" cy="86" rx="36" ry="27.5" fill="#FFFFFF" stroke="#1E2038" stroke-width="4.2"/>
+        <path d="M58 65 Q76 60 94 65" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="59" cy="85" r="4.1" fill="#1E2038"/>
+        <circle cx="93" cy="85" r="4.1" fill="#1E2038"/>
+        <path d="M71.5 90.5 L80.5 96.5 M80.5 90.5 L71.5 96.5" stroke="#1E2038" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M40 128 L76 135 L112 128 L109 154 L76 160 L43 154 Z" style="fill:var(--accent-academics, #464B80)" stroke="#1E2038" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M44 124 C56 122, 66 125, 76 131 L76 155 C66 150, 56 147, 46 149 Z" fill="#FFFFFF" stroke="#1E2038" stroke-width="2.8"/>
+        <path d="M108 124 C96 122, 86 125, 76 131 L76 155 C86 150, 96 147, 106 149 Z" style="fill:var(--accent-brand-tint, #DCD9F4)" stroke="#1E2038" stroke-width="2.8"/>
+        <circle cx="43" cy="140" r="6.8" fill="#FFFFFF" stroke="#1E2038" stroke-width="3.6"/>
+        <circle cx="109" cy="140" r="6.8" fill="#FFFFFF" stroke="#1E2038" stroke-width="3.6"/>
       </g>
-      <path d="M194 26 L196 32 L202 34 L196 36 L194 42 L192 36 L186 34 L192 32 Z" fill="#D96B43"/>
+      <path d="M194 26 L196 32 L202 34 L196 36 L194 42 L192 36 L186 34 L192 32 Z" style="fill:var(--accent-brand, #6D45B0)"/>
     </svg>
   `;
 
@@ -342,6 +317,16 @@ window.AcadiaUtils = (function () {
 
   function getIcon(name) {
     return ICONS[name] || ICONS.sparkle;
+  }
+
+  function icon(name, size) {
+    const px = Number(size) || 16;
+    const svg = getIcon(name);
+    return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;flex-shrink:0;" aria-hidden="true">${svg}</span>`;
+  }
+
+  function uid(prefix) {
+    return `${prefix || 'id'}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
   }
 
   function hydrateIcons(root) {
@@ -426,6 +411,8 @@ window.AcadiaUtils = (function () {
     WELCOME_SCENE_SVG,
     esc,
     getIcon,
+    icon,
+    uid,
     hydrateIcons,
     formatCurrency,
     formatDateISO,

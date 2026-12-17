@@ -379,3 +379,582 @@
   border-color: var(--accent-brand);
   background: var(--accent-brand-tint);
 }
+
+/* ---- Acadia Freemium SaaS 3-Tier Pricing Modal (PPT Slide 6) ---- */
+.modal-card.pricing-modal-card {
+  max-width: 880px;
+  padding: 24px 26px;
+}
+
+.pricing-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-right: 28px;
+}
+
+.billing-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  gap: 3px;
+}
+
+.billing-toggle-btn {
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.billing-toggle-btn.active {
+  background: var(--accent-academics);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(37, 40, 74, 0.2);
+}
+
+.pricing-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.pricing-tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-default);
+  background: var(--bg-surface);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pricing-tier-card.is-current {
+  box-shadow: 0 0 0 2px var(--accent-brand);
+}
+
+.pricing-tier-card.tier-plus {
+  background: var(--tier-plus-bg);
+  border-color: var(--border-strong);
+}
+
+.pricing-tier-card.tier-pro {
+  background: var(--tier-pro-bg);
+  border-color: var(--sidebar-border);
+  color: #FFFFFF;
+}
+
+.tier-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tier-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent-academics);
+}
+
+.tier-pro .tier-eyebrow {
+  color: #E8E6FA;
+}
+
+.tier-pro-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.tier-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.tier-price {
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.tier-pro .tier-price {
+  color: #FFFFFF;
+}
+
+.tier-period {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tier-pro .tier-period {
+  color: #D7D5F2;
+}
+
+.tier-subprice {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.tier-pro .tier-subprice {
+  color: #D7D5F2;
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.tier-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  flex: 1;
+  margin-bottom: 6px;
+}
+
+.tier-pro .tier-features {
+  color: #ECEBFA;
+}
+
+.tier-select-btn {
+  width: 100%;
+  margin-top: auto;
+}
+
+@media (max-width: 780px) {
+  .pricing-tiers-grid,
+  .pay-checkout-grid,
+  .pay-methods-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PLAN ENTITLEMENT LOCK GATES & SIDEBAR TIER BADGES
+   ========================================================================== */
+.nav-lock-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(207, 205, 239, 0.16);
+  color: #DDD9FA;
+  border: 1px solid rgba(207, 205, 239, 0.3);
+  flex-shrink: 0;
+}
+
+.tab-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+  border: 1px solid var(--border-strong);
+}
+
+.ws-tab-btn.active .tab-lock-pill {
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+  border-color: var(--border-strong);
+}
+
+.studio-tool-btn.active .tab-lock-pill,
+.gen-subtab-btn.active .tab-lock-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.plan-lock-gate {
+  width: 100%;
+  margin: 0;
+  padding: 36px var(--space-card-pad);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.plan-lock-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.plan-lock-title {
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.plan-lock-desc {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  max-width: 58ch;
+  line-height: 1.55;
+}
+
+.plan-lock-benefits-wrap {
+  width: 100%;
+  max-width: 720px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plan-lock-benefits-lead {
+  font-size: 0.74rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-brand-text);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.plan-lock-benefits {
+  width: 100%;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  font-size: 0.81rem;
+  color: var(--text-primary);
+}
+
+.plan-lock-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.45;
+}
+
+.plan-lock-benefits li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.plan-lock-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   SUBSCRIPTION PAYMENT CHECKOUT & RECEIPT INSIDE PRICING MODAL
+   ========================================================================== */
+.pay-checkout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
+}
+
+.pay-summary-card {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pay-summary-card.is-pro {
+  background: var(--tier-pro-bg);
+  color: #FFFFFF;
+  border-color: var(--sidebar-border);
+}
+
+.pay-summary-card.is-pro .optional-tag,
+.pay-summary-card.is-pro .pay-sum-row span {
+  color: #DFDDF6;
+}
+
+.pay-sum-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.pay-sum-total {
+  padding-top: 10px;
+  border-top: 1px solid rgba(107, 69, 176, 0.22);
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pay-method-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-default);
+  background: var(--bg-recessed);
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.pay-method-btn strong {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.pay-method-btn span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.pay-method-btn.active {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
+  box-shadow: 0 0 0 2px rgba(107, 69, 176, 0.14);
+}
+
+.pay-fields-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  margin-bottom: 12px;
+}
+
+.pay-error-banner {
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-finance-neg-tint);
+  color: var(--accent-finance-neg-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.billing-receipt-card {
+  max-width: 520px;
+  margin: 6px auto;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-recessed);
+  border: 1.5px solid #BBE5CB;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.receipt-rows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.profile-plan-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  /* Native Mobile Bottom-Sheet Modals (360–428px, 667–926px) */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card,
+  .modal-card.pricing-modal-card {
+    max-width: 100%;
+    width: 100%;
+    max-height: 88dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 22px 22px 0 0;
+    padding: 26px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-bottom: none;
+    animation: mobileSheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .modal-card::before {
+    content: "";
+    position: sticky;
+    top: -16px;
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: -12px auto 14px;
+  }
+
+  @keyframes mobileSheetUp {
+    from { opacity: 0; transform: translate3d(0, 42px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  .modal-close-btn {
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .modal-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+  }
+
+  .pricing-modal-head {
+    padding-right: 32px;
+    gap: 10px;
+  }
+
+  .billing-toggle {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Compact Phone Plan Lock Gate */
+  .plan-lock-gate {
+    padding: 24px 16px;
+    border-radius: 14px;
+    gap: 11px;
+  }
+
+  .plan-lock-title {
+    font-size: 1.08rem;
+  }
+
+  .plan-lock-desc {
+    font-size: 0.81rem;
+  }
+
+  .plan-lock-benefits-wrap {
+    padding: 14px;
+  }
+
+  .plan-lock-benefits {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .plan-lock-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .plan-lock-actions .btn {
+    width: 100%;
+  }
+
+  /* Progress Donut Compact Mobile Fit */
+  .progress-chart-box {
+    gap: 12px;
+  }
+
+  .donut-wrap {
+    width: 104px;
+    height: 104px;
+  }
+
+  .donut-wrap svg {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+@media (max-width: 374px) {
+  .progress-chart-box {
+    flex-direction: column;
+    align-items: center;
+  }
+  .progress-legend {
+    width: 100%;
+  }
+}

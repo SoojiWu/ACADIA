@@ -1,19 +1,24 @@
 /* ==========================================================================
-   AI ACADEMIC WORKSPACE STYLES — Doc Q&A, Study Kits & Speaking Coach
+   AI ACADEMIC WORKSPACE — Assistant, Doc Q&A, 4 Generators & Speech/Reading Coach
    ========================================================================== */
 
-/* Tab 1: Doc Context + Grounded Chat */
+/* Tab 1: Doc Context + AI Learning Assistant */
 .ai-qa-grid {
   display: grid;
-  grid-template-columns: 0.94fr 1.06fr;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .ai-left-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-gap);
+  height: 100%;
+}
+
+.ai-left-stack > :last-child {
+  flex: 1;
 }
 
 .doc-sync-row {
@@ -37,61 +42,63 @@
 }
 
 .doc-textarea {
-  min-height: 158px;
+  min-height: 152px;
   resize: vertical;
   font-size: 0.84rem;
   line-height: 1.55;
 }
 
-/* Thesis Milestone Compact Tracker */
-.thesis-list {
+.ai-quick-gen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ai-guided-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 10px;
 }
 
-.thesis-row {
+.ai-guided-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: var(--bg-recessed);
   border: 1px solid var(--border-default);
+  background: var(--bg-recessed);
+  text-align: left;
+  transition: all var(--transition-fast);
 }
 
-.thesis-row-info {
-  min-width: 0;
-  flex: 1;
+.ai-guided-btn:hover {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
 }
 
-.thesis-row-name {
+.ai-guided-btn strong {
+  display: block;
   font-size: 0.82rem;
   font-weight: 650;
   color: var(--text-primary);
 }
 
-.thesis-row-meta {
+.ai-guided-btn span {
+  display: block;
   font-size: 0.72rem;
   color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.thesis-status-select {
-  width: auto;
-  min-width: 142px;
-  padding: 5px 8px;
-  font-size: 0.76rem;
-  font-weight: 600;
+  margin-top: 1px;
 }
 
 /* Grounded Chat Card */
 .ai-chat-card {
   display: flex;
   flex-direction: column;
-  min-height: 540px;
+  min-height: 570px;
 }
 
 .ai-prompt-chips {
@@ -103,8 +110,8 @@
 
 .ai-chat-feed {
   flex: 1;
-  min-height: 310px;
-  max-height: 410px;
+  min-height: 330px;
+  max-height: 430px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -117,11 +124,11 @@
 }
 
 .chat-bubble {
-  max-width: 90%;
+  max-width: 92%;
   padding: 10px 13px;
   border-radius: var(--radius-md);
   font-size: 0.85rem;
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
 .chat-bubble.assistant {
@@ -152,24 +159,51 @@
   gap: 8px;
 }
 
-/* Tab 2: Study Kit & Quiz */
+/* Tab 2: 4 AI Study Generators (Summary, Flashcards, Quiz, Reviewer) */
 .kit-gen-card {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-gap);
 }
 
 .kit-gen-grid {
   display: grid;
   grid-template-columns: 1.4fr 0.7fr auto;
-  gap: 10px;
+  gap: 12px;
   align-items: end;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.kit-workspace-grid {
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 16px;
-  align-items: start;
+.gen-subtabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-gap);
+}
+
+.gen-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 650;
+  transition: all var(--transition-fast);
+}
+
+.gen-subtab-btn:hover {
+  border-color: var(--accent-brand);
+  color: var(--accent-brand-text);
+}
+
+.gen-subtab-btn.active {
+  background: var(--accent-brand);
+  border-color: var(--accent-brand);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
 }
 
 .kit-bullets-list {
@@ -180,12 +214,12 @@
 }
 
 .kit-bullet-item {
-  padding: 9px 12px;
+  padding: 10px 13px;
   border-radius: var(--radius-sm);
   background: var(--bg-recessed);
   border: 1px solid var(--border-default);
-  font-size: 0.83rem;
-  line-height: 1.48;
+  font-size: 0.84rem;
+  line-height: 1.5;
   color: var(--text-primary);
 }
 
@@ -195,17 +229,113 @@
   flex-wrap: wrap;
 }
 
-.kit-deck-banner {
-  margin-top: 14px;
-  padding: 13px 14px;
-  border-radius: var(--radius-md);
+/* Interactive 3D Flashcards inside AI Workspace */
+.ai-fc-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
+}
+
+.fc-stage {
+  perspective: 1100px;
+  margin: 14px 0;
+}
+
+.fc-card-3d {
+  position: relative;
+  width: 100%;
+  min-height: 230px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.fc-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: 1px solid var(--border-default);
+}
+
+.fc-face-front {
+  background: var(--bg-recessed);
+}
+
+.fc-face-back {
   background: var(--accent-brand-tint);
-  border: 1px solid #DDD1FA;
+  border-color: var(--accent-brand);
+  transform: rotateY(180deg);
+}
+
+.fc-face-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-brand-text);
+  margin-bottom: 10px;
+}
+
+.fc-face-text {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--text-primary);
+  max-width: 520px;
+}
+
+.fc-face-hint {
+  margin-top: 14px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.fc-controls-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+.fc-deck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 290px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.fc-deck-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-recessed);
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fc-deck-item.active {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
 }
 
 /* Practice Quiz Cards */
@@ -223,7 +353,7 @@
 }
 
 .quiz-q-title {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 650;
   color: var(--text-primary);
   line-height: 1.45;
@@ -299,12 +429,48 @@
   color: var(--text-secondary);
 }
 
-/* Tab 3: Speaking & Defense Coach */
+/* AI Reviewer Generator */
+.reviewer-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reviewer-section-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+}
+
+.reviewer-section-box h4 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-brand-text);
+  margin-bottom: 8px;
+}
+
+.reviewer-terms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reviewer-term-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* Tab 3: AI Speech Coach & AI Reading Coach */
 .speak-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gap);
+  align-items: stretch;
 }
 
 .speak-prompt-box {
@@ -313,6 +479,13 @@
   background: var(--bg-recessed);
   border: 1px solid var(--border-default);
   margin: 12px 0;
+}
+
+.impromptu-config-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .speak-stage-row {
@@ -325,6 +498,7 @@
   background: var(--sidebar-gradient);
   color: #FFFFFF;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .speak-timer-val {
@@ -345,17 +519,17 @@
   width: 4px;
   height: 8px;
   border-radius: 4px;
-  background: rgba(229, 222, 250, 0.45);
+  background: rgba(207, 205, 239, 0.45);
   transition: height 0.18s ease, background 0.18s ease;
 }
 
 .waveform-bars.active .waveform-bar {
-  background: #D96B43;
+  background: var(--accent-brand);
   animation: wavePulse 0.9s ease-in-out infinite;
 }
 
 .waveform-bars.active .waveform-bar:nth-child(2n) {
-  background: #A78BFA;
+  background: var(--accent-gold-light);
   animation-delay: 0.15s;
 }
 
@@ -389,7 +563,7 @@
 }
 
 .speak-metric-val {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 750;
   margin-top: 2px;
   color: var(--text-primary);
@@ -402,7 +576,7 @@
   border: 1px solid var(--border-default);
   font-size: 0.85rem;
   line-height: 1.65;
-  min-height: 110px;
+  min-height: 98px;
   margin-bottom: 12px;
 }
 
@@ -417,16 +591,141 @@
   font-size: 0.82rem;
 }
 
+.pronounce-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.pronounce-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.pronounce-chip:hover {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
+}
+
+.pronounce-chip small {
+  color: var(--accent-brand-text);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.reading-passage-box {
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  font-size: 0.9rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+  margin: 10px 0 12px;
+}
+
 @media (max-width: 1080px) {
   .ai-qa-grid,
-  .kit-workspace-grid,
-  .speak-grid {
+  .ai-fc-layout,
+  .speak-grid,
+  .reviewer-terms-grid {
     grid-template-columns: 1fr;
   }
-  .kit-gen-grid {
-    grid-template-columns: 1fr;
-  }
+  .kit-gen-grid,
   .quiz-options-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Dedicated Phone AI Workspace UX (360–428px, 667–926px) */
+@media (max-width: 640px) {
+  .ai-chat-card {
+    min-height: 420px;
+  }
+  .ai-chat-feed {
+    min-height: 230px;
+    max-height: 310px;
+    padding: 10px;
+  }
+  .chat-bubble {
+    max-width: 96%;
+    font-size: 0.82rem;
+  }
+
+  /* Horizontally Swipeable Quick Prompts & Generator Subtabs */
+  .ai-prompt-chips,
+  .gen-subtabs-bar {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .ai-prompt-chips::-webkit-scrollbar,
+  .gen-subtabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .ai-prompt-chips .tool-chip-btn,
+  .gen-subtab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .ai-quick-gen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ai-quick-gen-grid .btn {
+    padding: 8px 8px;
+    font-size: 0.74rem;
+  }
+
+  .fc-card-3d {
+    min-height: 204px;
+  }
+  .fc-face {
+    padding: 18px 16px;
+  }
+  .fc-face-text {
+    font-size: 0.92rem;
+  }
+
+  /* Keep 2x2 Speech Metrics & 2-Up Impromptu Duration Controls Compact */
+  .speak-metrics-grid,
+  .impromptu-config-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .speak-stage-row {
+    padding: 11px 12px;
+  }
+  .speak-timer-val {
+    font-size: 1.32rem;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 700px) {
+  .ai-chat-card {
+    min-height: 360px;
+  }
+  .ai-chat-feed {
+    min-height: 195px;
+    max-height: 255px;
+  }
+  .doc-textarea {
+    min-height: 116px;
   }
 }
