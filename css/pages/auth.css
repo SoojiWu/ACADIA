@@ -1,0 +1,993 @@
+/* ==========================================================================
+   STUDENT ACCOUNT PORTAL STYLES — Fixed-Frame Auth & Live Crest/Bunny Stage
+   ========================================================================== */
+
+/* Left Editorial Royal Plum Stage */
+.auth-editorial-rail {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  color: #FFFFFF;
+  background: var(--sidebar-gradient);
+}
+
+/* Soft Ambient Gold & Violet Aura */
+.auth-editorial-rail::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230, 192, 104, 0.16) 0%, rgba(109, 40, 217, 0.14) 42%, rgba(41, 14, 67, 0) 72%);
+  pointer-events: none;
+}
+
+.auth-rail-top,
+.live-emblem-center {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-rail-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Center Interactive Live Crest + Bunny Showcase */
+.live-emblem-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.live-emblem-stage {
+  position: relative;
+  width: 316px;
+  height: 298px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Pulsing Champagne Gold Halo Ring behind Crest */
+.crest-halo-ring {
+  position: absolute;
+  width: 272px;
+  height: 272px;
+  border-radius: 50%;
+  border: 1px solid rgba(230, 192, 104, 0.24);
+  background: radial-gradient(circle, rgba(230, 192, 104, 0.14) 0%, rgba(230, 192, 104, 0) 68%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  pointer-events: none;
+}
+
+.crest-halo-ring::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px dashed rgba(230, 192, 104, 0.2);
+  animation: crestOrbitSpin 38s linear infinite;
+}
+
+@keyframes crestOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Live Interactive Crest Container */
+.live-crest-wrap {
+  position: relative;
+  width: 252px;
+  height: 252px;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  filter: drop-shadow(0 16px 32px rgba(15, 4, 28, 0.45));
+  will-change: transform;
+}
+
+.acadia-crest-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.crest-star-top {
+  transform-origin: 180px 75px;
+  animation: starTwinkle 4s ease-in-out infinite;
+}
+
+.crest-star-bottom {
+  transform-origin: 180px 310px;
+  animation: starTwinkle 4s ease-in-out infinite 1.4s;
+}
+
+.crest-laurel-left {
+  transform-origin: 126px 266px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crest-laurel-right {
+  transform-origin: 234px 266px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crest-sparkles .spark-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.35s ease;
+}
+
+@keyframes starTwinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.94; }
+  50% { transform: scale(1.12) rotate(8deg); opacity: 1; }
+}
+
+/* Interactive Bunny Mascot Perched on Crest Foreground */
+.live-bunny-wrap {
+  position: absolute;
+  right: -6px;
+  bottom: 0;
+  width: 126px;
+  height: 130px;
+  z-index: 4;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 10px 18px rgba(16, 4, 30, 0.42));
+  will-change: transform;
+}
+
+.live-bunny-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.bunny-body-group {
+  transform-origin: 90px 160px;
+  animation: bunnyBreathe 3.4s ease-in-out infinite;
+}
+
+.bunny-ear-left {
+  transform-origin: 75px 70px;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bunny-ear-right {
+  transform-origin: 105px 70px;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bunny-head-group {
+  transform-origin: 90px 92px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bunny-pupil-left,
+.bunny-pupil-right {
+  transition: transform 0.1s linear;
+}
+
+.bunny-eyes-open {
+  transform-origin: 90px 84.5px;
+  transition: opacity 0.16s ease, transform 0.12s ease;
+}
+
+.bunny-eyes-open.blinking {
+  transform: scaleY(0.08);
+}
+
+.bunny-eyes-happy,
+.bunny-smile-arc,
+.bunny-hover-sparkles,
+.bunny-sparkle-dot {
+  transition: opacity 0.22s ease, transform 0.25s ease;
+}
+
+.bunny-blush {
+  transition: opacity 0.25s ease;
+}
+
+.bunny-book-group {
+  transform-origin: 90px 145px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bunnyBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes bunnyEarWiggleL {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+@keyframes bunnyEarWiggleR {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(28deg); }
+}
+
+@keyframes bunnyJoyHop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-14px) scale(1.06); }
+  68% { transform: translateY(2px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Proximity States: far -> near -> close -> hover -> privacy */
+.live-emblem-stage[data-proximity="far"] .bunny-ear-left { transform: rotate(-4deg); }
+.live-emblem-stage[data-proximity="far"] .bunny-ear-right { transform: rotate(4deg); }
+
+.live-emblem-stage[data-proximity="near"] .crest-halo-ring {
+  transform: scale(1.04);
+  border-color: rgba(230, 192, 104, 0.44);
+  box-shadow: 0 0 36px rgba(230, 192, 104, 0.16);
+}
+.live-emblem-stage[data-proximity="near"] .crest-laurel-left { transform: rotate(-2.5deg); }
+.live-emblem-stage[data-proximity="near"] .crest-laurel-right { transform: rotate(2.5deg); }
+.live-emblem-stage[data-proximity="near"] .bunny-ear-left { transform: rotate(-11deg) translateY(-1px); }
+.live-emblem-stage[data-proximity="near"] .bunny-ear-right { transform: rotate(11deg) translateY(-1px); }
+.live-emblem-stage[data-proximity="near"] .bunny-blush { opacity: 0.78; }
+.live-emblem-stage[data-proximity="near"] .bunny-book-group { transform: translateY(-2px); }
+
+.live-emblem-stage[data-proximity="close"] .crest-halo-ring {
+  transform: scale(1.08);
+  border-color: rgba(230, 192, 104, 0.68);
+  box-shadow: 0 0 54px rgba(230, 192, 104, 0.28);
+}
+.live-emblem-stage[data-proximity="close"] .crest-laurel-left { transform: rotate(-5deg) scale(1.02); }
+.live-emblem-stage[data-proximity="close"] .crest-laurel-right { transform: rotate(5deg) scale(1.02); }
+.live-emblem-stage[data-proximity="close"] .crest-sparkles .spark-dot { opacity: 0.88; transform: scale(1.1); }
+.live-emblem-stage[data-proximity="close"] .bunny-ear-left { transform: rotate(-18deg) translateY(-3px); }
+.live-emblem-stage[data-proximity="close"] .bunny-ear-right { transform: rotate(18deg) translateY(-3px); }
+.live-emblem-stage[data-proximity="close"] .bunny-blush { opacity: 0.95; }
+.live-emblem-stage[data-proximity="close"] .bunny-sparkle-dot { opacity: 1; }
+.live-emblem-stage[data-proximity="close"] .bunny-smile-arc { opacity: 0.9; }
+.live-emblem-stage[data-proximity="close"] .bunny-book-group { transform: translateY(-5px) rotate(-2deg); }
+
+.live-emblem-stage[data-proximity="hover"] .crest-halo-ring {
+  transform: scale(1.12);
+  border-color: rgba(244, 215, 136, 0.88);
+  box-shadow: 0 0 68px rgba(230, 192, 104, 0.38);
+}
+.live-emblem-stage[data-proximity="hover"] .crest-laurel-left { transform: rotate(-6.5deg) scale(1.03); }
+.live-emblem-stage[data-proximity="hover"] .crest-laurel-right { transform: rotate(6.5deg) scale(1.03); }
+.live-emblem-stage[data-proximity="hover"] .crest-sparkles .spark-dot { opacity: 1; transform: scale(1.25) rotate(16deg); }
+.live-emblem-stage[data-proximity="hover"] .crest-star-top { animation-duration: 1.5s; }
+.live-emblem-stage[data-proximity="hover"] .bunny-eyes-open { opacity: 0; }
+.live-emblem-stage[data-proximity="hover"] .bunny-eyes-happy { opacity: 1; }
+.live-emblem-stage[data-proximity="hover"] .bunny-smile-arc { opacity: 1; }
+.live-emblem-stage[data-proximity="hover"] .bunny-blush { opacity: 1; }
+.live-emblem-stage[data-proximity="hover"] .bunny-hover-sparkles { opacity: 1; }
+.live-emblem-stage[data-proximity="hover"] .bunny-ear-left { animation: bunnyEarWiggleL 0.65s ease-in-out infinite; }
+.live-emblem-stage[data-proximity="hover"] .bunny-ear-right { animation: bunnyEarWiggleR 0.65s ease-in-out infinite; }
+.live-emblem-stage[data-proximity="hover"] .bunny-book-group { transform: translateY(-7px) scale(1.03); }
+
+.live-emblem-stage[data-proximity="privacy"] .bunny-book-group {
+  transform: translateY(-42px) scale(1.06);
+}
+.live-emblem-stage[data-proximity="privacy"] .bunny-ear-left { transform: rotate(-24deg); }
+.live-emblem-stage[data-proximity="privacy"] .bunny-ear-right { transform: rotate(24deg); }
+.live-emblem-stage[data-proximity="privacy"] .bunny-blush { opacity: 0.9; }
+
+.live-emblem-stage.is-hopping .live-bunny-wrap {
+  animation: bunnyJoyHop 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.emblem-caption-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.emblem-wordmark-title {
+  font-family: var(--font-serif);
+  font-size: 1.72rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #FFFDF8;
+  line-height: 1.1;
+}
+
+.emblem-tagline {
+  font-size: 0.84rem;
+  color: var(--sidebar-text-soft);
+  letter-spacing: 0.01em;
+}
+
+/* Right Clutter-Free Form Column — Locked Uniform Card Size Across Tabs */
+.auth-workspace-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 32px;
+  background: var(--bg-canvas);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 456px;
+  height: 622px;
+  min-height: 622px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-top: 3px solid var(--accent-gold);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  padding: 24px 28px 22px;
+}
+
+/* Segmented Mode Switcher */
+.auth-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 18px;
+  flex-shrink: 0;
+}
+
+.auth-seg-tab {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+
+.auth-seg-tab:hover {
+  color: var(--text-primary);
+}
+
+.auth-seg-tab.active {
+  background: var(--bg-surface);
+  color: var(--accent-brand-text);
+  box-shadow: 0 2px 6px rgba(41, 14, 67, 0.08);
+}
+
+.auth-card-head {
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.auth-title {
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.22;
+  margin-bottom: 3px;
+}
+
+.auth-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Status Banner Alert */
+.auth-alert {
+  margin-bottom: 10px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-finance-neg-tint);
+  color: var(--accent-finance-neg-text);
+  border: 1px solid rgba(200, 50, 50, 0.24);
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.auth-alert.success {
+  background: var(--accent-finance-pos-tint);
+  color: var(--accent-finance-pos-text);
+  border-color: rgba(21, 128, 61, 0.24);
+}
+
+/* Fixed-Space Middle Stage keeps card height identical between Sign In & Register */
+.auth-form-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Compact 2-Step Indicator */
+.reg-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.reg-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.reg-step-num {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.reg-step-pill.active {
+  color: var(--accent-brand-text);
+}
+
+.reg-step-pill.active .reg-step-num {
+  background: var(--accent-brand);
+  border-color: var(--accent-brand);
+  color: #FFFFFF;
+}
+
+.reg-step-pill.done {
+  color: var(--accent-finance-pos-text);
+}
+
+.reg-step-pill.done .reg-step-num {
+  background: var(--accent-finance-pos);
+  border-color: var(--accent-finance-pos);
+  color: #FFFFFF;
+}
+
+.reg-step-line {
+  flex: 1;
+  height: 1.5px;
+  background: var(--border-default);
+}
+
+.reg-step-line.done {
+  background: var(--accent-finance-pos);
+}
+
+/* Form Layout & Field Validation */
+.auth-form,
+.reg-step-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+#login-form {
+  gap: 15px;
+}
+
+.auth-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.has-pw-toggle {
+  padding-right: 38px;
+}
+
+.auth-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.form-input.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--accent-finance-neg);
+  box-shadow: 0 0 0 3px rgba(200, 50, 50, 0.12);
+}
+
+.field-error {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-finance-neg-text);
+}
+
+.caps-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-gold-tint);
+  color: var(--accent-gold-text);
+  font-size: 0.71rem;
+  font-weight: 650;
+  width: fit-content;
+}
+
+/* Sleek Single-Line Password Strength Indicator */
+.pw-strength-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -2px;
+}
+
+.pw-strength-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.pw-bar {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: #E2DAE9;
+  transition: background var(--transition-fast);
+}
+
+.pw-bar.level-1 { background: var(--accent-finance-neg); }
+.pw-bar.level-2 { background: var(--accent-gold); }
+.pw-bar.level-3 { background: var(--accent-brand); }
+.pw-bar.level-4 { background: var(--accent-finance-pos); }
+
+.pw-strength-label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--text-muted);
+  min-width: 48px;
+  min-height: 15px;
+  line-height: 15px;
+  text-align: right;
+}
+
+/* Checkbox & Submit Actions */
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent-brand);
+  flex-shrink: 0;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  padding: 10px 18px;
+  font-size: 0.9rem;
+}
+
+.reg-step-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Anchored Bottom SSO & Footer */
+.auth-card-bottom {
+  margin-top: auto;
+  padding-top: 14px;
+  flex-shrink: 0;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 550;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-default);
+}
+
+.sso-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sso-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.sso-btn:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-gold);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.sso-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.auth-card-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+}
+
+.auth-demo-link {
+  color: var(--accent-gold-text);
+  font-weight: 650;
+  font-size: 0.79rem;
+}
+
+.auth-demo-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .auth-editorial-rail {
+    padding: 16px 20px;
+    gap: 8px;
+  }
+  .live-emblem-center {
+    flex-direction: row;
+    text-align: left;
+    justify-content: center;
+    gap: 14px;
+    padding-bottom: 0;
+  }
+  .live-emblem-stage {
+    width: 142px;
+    height: 132px;
+    flex-shrink: 0;
+  }
+  .crest-halo-ring {
+    width: 122px;
+    height: 122px;
+  }
+  .live-crest-wrap {
+    width: 114px;
+    height: 114px;
+  }
+  .live-bunny-wrap {
+    width: 62px;
+    height: 64px;
+    right: -4px;
+    bottom: -2px;
+  }
+  .emblem-caption-block {
+    align-items: flex-start;
+  }
+  .emblem-wordmark-title {
+    font-size: 1.3rem;
+  }
+  .emblem-tagline {
+    font-size: 0.78rem;
+  }
+  .auth-workspace-side {
+    padding: 18px 16px 24px;
+  }
+  .auth-card {
+    height: auto;
+    min-height: 0;
+    padding: 20px 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-grid-2,
+  .sso-grid {
+    grid-template-columns: 1fr;
+  }
+  .reg-step-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   60FPS GPU-ONLY SLIDE-THROUGH LOADER & WARP TRANSITION (ZERO REFLOW / BLUR)
+   ========================================================================== */
+
+/* Dedicated GPU Curtain Backdrop (slides via scaleX/scaleY — zero layout reflow) */
+.warp-curtain-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  pointer-events: none;
+  background: var(--sidebar-gradient);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale3d(0.43, 1, 1);
+  transform-origin: left center;
+  will-change: transform;
+  contain: strict;
+}
+
+.warp-curtain-bg.is-pinned {
+  opacity: 1;
+  visibility: visible;
+}
+
+.warp-curtain-bg.is-expanded {
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale3d(1, 1, 1) !important;
+}
+
+/* Lightweight Vector Starlight Tunnel (GPU transform + opacity only) */
+.warp-tunnel-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5001;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  contain: strict;
+  transition: opacity 0.3s ease;
+}
+
+.warp-rays-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96vmax;
+  height: 96vmax;
+  transform: translate3d(-50%, -50%, 0) scale3d(0.45, 0.45, 1) rotate(0deg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.warp-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(230, 192, 104, 0.52);
+  transform: translate3d(-50%, -50%, 0) scale3d(0.75, 0.75, 1);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Fixed-Height Loading Indicator (NO max-height animation — GPU opacity + translate3d) */
+.warp-loader-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 216px;
+  height: 40px;
+  margin-top: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 8px, 0);
+  will-change: transform, opacity;
+  transition: opacity 0.28s ease 0.1s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.warp-progress-track {
+  width: 100%;
+  height: 3.5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.warp-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #E6C068 0%, #FFF3C4 55%, #C69538 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.warp-status-text {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent-gold-light);
+}
+
+/* Lightweight Warm Parchment Warp Veil (opacity-only bloom) */
+.warp-flash-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(circle at 50% 50%, #FFFDF8 0%, #FAF8F5 62%, #EAD7A4 100%);
+  will-change: opacity;
+  transition: opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.warp-flash-veil.active {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* STAGE 1: GPU Slide-Through Curtain + Emblem Glide to Exact Center */
+.student-auth-shell.is-entering {
+  overflow: hidden;
+}
+
+.student-auth-shell.is-entering .auth-workspace-side {
+  opacity: 0;
+  transform: translate3d(28px, 0, 0);
+  transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.student-auth-shell.is-entering .auth-editorial-rail {
+  background: transparent;
+  overflow: visible;
+  z-index: 5002;
+}
+
+.student-auth-shell.is-entering .auth-editorial-rail::before {
+  opacity: 0;
+}
+
+.student-auth-shell.is-entering .auth-rail-top {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+/* Strip CSS drop-shadow filters during animation for pure GPU raster speed */
+.student-auth-shell.is-entering .live-crest-wrap,
+.student-auth-shell.is-entering .live-bunny-wrap {
+  filter: none;
+}
+
+.student-auth-shell.is-entering .live-emblem-center {
+  position: relative;
+  z-index: 5003;
+  will-change: transform, opacity;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(var(--glide-x, 0px), var(--glide-y, 0px), 0) scale3d(1.06, 1.06, 1);
+}
+
+.student-auth-shell.is-entering .warp-loader-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.student-auth-shell.is-entering .warp-progress-fill {
+  transform: scaleX(0.9);
+}
+
+.student-auth-shell.is-entering .warp-tunnel-layer {
+  visibility: visible;
+  opacity: 1;
+}
+
+.student-auth-shell.is-entering .warp-rays-svg {
+  animation: warpChargeSpin 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.student-auth-shell.is-entering .warp-ring.r1 {
+  animation: warpRingPulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.student-auth-shell.is-entering .warp-ring.r2 {
+  animation: warpRingPulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.4s infinite;
+}
+
+/* STAGE 2 & 3: Zero-Blur Hyperspace Warp Zoom */
+.student-auth-shell.is-warping .warp-progress-fill {
+  transform: scaleX(1);
+  transition: transform 0.14s linear;
+}
+
+.student-auth-shell.is-warping .warp-rays-svg {
+  animation: warpHyperBurst 0.34s cubic-bezier(0.55, 0.05, 0.9, 0.25) forwards;
+}
+
+.student-auth-shell.is-warping .live-emblem-center {
+  transition: transform 0.34s cubic-bezier(0.55, 0.05, 0.85, 0.2), opacity 0.28s ease-in;
+  transform: translate3d(var(--glide-x, 0px), var(--glide-y, 0px), 0) scale3d(1.88, 1.88, 1);
+  opacity: 0;
+}
+
+@keyframes warpChargeSpin {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.45, 0.45, 1) rotate(0deg);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.06, 1.06, 1) rotate(16deg);
+    opacity: 0.88;
+  }
+}
+
+@keyframes warpRingPulse {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.75, 0.75, 1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(3.1, 3.1, 1);
+    opacity: 0;
+  }
+}
+
+@keyframes warpHyperBurst {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.06, 1.06, 1) rotate(16deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(2.5, 2.5, 1) rotate(42deg);
+    opacity: 0.15;
+  }
+}
+
+/* End of auth page styles */

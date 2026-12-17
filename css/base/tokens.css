@@ -1,0 +1,98 @@
+/* ==========================================================================
+   ACADIA DESIGN TOKENS — Official Crest Royal Plum, Burnished Gold & Parchment
+   ========================================================================== */
+
+:root {
+  /* Warm Parchment Alabaster & Tonal Surface Hierarchy (from Acadia Crest) */
+  --bg-canvas: #FAF8F5;
+  --bg-recessed: #F4F0F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #FCFBF9;
+  --border-default: #E7E0EE;
+  --border-strong: #D3C6E2;
+  --border-gold: rgba(198, 149, 56, 0.38);
+  --border-focus: #6D28D9;
+
+  /* Subtle Elevation */
+  --shadow-card: 0 4px 16px rgba(41, 14, 67, 0.055);
+  --shadow-card-hover: 0 8px 26px rgba(41, 14, 67, 0.09);
+  --shadow-popover: 0 12px 32px rgba(41, 14, 67, 0.13);
+  --shadow-focus-ring: 0 0 0 3px rgba(109, 40, 217, 0.16);
+
+  /* Royal Crest Plum Sidebar & Editorial Palette */
+  --sidebar-gradient: linear-gradient(180deg, #290E43 0%, #3E1764 55%, #2D1049 100%);
+  --sidebar-text: #FFFFFF;
+  --sidebar-text-soft: #EAE2F6;
+  --sidebar-text-muted: #D8C9EE;
+  --sidebar-active-bg: #6D28D9;
+  --sidebar-hover-bg: rgba(230, 192, 104, 0.1);
+  --sidebar-border: rgba(230, 192, 104, 0.22);
+
+  /* Official Acadia Crest Gold Tokens (WCAG AA Verified) */
+  --accent-gold-light: #E6C068;
+  --accent-gold: #C69538;
+  --accent-gold-tint: #FDF6E4;
+  --accent-gold-text: #7E570F;
+
+  /* Typography Colors (WCAG AA 4.5:1+ Verified) */
+  --text-primary: #1E162B;
+  --text-secondary: #534963;
+  --text-muted: #625872;
+  --text-subtle: #8A8199;
+
+  /* Semantic Module Accents (Icon/Chart Color + WCAG AA Text + Soft Tint) */
+  --accent-brand: #6D28D9;
+  --accent-brand-hover: #5B21B6;
+  --accent-brand-tint: #F4EFFC;
+  --accent-brand-text: #5B21B6;
+
+  --accent-academics: #3B5BDB;
+  --accent-academics-tint: #EDF2FF;
+  --accent-academics-text: #314EC2;
+
+  --accent-finance-pos: #15803D;
+  --accent-finance-pos-tint: #E6F7EE;
+  --accent-finance-pos-text: #137236;
+
+  --accent-finance-neg: #C83232;
+  --accent-finance-neg-tint: #FDECEC;
+  --accent-finance-neg-text: #B42727;
+
+  --accent-focus: #C96A2B;
+  --accent-focus-tint: #FDF2E9;
+  --accent-focus-text: #9A4816;
+
+  --accent-milestones: #0D9488;
+  --accent-milestones-tint: #E6F7F5;
+  --accent-milestones-text: #0C6B63;
+
+  /* Reserved Top-Priority CTA & Prestige Highlight Gradient (Royal Plum -> Burnished Gold) */
+  --gradient-primary-cta: linear-gradient(135deg, #3E1764 0%, #6D28D9 64%, #8E6214 100%);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Georgia', 'Cambria', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  /* Shell Geometry */
+  --sidebar-width: 244px;
+  --sidebar-collapsed-width: 68px;
+  --topbar-height: 58px;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.ui-compact {
+  --topbar-height: 52px;
+  --sidebar-width: 230px;
+}

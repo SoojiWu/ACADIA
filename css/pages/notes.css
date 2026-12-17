@@ -1,0 +1,361 @@
+/* ==========================================================================
+   NOTES, 3D FLASHCARDS & STUDY HUB PAGE STYLES
+   ========================================================================== */
+
+.notebook-3pane {
+  display: grid;
+  grid-template-columns: 236px 244px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.notebook-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gpa-caption {
+  font-size: 0.74rem;
+  color: var(--accent-academics-text);
+  font-weight: 650;
+}
+
+.subject-folder-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.subject-folder-item:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+.subject-folder-item.active {
+  background: var(--accent-academics-tint);
+  border-color: var(--accent-academics);
+}
+
+.sub-meta-line {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-academics-text);
+}
+
+.sub-name-line {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.course-props-grid {
+  padding: 9px 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.note-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 360px;
+}
+
+.note-list-item {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.note-list-item.active {
+  background: var(--accent-brand-tint);
+  border-color: var(--accent-brand);
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  margin-bottom: 10px;
+}
+
+.rich-note-surface {
+  min-height: 320px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.91rem;
+  line-height: 1.65;
+  outline: none;
+}
+
+.rich-note-surface:focus {
+  border-color: var(--accent-brand);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.rich-note-surface h3 {
+  margin: 8px 0 6px;
+}
+
+.rich-note-surface ul,
+.rich-note-surface ol {
+  padding-left: 20px;
+  margin: 6px 0 10px;
+}
+.rich-note-surface ul { list-style: disc; }
+.rich-note-surface ol { list-style: decimal; }
+
+.rich-note-surface blockquote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent-brand);
+  background: var(--accent-brand-tint);
+  border-radius: 0 6px 6px 0;
+}
+
+.note-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.add-course-form {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-course-row {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  gap: 6px;
+}
+
+/* 3D Flashcards Tab */
+.flashcards-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  gap: 14px;
+  align-items: start;
+}
+
+.flashcards-stage-card {
+  text-align: center;
+}
+
+.flashcard-scene {
+  max-width: 580px;
+  height: 236px;
+  margin: 14px auto;
+  perspective: 1100px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard-scene.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.flashcard-front {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-default);
+}
+
+.flashcard-back {
+  background: var(--sidebar-gradient);
+  color: #FFFFFF;
+  transform: rotateY(180deg);
+}
+
+.flashcard-actions-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.deck-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.deck-queue-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+.deck-queue-item.active {
+  background: var(--accent-brand-tint);
+  border-color: var(--accent-brand);
+}
+
+/* Study Hub & Active Peers Tab (Relocated from Dashboard Right Rail) */
+.study-hub-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.peers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.peer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+}
+
+.peer-avatar {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sidebar-gradient);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.peer-status-dot {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-finance-pos);
+  border: 2px solid var(--bg-surface);
+}
+
+.peer-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.peer-name {
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.peer-topic {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.community-guides-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-preview-pre {
+  white-space: pre-wrap;
+  font-family: var(--font-sans);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.82rem;
+  line-height: 1.58;
+  margin-top: 8px;
+}
+
+@media (max-width: 1120px) {
+  .notebook-3pane {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .notebook-3pane > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .notebook-3pane,
+  .flashcards-grid,
+  .study-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}

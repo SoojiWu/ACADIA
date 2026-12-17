@@ -1,0 +1,247 @@
+/* ==========================================================================
+   PLANNER, KANBAN BOARD & POMODORO FOCUS TIMER PAGE STYLES
+   ========================================================================== */
+
+/* Calendar Tab */
+.planner-cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.full-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.full-cal-head {
+  text-align: center;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 6px 0;
+  background: var(--bg-recessed);
+  border-radius: var(--radius-xs);
+}
+
+.full-cal-cell {
+  min-height: 78px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.full-cal-cell:hover:not(.empty) {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+.full-cal-cell.empty {
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.45;
+  cursor: default;
+}
+
+.full-cal-cell.selected {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent-brand);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.cal-day-num {
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.cal-chip {
+  display: block;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--accent-academics-tint);
+  color: var(--accent-academics-text);
+  font-size: 0.67rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agenda-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.agenda-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+}
+
+.agenda-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Kanban Board Tab */
+.kanban-add-form {
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.7fr 0.8fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.kanban-col {
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 360px;
+}
+
+.kanban-col.drag-over {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
+}
+
+.kanban-task-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: grab;
+}
+
+.kanban-task-card:active {
+  cursor: grabbing;
+}
+
+.kanban-card-actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-default);
+  flex-wrap: wrap;
+}
+
+/* Focus Timer Cockpit Tab */
+.pomo-cockpit-grid {
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.pomo-stage {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pomo-ring-box {
+  position: relative;
+  width: 216px;
+  height: 216px;
+  margin: 6px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pomo-time-display {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.pomo-clock-digits {
+  font-size: 2.65rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pomo-controls-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pomo-settings-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 12px;
+  text-align: left;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+}
+
+.pomo-dur-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.pomo-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pomo-history-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-recessed);
+}
+
+@media (max-width: 1080px) {
+  .planner-cal-layout,
+  .pomo-cockpit-grid {
+    grid-template-columns: 1fr;
+  }
+  .kanban-add-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+}

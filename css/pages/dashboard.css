@@ -1,0 +1,167 @@
+/* ==========================================================================
+   DASHBOARD PAGE STYLES — Calm, Decluttered Overview Layout
+   ========================================================================== */
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 16px;
+  align-items: start;
+}
+
+.dashboard-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dashboard-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Clean Welcome Hero Card */
+.welcome-banner {
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 172px;
+  gap: 18px;
+  align-items: center;
+}
+
+.welcome-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.welcome-greeting-chip {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.welcome-heading {
+  font-size: 1.46rem;
+  font-weight: 750;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.welcome-heading span {
+  color: var(--accent-brand);
+}
+
+.welcome-sub {
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+/* Streamlined Continue Learning Strip (Single Primary Action Button) */
+.continue-learning-bar {
+  margin-top: 6px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.continue-info {
+  flex: 1;
+  min-width: 190px;
+}
+
+.continue-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-brand-text);
+}
+
+.continue-course-name {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  margin: 2px 0 6px;
+}
+
+.continue-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.continue-pct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.welcome-illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-illustration svg {
+  width: 100%;
+  max-width: 168px;
+  height: auto;
+}
+
+/* Spacious Today's Priorities Card */
+.priorities-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.priority-add-form {
+  display: flex;
+  gap: 8px;
+}
+
+.priority-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.priority-empty {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+}
+
+@media (max-width: 1120px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-side-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .welcome-banner,
+  .dashboard-side-col {
+    grid-template-columns: 1fr;
+  }
+  .welcome-illustration {
+    display: none;
+  }
+}

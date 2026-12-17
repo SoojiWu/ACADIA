@@ -1,0 +1,432 @@
+/* ==========================================================================
+   AI ACADEMIC WORKSPACE STYLES — Doc Q&A, Study Kits & Speaking Coach
+   ========================================================================== */
+
+/* Tab 1: Doc Context + Grounded Chat */
+.ai-qa-grid {
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.ai-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doc-sync-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.doc-sync-row .form-select {
+  flex: 1;
+  min-width: 170px;
+}
+
+.doc-preset-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.doc-textarea {
+  min-height: 158px;
+  resize: vertical;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+/* Thesis Milestone Compact Tracker */
+.thesis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.thesis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+}
+
+.thesis-row-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.thesis-row-name {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.thesis-row-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.thesis-status-select {
+  width: auto;
+  min-width: 142px;
+  padding: 5px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* Grounded Chat Card */
+.ai-chat-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+}
+
+.ai-prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ai-chat-feed {
+  flex: 1;
+  min-height: 310px;
+  max-height: 410px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  margin-bottom: 12px;
+}
+
+.chat-bubble {
+  max-width: 90%;
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.chat-bubble.assistant {
+  align-self: flex-start;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: var(--accent-brand);
+  color: #FFFFFF;
+}
+
+.chat-cite-box {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--accent-brand);
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  font-size: 0.77rem;
+}
+
+.ai-chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+/* Tab 2: Study Kit & Quiz */
+.kit-gen-card {
+  margin-bottom: 14px;
+}
+
+.kit-gen-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr auto;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.kit-workspace-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.kit-bullets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.kit-bullet-item {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--text-primary);
+}
+
+.kit-actions-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kit-deck-banner {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-brand-tint);
+  border: 1px solid #DDD1FA;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Practice Quiz Cards */
+.quiz-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-item-card {
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+}
+
+.quiz-q-title {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  line-height: 1.45;
+  margin-bottom: 9px;
+}
+
+.quiz-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.quiz-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 550;
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.quiz-opt-btn:hover {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
+}
+
+.quiz-opt-btn.selected {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+  font-weight: 650;
+}
+
+.quiz-opt-btn.correct {
+  border-color: var(--accent-finance-pos);
+  background: var(--accent-finance-pos-tint);
+  color: var(--accent-finance-pos-text);
+  font-weight: 650;
+}
+
+.quiz-opt-btn.wrong {
+  border-color: var(--accent-finance-neg);
+  background: var(--accent-finance-neg-tint);
+  color: var(--accent-finance-neg-text);
+}
+
+.quiz-opt-key {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-recessed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.quiz-explain {
+  margin-top: 8px;
+  font-size: 0.77rem;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  border-left: 3px solid var(--accent-finance-pos);
+  color: var(--text-secondary);
+}
+
+/* Tab 3: Speaking & Defense Coach */
+.speak-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.speak-prompt-box {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  margin: 12px 0;
+}
+
+.speak-stage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--sidebar-gradient);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+
+.speak-timer-val {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.waveform-bars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+}
+
+.waveform-bar {
+  width: 4px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(229, 222, 250, 0.45);
+  transition: height 0.18s ease, background 0.18s ease;
+}
+
+.waveform-bars.active .waveform-bar {
+  background: #D96B43;
+  animation: wavePulse 0.9s ease-in-out infinite;
+}
+
+.waveform-bars.active .waveform-bar:nth-child(2n) {
+  background: #A78BFA;
+  animation-delay: 0.15s;
+}
+
+.waveform-bars.active .waveform-bar:nth-child(3n) {
+  animation-delay: 0.3s;
+}
+
+@keyframes wavePulse {
+  0%, 100% { height: 7px; }
+  50% { height: 26px; }
+}
+
+.speak-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.speak-metric-box {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+}
+
+.speak-metric-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.speak-metric-val {
+  font-size: 1.25rem;
+  font-weight: 750;
+  margin-top: 2px;
+  color: var(--text-primary);
+}
+
+.speak-preview-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-default);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  min-height: 110px;
+  margin-bottom: 12px;
+}
+
+.filler-highlight-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-finance-neg-tint);
+  color: var(--accent-finance-neg-text);
+  border: 1px solid #F4C8C8;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 1080px) {
+  .ai-qa-grid,
+  .kit-workspace-grid,
+  .speak-grid {
+    grid-template-columns: 1fr;
+  }
+  .kit-gen-grid {
+    grid-template-columns: 1fr;
+  }
+  .quiz-options-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acadia — Planner, Tasks &amp; Focus Timer</title>
+  <link rel="stylesheet" href="../css/base/tokens.css" />
+  <link rel="stylesheet" href="../css/base/reset.css" />
+  <link rel="stylesheet" href="../css/layout/app-shell.css" />
+  <link rel="stylesheet" href="../css/components/cards.css" />
+  <link rel="stylesheet" href="../css/components/widgets.css" />
+  <link rel="stylesheet" href="../css/pages/planner.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="sidebar-mount" class="sidebar" aria-label="Primary Sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="topbar-mount" class="topbar"></header>
+      <main id="planner-root" class="main-view"></main>
+    </div>
+  </div>
+
+  <div id="modals-mount"></div>
+
+  <script src="../js/core/utils.js"></script>
+  <script src="../js/core/store.js"></script>
+  <script src="../js/core/shell.js"></script>
+  <script src="../js/modules/planner.js"></script>
+</body>
+</html>
