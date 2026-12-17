@@ -60,23 +60,19 @@ window.AcadiaShell = (function () {
     const pageTitle = config.pageTitle || 'Home Dashboard';
 
     const state = Store.getState();
+    Store.applyTheme(state.preferences.theme);
     document.body.classList.toggle('ui-compact', Boolean(state.preferences.compactMode));
 
-    /* Seamless Warp Arrival from Student Login / Registration */
+    /* Staggered GPU Container Build-Up Cascade (zero flash veil) */
     try {
       if (sessionStorage.getItem('acadia_warp_arrive') === '1') {
         sessionStorage.removeItem('acadia_warp_arrive');
         const shellEl = document.getElementById('app-shell');
         if (shellEl) {
-          shellEl.classList.add('warp-arriving');
-          const arrivalVeil = document.createElement('div');
-          arrivalVeil.className = 'warp-arrival-veil';
-          arrivalVeil.setAttribute('aria-hidden', 'true');
-          document.body.appendChild(arrivalVeil);
+          shellEl.classList.add('is-building-up');
           setTimeout(() => {
-            shellEl.classList.remove('warp-arriving');
-            arrivalVeil.remove();
-          }, 520);
+            shellEl.classList.remove('is-building-up');
+          }, 900);
         }
       }
     } catch (err) { /* ignore storage restrictions */ }
@@ -239,6 +235,16 @@ window.AcadiaShell = (function () {
                 <div id="popover-email" class="popover-email">${Utils.esc(user.email)}</div>
               </div>
             </div>
+            <div class="popover-theme-row">
+              <span class="popover-theme-label">Color Theme</span>
+              <div class="theme-swatch-row">
+                ${Store.THEMES.map((t) => `
+                  <button type="button" class="theme-orb-btn ${(state.preferences.theme || 'acadia-merged') === t.id ? 'active' : ''}" data-pick-theme="${t.id}" title="${Utils.esc(t.name)}" aria-label="${Utils.esc(t.name)}">
+                    <span class="theme-orb-fill" style="background:${t.swatch};"></span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
             <button type="button" id="popover-profile-btn" class="menu-action-item">
               ${Utils.getIcon('user')}
               <span>Profile &amp; Goals</span>
@@ -302,6 +308,18 @@ window.AcadiaShell = (function () {
             <div class="form-group">
               <label class="form-label" for="sp-goal">Daily Study Goal (<span id="sp-goal-lbl">${preferences.dailyGoalMinutes}</span> mins)</label>
               <input id="sp-goal" type="range" min="60" max="300" step="15" value="${preferences.dailyGoalMinutes}" />
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Website Color Theme</span>
+              <div class="modal-theme-grid">
+                ${Store.THEMES.map((t) => `
+                  <button type="button" class="modal-theme-card ${(preferences.theme || 'acadia-merged') === t.id ? 'active' : ''}" data-pick-theme="${t.id}">
+                    <span class="modal-theme-dot" style="background:${t.swatch};"></span>
+                    <span>${Utils.esc(t.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
             </div>
 
             <div class="form-group">
@@ -545,6 +563,19 @@ window.AcadiaShell = (function () {
     document.querySelectorAll('.modal-overlay').forEach((ov) => {
       ov.addEventListener('click', (e) => {
         if (e.target === ov) ov.classList.add('hidden');
+      });
+    });
+
+    /* Live Color Theme Switchers (Popover & Profile Modal) */
+    document.querySelectorAll('[data-pick-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextId = btn.getAttribute('data-pick-theme');
+        const activeId = Store.setTheme(nextId);
+        document.querySelectorAll('[data-pick-theme]').forEach((el) => {
+          el.classList.toggle('active', el.getAttribute('data-pick-theme') === activeId);
+        });
+        const found = Store.THEMES.find((t) => t.id === activeId);
+        if (found) Utils.showToast(`Theme switched to ${found.name}`);
       });
     });
 

@@ -1,49 +1,51 @@
 /* ==========================================================================
-   ACADIA DESIGN TOKENS — Official Crest Royal Plum, Burnished Gold & Parchment
+   ACADIA DESIGN TOKENS — 5 Curated Themes Led by Acadia Royal Merge
    ========================================================================== */
 
-:root {
-  /* Warm Parchment Alabaster & Tonal Surface Hierarchy (from Acadia Crest) */
-  --bg-canvas: #FAF8F5;
-  --bg-recessed: #F4F0F7;
-  --bg-surface: #FFFFFF;
-  --bg-surface-hover: #FCFBF9;
-  --border-default: #E7E0EE;
-  --border-strong: #D3C6E2;
-  --border-gold: rgba(198, 149, 56, 0.38);
+:root,
+[data-theme="acadia-merged"] {
+  /* Theme 1 (Default): Acadia Royal Merge — Complete Crest Harmony */
+  --bg-canvas: #F5F1F8;
+  --bg-canvas-glow: radial-gradient(circle at 12% 0%, rgba(109, 40, 217, 0.06) 0%, transparent 48%), radial-gradient(circle at 92% 96%, rgba(198, 149, 56, 0.08) 0%, transparent 46%);
+  --bg-recessed: #EFE9F5;
+  --bg-surface: #FFFDFB;
+  --bg-surface-hover: #FAF6FD;
+  --border-default: #E4D9EE;
+  --border-strong: #CEBCE0;
+  --border-gold: rgba(198, 149, 56, 0.42);
   --border-focus: #6D28D9;
+  --track-bg: #E2D8EC;
 
-  /* Subtle Elevation */
-  --shadow-card: 0 4px 16px rgba(41, 14, 67, 0.055);
-  --shadow-card-hover: 0 8px 26px rgba(41, 14, 67, 0.09);
-  --shadow-popover: 0 12px 32px rgba(41, 14, 67, 0.13);
+  --shadow-card: 0 4px 16px rgba(41, 14, 67, 0.06);
+  --shadow-card-hover: 0 8px 26px rgba(41, 14, 67, 0.1);
+  --shadow-popover: 0 12px 32px rgba(41, 14, 67, 0.14);
   --shadow-focus-ring: 0 0 0 3px rgba(109, 40, 217, 0.16);
 
-  /* Royal Crest Plum Sidebar & Editorial Palette */
-  --sidebar-gradient: linear-gradient(180deg, #290E43 0%, #3E1764 55%, #2D1049 100%);
+  /* Royal Plum Crest Sidebar & Stage */
+  --sidebar-gradient: linear-gradient(180deg, #290E43 0%, #3E1764 56%, #2C0F47 100%);
   --sidebar-text: #FFFFFF;
   --sidebar-text-soft: #EAE2F6;
   --sidebar-text-muted: #D8C9EE;
   --sidebar-active-bg: #6D28D9;
-  --sidebar-hover-bg: rgba(230, 192, 104, 0.1);
-  --sidebar-border: rgba(230, 192, 104, 0.22);
+  --sidebar-hover-bg: rgba(230, 192, 104, 0.12);
+  --sidebar-border: rgba(230, 192, 104, 0.24);
 
-  /* Official Acadia Crest Gold Tokens (WCAG AA Verified) */
+  /* Official Acadia Crest Gold Tokens */
   --accent-gold-light: #E6C068;
   --accent-gold: #C69538;
   --accent-gold-tint: #FDF6E4;
   --accent-gold-text: #7E570F;
 
   /* Typography Colors (WCAG AA 4.5:1+ Verified) */
-  --text-primary: #1E162B;
-  --text-secondary: #534963;
-  --text-muted: #625872;
-  --text-subtle: #8A8199;
+  --text-primary: #1F152D;
+  --text-secondary: #514364;
+  --text-muted: #625675;
+  --text-subtle: #887C99;
 
-  /* Semantic Module Accents (Icon/Chart Color + WCAG AA Text + Soft Tint) */
+  /* Semantic Module Accents */
   --accent-brand: #6D28D9;
   --accent-brand-hover: #5B21B6;
-  --accent-brand-tint: #F4EFFC;
+  --accent-brand-tint: #F3ECFC;
   --accent-brand-text: #5B21B6;
 
   --accent-academics: #3B5BDB;
@@ -66,8 +68,7 @@
   --accent-milestones-tint: #E6F7F5;
   --accent-milestones-text: #0C6B63;
 
-  /* Reserved Top-Priority CTA & Prestige Highlight Gradient (Royal Plum -> Burnished Gold) */
-  --gradient-primary-cta: linear-gradient(135deg, #3E1764 0%, #6D28D9 64%, #8E6214 100%);
+  --gradient-primary-cta: linear-gradient(135deg, #3E1764 0%, #6D28D9 62%, #8E6214 100%);
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -90,6 +91,151 @@
   /* Motion */
   --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-smooth: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Theme 2: Midnight Plum (Regal Dark Mode) */
+[data-theme="midnight-plum"] {
+  --bg-canvas: #130B20;
+  --bg-canvas-glow: radial-gradient(circle at 18% 0%, rgba(124, 58, 237, 0.14) 0%, transparent 45%), radial-gradient(circle at 90% 95%, rgba(230, 192, 104, 0.08) 0%, transparent 45%);
+  --bg-recessed: #271940;
+  --bg-surface: #1E1233;
+  --bg-surface-hover: #24163C;
+  --border-default: #352454;
+  --border-strong: #4A3472;
+  --border-gold: rgba(230, 192, 104, 0.45);
+  --border-focus: #A78BFA;
+  --track-bg: #31214F;
+
+  --shadow-card: 0 6px 20px rgba(6, 2, 14, 0.38);
+  --shadow-card-hover: 0 10px 28px rgba(6, 2, 14, 0.52);
+  --shadow-popover: 0 16px 38px rgba(4, 1, 10, 0.62);
+  --shadow-focus-ring: 0 0 0 3px rgba(167, 139, 250, 0.25);
+
+  --sidebar-gradient: linear-gradient(180deg, #0D0618 0%, #1B0D33 58%, #100720 100%);
+  --sidebar-active-bg: #7C3AED;
+  --sidebar-hover-bg: rgba(230, 192, 104, 0.12);
+  --sidebar-border: rgba(230, 192, 104, 0.22);
+
+  --accent-gold-light: #F4D788;
+  --accent-gold: #E6C068;
+  --accent-gold-tint: #36291A;
+  --accent-gold-text: #F4D788;
+
+  --text-primary: #F6F1FB;
+  --text-secondary: #CBC0DE;
+  --text-muted: #A99BC2;
+  --text-subtle: #887AA3;
+
+  --accent-brand: #8B5CF6;
+  --accent-brand-hover: #7C3AED;
+  --accent-brand-tint: #2D1D4B;
+  --accent-brand-text: #C4B5FD;
+
+  --accent-academics: #60A5FA;
+  --accent-academics-tint: #1D2B4F;
+  --accent-academics-text: #93C5FD;
+
+  --accent-finance-pos: #4ADE80;
+  --accent-finance-pos-tint: #143627;
+  --accent-finance-pos-text: #86EFAC;
+
+  --accent-finance-neg: #F87171;
+  --accent-finance-neg-tint: #421922;
+  --accent-finance-neg-text: #FCA5A5;
+
+  --accent-focus: #FB923C;
+  --accent-focus-tint: #412419;
+  --accent-focus-text: #FDBA74;
+
+  --accent-milestones: #2DD4BF;
+  --accent-milestones-tint: #133536;
+  --accent-milestones-text: #5EEAD4;
+
+  --gradient-primary-cta: linear-gradient(135deg, #5B21B6 0%, #7C3AED 58%, #B48324 100%);
+}
+
+/* Theme 3: Ivory Gold (Heritage Parchment Library) */
+[data-theme="ivory-gold"] {
+  --bg-canvas: #FAF6EE;
+  --bg-canvas-glow: radial-gradient(circle at 88% 8%, rgba(198, 149, 56, 0.1) 0%, transparent 45%);
+  --bg-recessed: #F2EBDC;
+  --bg-surface: #FFFDF9;
+  --bg-surface-hover: #FCF8F0;
+  --border-default: #E5DAC2;
+  --border-strong: #D2C09C;
+  --border-gold: rgba(180, 130, 38, 0.48);
+  --border-focus: #8A5D12;
+  --track-bg: #E5DBC6;
+
+  --sidebar-gradient: linear-gradient(180deg, #321649 0%, #461E66 58%, #2E1344 100%);
+  --sidebar-active-bg: #9C6F1E;
+  --accent-brand: #8A5D12;
+  --accent-brand-hover: #704A0D;
+  --accent-brand-tint: #FDF4DF;
+  --accent-brand-text: #734B0B;
+  --gradient-primary-cta: linear-gradient(135deg, #3E1764 0%, #7B4D18 55%, #9A6B16 100%);
+}
+
+/* Theme 4: Scholar Indigo (Crisp Cool Academic Focus) */
+[data-theme="celestial-indigo"] {
+  --bg-canvas: #F3F6FC;
+  --bg-canvas-glow: radial-gradient(circle at 14% 4%, rgba(59, 91, 219, 0.08) 0%, transparent 45%);
+  --bg-recessed: #E9EFFB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F8FAFE;
+  --border-default: #DCE4F5;
+  --border-strong: #BFCDE8;
+  --border-gold: rgba(59, 91, 219, 0.35);
+  --border-focus: #3B5BDB;
+  --track-bg: #D8E2F4;
+
+  --sidebar-gradient: linear-gradient(180deg, #161F42 0%, #233368 58%, #18234A 100%);
+  --sidebar-active-bg: #3B5BDB;
+  --sidebar-border: rgba(147, 197, 253, 0.2);
+
+  --accent-gold-light: #93C5FD;
+  --accent-gold: #3B5BDB;
+  --accent-gold-tint: #EDF2FF;
+  --accent-gold-text: #2B45AD;
+
+  --accent-brand: #3B5BDB;
+  --accent-brand-hover: #2F4BC2;
+  --accent-brand-tint: #EDF2FF;
+  --accent-brand-text: #2B45AD;
+  --gradient-primary-cta: linear-gradient(135deg, #233368 0%, #3B5BDB 62%, #5B21B6 100%);
+}
+
+/* Theme 5: Campus Botanical (Calm Sage & Forest Teal) */
+[data-theme="botanical-sage"] {
+  --bg-canvas: #F3F7F5;
+  --bg-canvas-glow: radial-gradient(circle at 86% 12%, rgba(13, 148, 136, 0.08) 0%, transparent 46%);
+  --bg-recessed: #E7F0EC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F7FBF9;
+  --border-default: #D7E6DF;
+  --border-strong: #B7D2C6;
+  --border-gold: rgba(13, 148, 136, 0.36);
+  --border-focus: #0D9488;
+  --track-bg: #D3E4DD;
+
+  --sidebar-gradient: linear-gradient(180deg, #102D2B 0%, #194642 58%, #113230 100%);
+  --sidebar-active-bg: #0D9488;
+  --sidebar-border: rgba(94, 234, 212, 0.2);
+
+  --accent-gold-light: #5EEAD4;
+  --accent-gold: #0D9488;
+  --accent-gold-tint: #E6F7F5;
+  --accent-gold-text: #0C6B63;
+
+  --text-primary: #152421;
+  --text-secondary: #435A55;
+  --text-muted: #566E68;
+
+  --accent-brand: #0D9488;
+  --accent-brand-hover: #0B7C72;
+  --accent-brand-tint: #E4F4F0;
+  --accent-brand-text: #0F6D63;
+  --gradient-primary-cta: linear-gradient(135deg, #143D39 0%, #0D9488 62%, #2B7A62 100%);
 }
 
 body.ui-compact {

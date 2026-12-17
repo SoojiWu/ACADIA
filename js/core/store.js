@@ -4,6 +4,15 @@
 
 window.AcadiaStore = (function () {
   const STORAGE_KEY = 'acadia_platform_v2';
+  const THEME_KEY = 'acadia_theme';
+
+  const THEMES = [
+    { id: 'acadia-merged', name: 'Acadia Royal Merge', swatch: 'linear-gradient(135deg, #3E1764 0%, #6D28D9 55%, #E6C068 100%)' },
+    { id: 'midnight-plum', name: 'Midnight Plum (Dark)', swatch: 'linear-gradient(135deg, #130B20 0%, #3E1764 60%, #E6C068 100%)' },
+    { id: 'ivory-gold', name: 'Ivory & Gold', swatch: 'linear-gradient(135deg, #FAF6EE 0%, #C69538 58%, #3E1764 100%)' },
+    { id: 'celestial-indigo', name: 'Scholar Indigo', swatch: 'linear-gradient(135deg, #161F42 0%, #3B5BDB 60%, #93C5FD 100%)' },
+    { id: 'botanical-sage', name: 'Campus Botanical', swatch: 'linear-gradient(135deg, #102D2B 0%, #0D9488 60%, #5EEAD4 100%)' }
+  ];
 
   const SAMPLE_DOCS = {
     transformers: {
@@ -113,7 +122,8 @@ window.AcadiaStore = (function () {
       },
       preferences: {
         dailyGoalMinutes: 150,
-        compactMode: false
+        compactMode: false,
+        theme: 'acadia-merged'
       },
       stats: {
         loggedStudyMinutes: 115,
@@ -306,6 +316,27 @@ window.AcadiaStore = (function () {
 
   let state = load();
 
+  function applyTheme(themeId) {
+    const valid = THEMES.some((t) => t.id === themeId) ? themeId : 'acadia-merged';
+    document.documentElement.setAttribute('data-theme', valid);
+    return valid;
+  }
+
+  function setTheme(themeId) {
+    const valid = applyTheme(themeId);
+    state.preferences.theme = valid;
+    try {
+      localStorage.setItem(THEME_KEY, valid);
+    } catch (err) { /* ignore */ }
+    save();
+    window.dispatchEvent(new CustomEvent('acadia:themechange', { detail: { theme: valid } }));
+    return valid;
+  }
+
+  applyTheme(state.preferences.theme || (function () {
+    try { return localStorage.getItem(THEME_KEY); } catch (e) { return 'acadia-merged'; }
+  })());
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -468,12 +499,15 @@ window.AcadiaStore = (function () {
   }
 
   return {
+    THEMES,
     SAMPLE_DOCS,
     buildStudyKitFromText,
     getState,
     update,
     save,
     resetDemoData,
+    applyTheme,
+    setTheme,
     getComputedMetrics,
     getSearchIndex
   };

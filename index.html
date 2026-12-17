@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Acadia — Student Portal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="css/base/tokens.css" />
   <link rel="stylesheet" href="css/base/reset.css" />
   <link rel="stylesheet" href="css/layout/auth-landing.css" />
@@ -72,6 +73,7 @@
 
     <!-- Right Fixed-Size Student Account Card -->
     <main class="auth-workspace-side">
+      <div id="auth-theme-bar" class="auth-theme-bar" aria-label="Color themes"></div>
       <section class="auth-card" aria-labelledby="auth-heading">
         <div class="auth-segmented" role="tablist" aria-label="Student account mode">
           <button type="button" id="tab-login-btn" class="auth-seg-tab active" role="tab" aria-selected="true" aria-controls="login-form">Sign In</button>
@@ -298,8 +300,6 @@
       </form>
     </div>
   </div>
-
-  <div id="warp-flash-veil" class="warp-flash-veil" aria-hidden="true"></div>
 
   <script src="js/core/utils.js"></script>
   <script src="js/core/store.js"></script>

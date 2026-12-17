@@ -25,7 +25,6 @@
     const stage = document.getElementById('live-emblem-stage');
     const crestSlot = document.getElementById('live-crest-slot');
     const statusEl = document.getElementById('warp-status-text');
-    const veil = document.getElementById('warp-flash-veil');
     const dest = targetUrl || 'dashboard.html';
 
     if (statusEl && statusLabel) statusEl.textContent = statusLabel;
@@ -39,7 +38,7 @@
       return;
     }
 
-    /* Single read batch BEFORE any DOM writes (prevents forced layout thrash) */
+    /* Single read batch BEFORE any DOM writes (zero layout thrash) */
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const railRect = rail.getBoundingClientRect();
@@ -73,20 +72,15 @@
       });
     });
 
-    /* Stage 2: Crisp zero-blur hyperspace zoom burst */
+    /* Stage 2: Crisp zero-blur warp exit directly into Dashboard container build-up */
     setTimeout(() => {
       shell.classList.add('is-warping');
-      if (statusEl) statusEl.textContent = 'Entering Acadia…';
-    }, 700);
-
-    /* Stage 3: Warm parchment light bloom + handoff to Dashboard */
-    setTimeout(() => {
-      if (veil) veil.classList.add('active');
-    }, 830);
+      if (statusEl) statusEl.textContent = 'Building workspace…';
+    }, 660);
 
     setTimeout(() => {
       window.location.href = dest;
-    }, 1060);
+    }, 980);
   }
 
   function showAlert(msg, isSuccess) {
@@ -328,41 +322,49 @@
       const distBunny = Math.hypot(dxBunny, dyBunny);
       const minDist = Math.min(distStage, distBunny);
 
-      /* Classify proximity: hover | close | near | far */
+      /* Classify 5 clear proximity tiers: hover | close | near | halfway | far */
       let state = 'far';
-      if (isPointerInsideStage || minDist <= 96) {
+      if (isPointerInsideStage || minDist <= 95) {
         state = 'hover';
-      } else if (minDist <= 220) {
+      } else if (minDist <= 185) {
         state = 'close';
-      } else if (minDist <= 420) {
+      } else if (minDist <= 310) {
         state = 'near';
+      } else if (minDist <= 470) {
+        state = 'halfway';
       }
       setProximityState(state);
 
       /* Smooth continuous eye tracking toward pointer */
       const angle = Math.atan2(dyBunny, dxBunny);
-      const eyeReach = state === 'far' ? 1.8 : state === 'near' ? 2.6 : 3.2;
+      const eyeReach = state === 'far' ? 1.5 : state === 'halfway' ? 2.3 : state === 'near' ? 3.0 : 3.5;
       const px = Math.cos(angle) * eyeReach;
       const py = Math.sin(angle) * (eyeReach * 0.85);
       const eyeTransform = `translate(${px.toFixed(2)}px, ${py.toFixed(2)}px)`;
       if (pupilL) pupilL.style.transform = eyeTransform;
       if (pupilR) pupilR.style.transform = eyeTransform;
 
-      /* Expressive head tilt & lean toward pointer */
+      /* Expressive head tilt + physical body lean toward pointer */
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const headRot = clamp(dxBunny / 65, -7, 7);
-      const leanFactor = state === 'close' || state === 'hover' ? 1 : state === 'near' ? 0.55 : 0.2;
-      const hx = clamp(dxBunny / 90, -4, 4) * leanFactor;
-      const hy = clamp(dyBunny / 90, -3, 3) * leanFactor;
+      const tiltGain = state === 'hover' ? 1.15 : state === 'close' ? 1.0 : state === 'near' ? 0.8 : state === 'halfway' ? 0.55 : 0.25;
+      const headRot = clamp((dxBunny / 42) * tiltGain, -10, 10);
+      const hx = clamp((dxBunny / 55) * tiltGain, -5.5, 5.5);
+      const hy = clamp((dyBunny / 60) * tiltGain, -4, 4);
       if (headGroup) {
         headGroup.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px) rotate(${headRot.toFixed(1)}deg)`;
       }
 
+      /* Lively bunny wrapper lean/lift proportional to closeness */
+      const liftY = state === 'hover' ? -7 : state === 'close' ? -4.5 : state === 'near' ? -2.5 : state === 'halfway' ? -1 : 0;
+      const pullX = clamp((dxBunny / 90) * tiltGain, -7, 7);
+      const bScale = state === 'hover' ? 1.06 : state === 'close' ? 1.035 : state === 'near' ? 1.015 : 1;
+      bunnySlot.style.transform = `translate3d(${pullX.toFixed(1)}px, ${liftY}px, 0) scale(${bScale})`;
+
       /* 3D metallic crest tilt proportional to closeness */
-      const tiltStrength = state === 'hover' ? 1 : state === 'close' ? 0.72 : state === 'near' ? 0.38 : 0.12;
-      const rotY = clamp(dxStage / 26, -12, 12) * tiltStrength;
-      const rotX = clamp(-dyStage / 26, -10, 10) * tiltStrength;
-      const crestScale = state === 'hover' ? 1.045 : state === 'close' ? 1.022 : state === 'near' ? 1.008 : 1;
+      const crestTilt = state === 'hover' ? 1 : state === 'close' ? 0.78 : state === 'near' ? 0.48 : state === 'halfway' ? 0.24 : 0.08;
+      const rotY = clamp(dxStage / 24, -13, 13) * crestTilt;
+      const rotX = clamp(-dyStage / 24, -11, 11) * crestTilt;
+      const crestScale = state === 'hover' ? 1.045 : state === 'close' ? 1.025 : state === 'near' ? 1.012 : 1;
       crestSlot.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${crestScale})`;
     }
 
@@ -376,10 +378,11 @@
     });
 
     document.addEventListener('mouseleave', () => {
-      if (isPasswordFocused) return;
+      if (isPasswordFocused || isTransitioning) return;
       isPointerInsideStage = false;
       setProximityState('far');
       crestSlot.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      bunnySlot.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
       if (pupilL) pupilL.style.transform = 'translate(0px, 0px)';
       if (pupilR) pupilR.style.transform = 'translate(0px, 0px)';
       if (headGroup) headGroup.style.transform = 'translate(0px, 0px) rotate(0deg)';
@@ -458,8 +461,29 @@
     if (m) m.classList.add('hidden');
   }
 
+  function initAuthThemeBar() {
+    const bar = document.getElementById('auth-theme-bar');
+    if (!bar) return;
+    const current = Store.getState().preferences.theme || 'acadia-merged';
+    bar.innerHTML = Store.THEMES.map((t) => `
+      <button type="button" class="auth-theme-orb ${current === t.id ? 'active' : ''}" data-auth-theme="${t.id}" title="${Utils.esc(t.name)}" aria-label="Switch theme to ${Utils.esc(t.name)}">
+        <span style="background:${t.swatch};"></span>
+      </button>
+    `).join('');
+
+    bar.querySelectorAll('[data-auth-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextId = Store.setTheme(btn.getAttribute('data-auth-theme'));
+        bar.querySelectorAll('[data-auth-theme]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-auth-theme') === nextId);
+        });
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     Utils.hydrateIcons(document);
+    initAuthThemeBar();
     initLiveCrestAndBunny();
 
     /* Password visibility toggles */

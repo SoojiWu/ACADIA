@@ -7,42 +7,174 @@
   min-height: 100vh;
   width: 100%;
   background-color: var(--bg-canvas);
+  background-image: var(--bg-canvas-glow, none);
 }
 
-/* Seamless GPU-Only Warp-Arrival Transition (zero filter blur) */
-.app-shell.warp-arriving {
-  will-change: transform, opacity;
-  animation: dashboardWarpArrive 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Staggered GPU Container Build-Up Cascade (zero flash veil, zero blur) */
+.app-shell.is-building-up .sidebar {
+  animation: buildSlideRight 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.warp-arrival-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, #FFFDF8 0%, #FAF8F5 70%, rgba(230, 192, 104, 0.5) 100%);
-  will-change: opacity;
-  animation: warpVeilDissolve 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.app-shell.is-building-up .topbar {
+  animation: buildDropIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 
-@keyframes dashboardWarpArrive {
+.app-shell.is-building-up .main-view .welcome-hero-card,
+.app-shell.is-building-up .main-view .ws-command-bar {
+  animation: buildRiseCard 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.09s both;
+}
+
+.app-shell.is-building-up .main-view .kpi-card:nth-child(1) {
+  animation: buildRiseCard 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.app-shell.is-building-up .main-view .kpi-card:nth-child(2) {
+  animation: buildRiseCard 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both;
+}
+
+.app-shell.is-building-up .main-view .kpi-card:nth-child(3) {
+  animation: buildRiseCard 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.app-shell.is-building-up .main-view .kpi-card:nth-child(4) {
+  animation: buildRiseCard 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.29s both;
+}
+
+.app-shell.is-building-up .main-view .priorities-card,
+.app-shell.is-building-up .main-view .widget-card {
+  animation: buildRiseCard 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+}
+
+.app-shell.is-building-up .main-view .dash-rail-col .widget-card:nth-child(1) {
+  animation: buildRiseCard 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.app-shell.is-building-up .main-view .dash-rail-col .widget-card:nth-child(2) {
+  animation: buildRiseCard 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+@keyframes buildSlideRight {
   0% {
-    opacity: 0.4;
-    transform: scale3d(0.985, 0.985, 1);
-  }
-  100% {
-    opacity: 1;
-    transform: scale3d(1, 1, 1);
-  }
-}
-
-@keyframes warpVeilDissolve {
-  0% {
-    opacity: 1;
-  }
-  100% {
     opacity: 0;
+    transform: translate3d(-24px, 0, 0);
   }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes buildDropIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes buildRiseCard {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale3d(0.985, 0.985, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+/* Theme Switcher Controls (Popover & Profile Settings Modal) */
+.popover-theme-row {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.popover-theme-label {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  display: block;
+}
+
+.theme-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-orb-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.theme-orb-btn:hover {
+  transform: scale(1.12);
+}
+
+.theme-orb-btn.active {
+  border-color: var(--accent-brand);
+  box-shadow: 0 0 0 2px var(--accent-brand-tint);
+  transform: scale(1.08);
+}
+
+.theme-orb-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+
+.modal-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.modal-theme-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-recessed);
+  color: var(--text-primary);
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.modal-theme-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.modal-theme-card.active {
+  border-color: var(--accent-brand);
+  background: var(--accent-brand-tint);
+  color: var(--accent-brand-text);
+}
+
+.modal-theme-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* Sidebar */
@@ -417,8 +549,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border-default);
 }
 
@@ -754,7 +885,7 @@
 }
 
 .notif-item:hover {
-  background: #ECE8F8;
+  background: var(--bg-surface-hover);
 }
 
 .notif-item-title {

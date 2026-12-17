@@ -249,18 +249,20 @@ window.AcadiaUtils = (function () {
           <!-- Standard Tracking Eyes -->
           <g class="bunny-eyes-open">
             <g class="bunny-eye-socket-l">
-              <circle cx="74.5" cy="84.5" r="5.6" fill="#290E43"/>
+              <circle cx="74.5" cy="84.5" r="5.8" fill="#290E43"/>
               <g class="bunny-pupil-left">
-                <circle cx="75.8" cy="83.2" r="2.1" fill="#FFFFFF"/>
-                <circle class="bunny-sparkle-dot" cx="72.6" cy="86.3" r="1.1" fill="#F4D788" opacity="0"/>
+                <circle cx="75.8" cy="83.2" r="2.2" fill="#FFFFFF"/>
+                <circle class="bunny-sparkle-dot" cx="72.4" cy="86.5" r="1.4" fill="#F4D788" opacity="0"/>
               </g>
+              <path class="bunny-eyelid" d="M68 81 Q74.5 85 81 81 L81 77 L68 77 Z" fill="#FFFDF9" opacity="0"/>
             </g>
             <g class="bunny-eye-socket-r">
-              <circle cx="105.5" cy="84.5" r="5.6" fill="#290E43"/>
+              <circle cx="105.5" cy="84.5" r="5.8" fill="#290E43"/>
               <g class="bunny-pupil-right">
-                <circle cx="106.8" cy="83.2" r="2.1" fill="#FFFFFF"/>
-                <circle class="bunny-sparkle-dot" cx="103.6" cy="86.3" r="1.1" fill="#F4D788" opacity="0"/>
+                <circle cx="106.8" cy="83.2" r="2.2" fill="#FFFFFF"/>
+                <circle class="bunny-sparkle-dot" cx="103.4" cy="86.5" r="1.4" fill="#F4D788" opacity="0"/>
               </g>
+              <path class="bunny-eyelid" d="M99 81 Q105.5 85 112 81 L112 77 L99 77 Z" fill="#FFFDF9" opacity="0"/>
             </g>
           </g>
 

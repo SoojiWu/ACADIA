@@ -448,7 +448,7 @@
   width: 100%;
   height: 7px;
   border-radius: var(--radius-pill);
-  background: #E2DDF0;
+  background: var(--track-bg, #E2DDF0);
   overflow: hidden;
 }
 
